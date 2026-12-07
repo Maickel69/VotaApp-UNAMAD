@@ -1,157 +1,336 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/rootVerificarIntranet"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
+    android:fillViewport="true"
+    android:clipToPadding="false"
     android:background="@color/background_light"
     tools:context=".VerificarIntranetActivity">
 
-    <!-- TOP BAR EDITORIAL ADAPTATIVO -->
     <LinearLayout
-        android:id="@+id/topBar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@drawable/bg_topbar"
-        android:orientation="horizontal"
-        android:gravity="center_vertical"
-        android:paddingStart="8dp"
-        android:paddingEnd="8dp"
-        android:paddingTop="12dp"
-        android:paddingBottom="14dp">
+        android:orientation="vertical"
+        android:paddingBottom="32dp">
 
-        <ImageButton
-            android:id="@+id/btnBackIntranet"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:src="@drawable/ic_back"
-            app:tint="@color/text_primary"
-            android:contentDescription="Volver" />
-
+        <!-- TOP BAR EDITORIAL ADAPTATIVO -->
         <LinearLayout
-            android:layout_width="0dp"
+            android:id="@+id/topBar"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:layout_marginStart="4dp"
-            android:orientation="vertical">
+            android:background="@drawable/bg_topbar"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingStart="8dp"
+            android:paddingEnd="16dp"
+            android:paddingTop="12dp"
+            android:paddingBottom="14dp">
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Intranet UNAMAD"
-                android:textSize="18.5sp"
-                android:textStyle="bold"
-                android:fontFamily="serif"
-                android:textColor="@color/text_primary" />
+            <ImageButton
+                android:id="@+id/btnBackIntranet"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:src="@drawable/ic_back"
+                app:tint="@color/text_primary"
+                android:contentDescription="Volver" />
 
-            <TextView
-                android:layout_width="wrap_content"
+            <LinearLayout
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:text="Inicia sesión para vincular código y escuela"
-                android:textSize="12sp"
-                android:textColor="@color/text_secondary"
-                android:layout_marginTop="1dp" />
+                android:layout_weight="1"
+                android:layout_marginStart="4dp"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Credencial universitaria"
+                    android:textSize="19sp"
+                    android:textStyle="bold"
+                    android:fontFamily="serif"
+                    android:textColor="@color/text_primary" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Validación oficial con Intranet UNAMAD"
+                    android:textSize="12sp"
+                    android:textColor="@color/text_secondary"
+                    android:layout_marginTop="1dp" />
+            </LinearLayout>
         </LinearLayout>
 
-        <ImageButton
-            android:id="@+id/btnRecargarIntranet"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:src="@drawable/ic_refresh"
-            app:tint="@color/text_primary"
-            android:contentDescription="Recargar página" />
-    </LinearLayout>
-
-    <com.google.android.material.progressindicator.LinearProgressIndicator
-        android:id="@+id/pbIntranet"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:max="100"
-        app:trackThickness="3dp"
-        app:indicatorColor="@color/primary"
-        android:visibility="gone" />
-
-    <!-- AVISO DE PRIVACIDAD -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center_vertical"
-        android:background="@drawable/bg_banner_info"
-        android:layout_marginStart="12dp"
-        android:layout_marginEnd="12dp"
-        android:layout_marginTop="10dp"
-        android:layout_marginBottom="10dp"
-        android:padding="10dp">
-
-        <ImageView
-            android:layout_width="18dp"
-            android:layout_height="18dp"
-            android:src="@drawable/ic_info"
-            android:layout_marginEnd="10dp"
-            android:contentDescription="@null" />
-
-        <TextView
-            android:layout_width="0dp"
+        <com.google.android.material.progressindicator.LinearProgressIndicator
+            android:id="@+id/pbIntranet"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="Tu contraseña no se almacena. Al validar tu código en intranet.unamad.edu.pe, la sesión se cierra automáticamente."
-            android:textSize="11.5sp"
-            android:lineSpacingExtra="2dp"
-            android:textColor="@color/text_primary" />
-    </LinearLayout>
+            android:indeterminate="true"
+            app:trackThickness="3dp"
+            app:indicatorColor="@color/primary"
+            android:visibility="gone" />
 
-    <!-- CONTENEDOR DEL WEBVIEW + OVERLAY -->
-    <FrameLayout
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1">
-
-        <WebView
-            android:id="@+id/webViewIntranet"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent" />
-
+        <!-- CONTENIDO NATIVO SWISS CIVIC -->
         <LinearLayout
-            android:id="@+id/llEstadoExtraccion"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:background="@color/background_light"
-            android:gravity="center"
+            android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="28dp"
-            android:clickable="true"
-            android:focusable="true"
-            android:visibility="gone">
+            android:paddingStart="20dp"
+            android:paddingEnd="20dp"
+            android:paddingTop="20dp">
 
-            <com.google.android.material.progressindicator.CircularProgressIndicator
-                android:layout_width="wrap_content"
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:indeterminate="true"
-                app:indicatorColor="@color/primary"
-                android:layout_marginBottom="16dp" />
+                android:layout_marginBottom="16dp"
+                app:cardBackgroundColor="@color/card_background"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="0dp"
+                app:strokeWidth="1dp"
+                app:strokeColor="@color/border_light">
 
-            <TextView
-                android:id="@+id/tvEstadoExtraccion"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Vinculando tu código universitario y Escuela Profesional..."
-                android:textSize="15sp"
-                android:textStyle="bold"
-                android:textAlignment="center"
-                android:textColor="@color/text_primary" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="22dp">
 
-            <TextView
-                android:layout_width="wrap_content"
+                    <!-- Encabezado con Escudo Institucional -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:layout_marginBottom="14dp">
+
+                        <FrameLayout
+                            android:layout_width="42dp"
+                            android:layout_height="42dp"
+                            android:background="@drawable/bg_logo_circle"
+                            android:padding="6dp">
+
+                            <ImageView
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:src="@drawable/ic_votaapp_logo"
+                                android:contentDescription="Escudo UNAMAD" />
+                        </FrameLayout>
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:layout_marginStart="12dp"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Intranet UNAMAD"
+                                android:textSize="18sp"
+                                android:textStyle="bold"
+                                android:fontFamily="serif"
+                                android:textColor="@color/text_primary" />
+
+                            <TextView
+                                android:id="@+id/tvEstadoConexionIntranet"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Conexión segura lista"
+                                android:textSize="12sp"
+                                android:textColor="@color/primary" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Ingresa tus credenciales de Intranet por única vez para obtener automáticamente tu código universitario y Escuela Profesional."
+                        android:textSize="13sp"
+                        android:lineSpacingExtra="2dp"
+                        android:textColor="@color/text_secondary"
+                        android:layout_marginBottom="18dp" />
+
+                    <!-- Banner de error limpio si las credenciales fallan -->
+                    <LinearLayout
+                        android:id="@+id/llErrorIntranet"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:background="@drawable/bg_banner_danger"
+                        android:padding="12dp"
+                        android:layout_marginBottom="14dp"
+                        android:visibility="gone">
+
+                        <ImageView
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:src="@drawable/ic_info"
+                            app:tint="@color/danger"
+                            android:layout_marginEnd="10dp"
+                            android:contentDescription="@null" />
+
+                        <TextView
+                            android:id="@+id/tvErrorIntranet"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Usuario o contraseña incorrectos."
+                            android:textSize="12.5sp"
+                            android:textStyle="bold"
+                            android:lineSpacingExtra="2dp"
+                            android:textColor="@color/danger" />
+                    </LinearLayout>
+
+                    <!-- Usuario Intranet -->
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/tilUsuarioIntranet"
+                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:hint="Usuario o código de Intranet (*)"
+                        app:startIconDrawable="@drawable/ic_badge"
+                        app:startIconTint="@color/primary"
+                        app:boxCornerRadiusTopStart="12dp"
+                        app:boxCornerRadiusTopEnd="12dp"
+                        app:boxCornerRadiusBottomStart="12dp"
+                        app:boxCornerRadiusBottomEnd="12dp"
+                        android:layout_marginBottom="12dp">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/etUsuarioIntranet"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:inputType="textNoSuggestions"
+                            android:imeOptions="actionNext"
+                            android:fontFeatureSettings="tnum"
+                            android:textSize="14.5sp"
+                            android:textColor="@color/text_primary" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <!-- Contraseña Intranet -->
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/tilPasswordIntranet"
+                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:hint="Contraseña de Intranet (*)"
+                        app:startIconDrawable="@drawable/ic_lock"
+                        app:startIconTint="@color/primary"
+                        app:endIconMode="password_toggle"
+                        app:endIconTint="@color/text_secondary"
+                        app:boxCornerRadiusTopStart="12dp"
+                        app:boxCornerRadiusTopEnd="12dp"
+                        app:boxCornerRadiusBottomStart="12dp"
+                        app:boxCornerRadiusBottomEnd="12dp"
+                        android:layout_marginBottom="18dp">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/etPasswordIntranet"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:inputType="textPassword"
+                            android:imeOptions="actionDone"
+                            android:textSize="14.5sp"
+                            android:textColor="@color/text_primary" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <!-- Estado de progreso durante extracción -->
+                    <LinearLayout
+                        android:id="@+id/llEstadoExtraccion"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:background="@drawable/bg_surface_tonal"
+                        android:padding="12dp"
+                        android:layout_marginBottom="14dp"
+                        android:visibility="gone">
+
+                        <com.google.android.material.progressindicator.CircularProgressIndicator
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:indeterminate="true"
+                            app:indicatorSize="20dp"
+                            app:trackThickness="2.5dp"
+                            app:indicatorColor="@color/primary"
+                            android:layout_marginEnd="12dp" />
+
+                        <TextView
+                            android:id="@+id/tvEstadoExtraccion"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Validando credenciales y obteniendo código universitario..."
+                            android:textSize="12.5sp"
+                            android:textStyle="bold"
+                            android:textColor="@color/text_primary" />
+                    </LinearLayout>
+
+                    <!-- Botón Principal -->
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnValidarIntranet"
+                        style="@style/Widget.Material3.Button"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="52dp"
+                        android:text="Validar y obtener mi código"
+                        android:textSize="15sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/on_primary"
+                        app:icon="@drawable/ic_check_circle"
+                        app:iconSize="18dp"
+                        app:iconGravity="textStart"
+                        app:iconPadding="8dp"
+                        app:iconTint="@color/on_primary"
+                        app:cornerRadius="12dp"
+                        app:backgroundTint="@color/primary" />
+
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Aviso de privacidad discreto -->
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Esto tomará solo unos segundos."
-                android:textSize="12.5sp"
-                android:textColor="@color/text_secondary"
-                android:layout_marginTop="6dp" />
+                android:orientation="horizontal"
+                android:gravity="top"
+                android:background="@drawable/bg_surface_tonal"
+                android:padding="14dp">
+
+                <ImageView
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:src="@drawable/ic_lock"
+                    app:tint="@color/primary"
+                    android:layout_marginTop="1dp"
+                    android:layout_marginEnd="10dp"
+                    android:contentDescription="@null" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Privacidad garantizada: tu contraseña se envía cifrada directamente a intranet.unamad.edu.pe, nunca se guarda en VotaApp y la sesión temporal se destruye automáticamente."
+                    android:textSize="11.5sp"
+                    android:lineSpacingExtra="2dp"
+                    android:textColor="@color/text_secondary" />
+            </LinearLayout>
+
+            <!-- Motor WebView 100% invisible (0dp) únicamente para transporte CSRF/sesión efímera -->
+            <WebView
+                android:id="@+id/webViewIntranet"
+                android:layout_width="1px"
+                android:layout_height="1px"
+                android:alpha="0"
+                android:importantForAccessibility="noHideDescendants"
+                android:focusable="false"
+                android:visibility="invisible" />
+
         </LinearLayout>
-    </FrameLayout>
-</LinearLayout>
+    </LinearLayout>
+</ScrollView>
