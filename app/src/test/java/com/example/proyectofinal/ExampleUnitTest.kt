@@ -1,17 +1,45 @@
 package com.example.proyectofinal
 
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
-import org.junit.Assert.*
-
-/**
- * Example local unit test, which will execute on the development machine (host).
- *
- * See [testing documentation](http://d.android.com/tools/testing).
- */
 class ExampleUnitTest {
+
     @Test
-    fun addition_isCorrect() {
-        assertEquals(4, 2 + 2)
+    fun parsearManifestJson_detectaNuevaVersionYValidaUrlSegura() {
+        val json = """
+            {
+              "versionCode": 3,
+              "versionName": "3.0",
+              "changelog": "Mejoras visuales Swiss Civic.",
+              "apkUrl": "https://github.com/Maickel69/VotaApp-UNAMAD/releases/download/latest-apk/VotaApp-UNAMAD.apk"
+            }
+        """.trimIndent()
+
+        val info = AppUpdateChecker.parsearManifestJson(json)
+        assertNotNull(info)
+        assertEquals(3L, info!!.versionCode)
+        assertEquals("3.0", info.versionName)
+        assertTrue(AppUpdateChecker.requiereActualizacion(localVersionCode = 2L, remota = info))
+        assertFalse(AppUpdateChecker.requiereActualizacion(localVersionCode = 3L, remota = info))
+    }
+
+    @Test
+    fun parsearManifestJson_bloqueaUrlExternaNoAutorizada() {
+        val json = """
+            {
+              "versionCode": 4,
+              "versionName": "4.0",
+              "changelog": "Prueba seguridad",
+              "apkUrl": "https://sitio-externo.com/malware.apk"
+            }
+        """.trimIndent()
+
+        val info = AppUpdateChecker.parsearManifestJson(json)
+        assertNotNull(info)
+        assertTrue(info!!.apkUrl.startsWith("https://github.com/Maickel69/VotaApp-UNAMAD/"))
     }
 }

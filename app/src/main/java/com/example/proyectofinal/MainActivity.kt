@@ -113,6 +113,7 @@ class MainActivity : AppCompatActivity() {
         vincularVistas()
         configurarEventos()
         actualizarSaludo()
+        AppUpdateChecker.verificarEnSegundoPlano(this)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

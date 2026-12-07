@@ -134,6 +134,7 @@ class LoginActivity : AppCompatActivity() {
             aplicarVerificacionIntranet()
         }
         configurarEventos()
+        AppUpdateChecker.verificarEnSegundoPlano(this)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

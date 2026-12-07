@@ -92,6 +92,7 @@ class AdminDashboardActivity : AppCompatActivity() {
             bottomNavAdmin.selectedItemId = tabActual
         }
         actualizarTabVisible(tabActual)
+        AppUpdateChecker.verificarEnSegundoPlano(this)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
