@@ -28,49 +28,55 @@
             android:gravity="center_horizontal"
             android:paddingStart="24dp"
             android:paddingEnd="24dp"
-            android:paddingTop="22dp"
+            android:paddingTop="18dp"
             android:paddingBottom="48dp">
 
-            <!-- Fila Superior: Badge Institucional y Botón de Tema -->
+            <!-- Fila Superior: Badge Institucional y Botón de Tema (48dp touch target) -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
                 android:gravity="center_vertical"
-                android:layout_marginBottom="14dp">
+                android:layout_marginBottom="10dp">
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="UNAMAD · INGENIERÍA DE SISTEMAS"
-                    android:textSize="10.5sp"
+                    android:text="UNAMAD · EPISI"
+                    android:textSize="11sp"
                     android:textStyle="bold"
                     android:letterSpacing="0.06"
                     android:textColor="#E2E8F0"
                     android:background="@drawable/bg_pill_translucent"
                     android:paddingStart="12dp"
                     android:paddingEnd="12dp"
-                    android:paddingTop="5dp"
-                    android:paddingBottom="5dp" />
+                    android:paddingTop="6dp"
+                    android:paddingBottom="6dp" />
 
                 <View
                     android:layout_width="0dp"
                     android:layout_height="1dp"
                     android:layout_weight="1" />
 
-                <TextView
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnTemaLogin"
+                    style="@style/Widget.Material3.Button.TextButton"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Modo Claro"
-                    android:textSize="11sp"
+                    android:minHeight="48dp"
+                    android:text="Oscuro"
+                    android:textSize="12sp"
                     android:textStyle="bold"
-                    android:textColor="#FFFFFF"
-                    android:background="@drawable/bg_pill_translucent"
-                    android:paddingStart="12dp"
-                    android:paddingEnd="12dp"
-                    android:paddingTop="5dp"
-                    android:paddingBottom="5dp" />
+                    android:textColor="@color/white"
+                    app:icon="@drawable/ic_theme_dark"
+                    app:iconSize="16dp"
+                    app:iconPadding="6dp"
+                    app:iconTint="@color/white"
+                    app:strokeColor="#45FFFFFF"
+                    app:strokeWidth="1dp"
+                    app:cornerRadius="20dp"
+                    android:paddingStart="14dp"
+                    android:paddingEnd="14dp" />
             </LinearLayout>
 
             <FrameLayout
@@ -122,8 +128,8 @@
                     android:background="@drawable/bg_pill_translucent"
                     android:paddingStart="10dp"
                     android:paddingEnd="10dp"
-                    android:paddingTop="3dp"
-                    android:paddingBottom="3dp"
+                    android:paddingTop="4dp"
+                    android:paddingBottom="4dp"
                     android:layout_marginEnd="6dp" />
 
                 <TextView
@@ -135,8 +141,8 @@
                     android:background="@drawable/bg_pill_translucent"
                     android:paddingStart="10dp"
                     android:paddingEnd="10dp"
-                    android:paddingTop="3dp"
-                    android:paddingBottom="3dp"
+                    android:paddingTop="4dp"
+                    android:paddingBottom="4dp"
                     android:layout_marginEnd="6dp" />
 
                 <TextView
@@ -148,8 +154,8 @@
                     android:background="@drawable/bg_pill_translucent"
                     android:paddingStart="10dp"
                     android:paddingEnd="10dp"
-                    android:paddingTop="3dp"
-                    android:paddingBottom="3dp" />
+                    android:paddingTop="4dp"
+                    android:paddingBottom="4dp" />
             </LinearLayout>
         </LinearLayout>
 
@@ -199,13 +205,56 @@
                         android:layout_marginTop="2dp"
                         android:layout_marginBottom="18dp" />
 
-                    <!-- Campos de Registro (Nombre y Código Universitario) -->
+                    <!-- Campos de Registro (Verificación Intranet + Nombre + Código + Carrera) -->
                     <LinearLayout
                         android:id="@+id/llCamposRegistro"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
                         android:visibility="gone">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnVerificarIntranetLogin"
+                            style="@style/Widget.Material3.Button.TonalButton"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:minHeight="48dp"
+                            android:text="Obtener código desde Intranet UNAMAD"
+                            android:textSize="13sp"
+                            android:textStyle="bold"
+                            app:icon="@drawable/ic_badge"
+                            app:iconSize="18dp"
+                            app:iconPadding="8dp"
+                            app:cornerRadius="12dp"
+                            android:layout_marginBottom="10dp" />
+
+                        <LinearLayout
+                            android:id="@+id/llEstadoIntranetLogin"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical"
+                            android:background="@drawable/bg_banner_success"
+                            android:padding="10dp"
+                            android:layout_marginBottom="12dp"
+                            android:visibility="gone">
+
+                            <ImageView
+                                android:layout_width="18dp"
+                                android:layout_height="18dp"
+                                android:src="@drawable/ic_check_circle"
+                                android:layout_marginEnd="8dp"
+                                android:contentDescription="@null" />
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="Código universitario y escuela verificados desde Intranet UNAMAD"
+                                android:textSize="12sp"
+                                android:textStyle="bold"
+                                android:textColor="@color/success" />
+                        </LinearLayout>
 
                         <com.google.android.material.textfield.TextInputLayout
                             android:id="@+id/tilAuthNombre"
@@ -226,6 +275,7 @@
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:inputType="textPersonName|textCapWords"
+                                android:imeOptions="actionNext"
                                 android:textSize="14sp"
                                 android:textColor="@color/text_primary" />
                         </com.google.android.material.textfield.TextInputLayout>
@@ -235,8 +285,9 @@
                             style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:hint="Código universitario (*) ej. 202201045"
-                            app:startIconDrawable="@drawable/ic_badge"
+                            android:hint="Código universitario (automático)"
+                            app:helperText="Se obtiene automáticamente desde tu Intranet UNAMAD y no se edita manualmente"
+                            app:startIconDrawable="@drawable/ic_lock"
                             app:startIconTint="@color/primary"
                             app:boxCornerRadiusTopStart="12dp"
                             app:boxCornerRadiusTopEnd="12dp"
@@ -248,19 +299,33 @@
                                 android:id="@+id/etAuthCodigo"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:inputType="text"
+                                android:focusable="false"
+                                android:clickable="true"
+                                android:cursorVisible="false"
+                                android:inputType="none"
                                 android:textSize="14sp"
+                                android:textStyle="bold"
+                                android:fontFeatureSettings="tnum"
                                 android:textColor="@color/text_primary" />
                         </com.google.android.material.textfield.TextInputLayout>
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Escuela Profesional UNAMAD"
+                            android:textSize="12sp"
+                            android:textStyle="bold"
+                            android:textColor="@color/text_secondary"
+                            android:layout_marginBottom="6dp" />
 
                         <Spinner
                             android:id="@+id/spCarreraRegistro"
                             android:layout_width="match_parent"
-                            android:layout_height="50dp"
+                            android:layout_height="48dp"
                             android:background="@drawable/bg_input"
                             android:paddingStart="12dp"
                             android:paddingEnd="12dp"
-                            android:layout_marginBottom="12dp" />
+                            android:layout_marginBottom="14dp" />
                     </LinearLayout>
 
                     <!-- Correo Electrónico -->
@@ -283,6 +348,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:inputType="textEmailAddress"
+                            android:imeOptions="actionNext"
                             android:textSize="14sp"
                             android:textColor="@color/text_primary" />
                     </com.google.android.material.textfield.TextInputLayout>
@@ -302,35 +368,38 @@
                         app:boxCornerRadiusTopEnd="12dp"
                         app:boxCornerRadiusBottomStart="12dp"
                         app:boxCornerRadiusBottomEnd="12dp"
-                        android:layout_marginBottom="6dp">
+                        android:layout_marginBottom="4dp">
 
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/etAuthPassword"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:inputType="textPassword"
+                            android:imeOptions="actionDone"
                             android:textSize="14sp"
                             android:textColor="@color/text_primary" />
                     </com.google.android.material.textfield.TextInputLayout>
 
-                    <!-- Fila de enlaces: Crear cuenta (izquierda) y ¿Olvidaste tu contraseña? (derecha) -->
+                    <!-- Fila de enlaces con touch targets de 48dp y feedback táctil -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="horizontal"
                         android:gravity="center_vertical"
-                        android:layout_marginBottom="10dp">
+                        android:layout_marginBottom="8dp">
 
                         <TextView
                             android:id="@+id/tvToggleAuthModo"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
+                            android:minHeight="48dp"
+                            android:gravity="center_vertical"
+                            android:background="?attr/selectableItemBackground"
                             android:text="Crear cuenta"
                             android:textSize="13sp"
                             android:textStyle="bold"
                             android:textColor="@color/accent"
-                            android:paddingTop="8dp"
-                            android:paddingBottom="8dp"
+                            android:paddingStart="4dp"
                             android:paddingEnd="12dp" />
 
                         <View
@@ -342,21 +411,24 @@
                             android:id="@+id/tvForgotPassword"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
+                            android:minHeight="48dp"
+                            android:gravity="center_vertical"
+                            android:background="?attr/selectableItemBackground"
                             android:text="¿Olvidaste tu contraseña?"
                             android:textSize="12.5sp"
                             android:textStyle="bold"
                             android:textColor="@color/accent"
-                            android:paddingTop="8dp"
-                            android:paddingBottom="8dp"
-                            android:paddingStart="12dp" />
+                            android:paddingStart="12dp"
+                            android:paddingEnd="4dp" />
                     </LinearLayout>
 
-                    <ProgressBar
+                    <com.google.android.material.progressindicator.LinearProgressIndicator
                         android:id="@+id/pbAuth"
-                        android:layout_width="wrap_content"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_gravity="center_horizontal"
-                        android:layout_marginBottom="10dp"
+                        android:indeterminate="true"
+                        app:trackCornerRadius="4dp"
+                        android:layout_marginBottom="12dp"
                         android:visibility="gone" />
 
                     <!-- Botón Principal -->

@@ -1,5 +1,7 @@
 package com.example.proyectofinal
 
+import java.text.Normalizer
+
 /**
  * ============================================================================
  * CLASES DE MODELO DE DATOS - SISTEMA DE ENCUESTAS Y VOTACIONES (UNAMAD EPISI)
@@ -33,6 +35,41 @@ object CatalogoUnamad {
     )
 
     val OPCIONES_FILTRO_CARRERA = listOf("Todas las carreras (Abierta)") + CARRERAS_UNAMAD
+
+    val CATEGORIAS_ENCUESTA = listOf(
+        "General",
+        "Votación",
+        "Satisfacción",
+        "Académica",
+        "Estudiantil",
+        "Institucional"
+    )
+
+    private fun quitarAcentos(texto: String): String {
+        val norm = Normalizer.normalize(texto, Normalizer.Form.NFD)
+        return Regex("\\p{InCombiningDiacriticalMarks}+").replace(norm, "")
+            .replace(Regex("\\s+"), " ")
+            .trim()
+            .lowercase()
+    }
+
+    /**
+     * Mapea el nombre de Escuela Profesional obtenido desde la Intranet UNAMAD
+     * (generalmente en MAYÚSCULAS) al nombre canónico del catálogo.
+     */
+    fun normalizarCarrera(rawCarrera: String): String {
+        val limpia = rawCarrera.trim()
+        if (limpia.isBlank()) return ""
+        val clave = quitarAcentos(limpia)
+        val coincidenciaExacta = CARRERAS_UNAMAD.firstOrNull { quitarAcentos(it) == clave }
+        if (coincidenciaExacta != null) return coincidenciaExacta
+
+        val coincidenciaParcial = CARRERAS_UNAMAD.firstOrNull {
+            val c = quitarAcentos(it)
+            c.contains(clave) || clave.contains(c)
+        }
+        return coincidenciaParcial ?: limpia
+    }
 
     /**
      * Extrae códigos de estudiante desde un bloque de texto pegado de Excel,

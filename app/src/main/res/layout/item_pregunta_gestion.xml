@@ -71,7 +71,7 @@
             android:background="@color/border_light"
             android:layout_marginBottom="10dp" />
 
-        <!-- Fila 3: Acciones (Editar / Eliminar Pregunta) -->
+        <!-- Fila 3: Acciones (48dp touch targets) -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -82,10 +82,9 @@
                 android:id="@+id/btnItemPreguntaEditar"
                 style="@style/Widget.Material3.Button.TonalButton"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:minHeight="44dp"
+                android:layout_height="48dp"
                 android:text="Editar"
-                android:textSize="12sp"
+                android:textSize="12.5sp"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
                 app:icon="@drawable/ic_edit"
@@ -101,10 +100,9 @@
                 android:id="@+id/btnItemPreguntaEliminar"
                 style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:minHeight="44dp"
+                android:layout_height="48dp"
                 android:text="Eliminar"
-                android:textSize="12sp"
+                android:textSize="12.5sp"
                 android:textColor="@color/danger"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"

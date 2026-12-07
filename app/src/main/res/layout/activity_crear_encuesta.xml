@@ -15,45 +15,71 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingBottom="24dp">
+        android:paddingBottom="28dp">
 
-        <!-- 1. CABECERA SUPERIOR -->
+        <!-- 1. CABECERA SUPERIOR CON NAVEGACIÓN ATRÁS -->
         <LinearLayout
             android:id="@+id/topBar"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:background="@drawable/bg_topbar"
-            android:orientation="vertical"
-            android:paddingStart="20dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingStart="8dp"
             android:paddingEnd="20dp"
-            android:paddingTop="20dp"
-            android:paddingBottom="22dp"
-            android:layout_marginBottom="16dp">
+            android:paddingTop="16dp"
+            android:paddingBottom="20dp">
 
-            <TextView
-                android:id="@+id/tvTituloPantalla"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Nueva Encuesta"
-                android:textSize="20sp"
-                android:textStyle="bold"
-                android:textColor="@color/white"
-                android:layout_marginBottom="4dp" />
+            <ImageButton
+                android:id="@+id/btnBackCrear"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:src="@drawable/ic_back"
+                app:tint="@color/white"
+                android:contentDescription="Volver" />
 
-            <TextView
-                android:layout_width="wrap_content"
+            <LinearLayout
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:text="Complete los campos requeridos para configurar la consulta."
-                android:textSize="13sp"
-                android:textColor="#CBD5E1" />
+                android:layout_weight="1"
+                android:layout_marginStart="4dp"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tvTituloPantalla"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Nueva Encuesta"
+                    android:textSize="20sp"
+                    android:textStyle="bold"
+                    android:fontFamily="sans-serif-medium"
+                    android:textColor="@color/white" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Configure los datos y restricciones de la consulta."
+                    android:textSize="12.5sp"
+                    android:textColor="#CBD5E1"
+                    android:layout_marginTop="2dp" />
+            </LinearLayout>
         </LinearLayout>
+
+        <com.google.android.material.progressindicator.LinearProgressIndicator
+            android:id="@+id/pbCargaCrear"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:indeterminate="true"
+            android:visibility="gone" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:paddingStart="16dp"
-            android:paddingEnd="16dp">
+            android:paddingEnd="16dp"
+            android:paddingTop="16dp">
 
             <!-- 2. TARJETA DEL FORMULARIO -->
             <com.google.android.material.card.MaterialCardView
@@ -73,54 +99,59 @@
                     android:padding="18dp">
 
                     <!-- Campo 1: Título de la Encuesta -->
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Título de la Encuesta (*)"
-                        android:textSize="13sp"
-                        android:textStyle="bold"
-                        android:textColor="@color/text_primary"
-                        android:layout_marginBottom="6dp" />
-
-                    <EditText
-                        android:id="@+id/etTituloEncuesta"
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/tilTituloEncuesta"
+                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:background="@drawable/bg_input"
-                        android:hint="Ej. Evaluación de Calidad Académica 2026"
-                        android:padding="13dp"
-                        android:textSize="14sp"
-                        android:textColor="@color/text_primary"
-                        android:textColorHint="@color/text_muted"
-                        android:inputType="textCapSentences"
-                        android:layout_marginBottom="16dp" />
+                        android:hint="Título de la Encuesta (*)"
+                        app:counterEnabled="true"
+                        app:counterMaxLength="160"
+                        app:boxCornerRadiusTopStart="12dp"
+                        app:boxCornerRadiusTopEnd="12dp"
+                        app:boxCornerRadiusBottomStart="12dp"
+                        app:boxCornerRadiusBottomEnd="12dp"
+                        android:layout_marginBottom="12dp">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/etTituloEncuesta"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:inputType="textCapSentences"
+                            android:imeOptions="actionNext"
+                            android:maxLength="160"
+                            android:textSize="14sp"
+                            android:textColor="@color/text_primary" />
+                    </com.google.android.material.textfield.TextInputLayout>
 
                     <!-- Campo 2: Descripción -->
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Descripción u Objetivo (*)"
-                        android:textSize="13sp"
-                        android:textStyle="bold"
-                        android:textColor="@color/text_primary"
-                        android:layout_marginBottom="6dp" />
-
-                    <EditText
-                        android:id="@+id/etDescripcionEncuesta"
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/tilDescripcionEncuesta"
+                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:background="@drawable/bg_input"
-                        android:hint="Detalle brevemente el objetivo y alcance de esta encuesta..."
-                        android:padding="13dp"
-                        android:textSize="14sp"
-                        android:textColor="@color/text_primary"
-                        android:textColorHint="@color/text_muted"
-                        android:minLines="3"
-                        android:gravity="top|start"
-                        android:inputType="textMultiLine|textCapSentences"
-                        android:layout_marginBottom="16dp" />
+                        android:hint="Descripción u Objetivo (*)"
+                        app:counterEnabled="true"
+                        app:counterMaxLength="1000"
+                        app:boxCornerRadiusTopStart="12dp"
+                        app:boxCornerRadiusTopEnd="12dp"
+                        app:boxCornerRadiusBottomStart="12dp"
+                        app:boxCornerRadiusBottomEnd="12dp"
+                        android:layout_marginBottom="14dp">
 
-                    <!-- Campo 3: Categoría -->
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/etDescripcionEncuesta"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:minLines="3"
+                            android:gravity="top|start"
+                            android:maxLength="1000"
+                            android:inputType="textMultiLine|textCapSentences"
+                            android:textSize="14sp"
+                            android:textColor="@color/text_primary" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <!-- Campo 3: Categoría (Chips M3) -->
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
@@ -130,45 +161,44 @@
                         android:textColor="@color/text_primary"
                         android:layout_marginBottom="6dp" />
 
-                    <RadioGroup
-                        android:id="@+id/rgCategoria"
+                    <com.google.android.material.chip.ChipGroup
+                        android:id="@+id/cgCategoriaCrear"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        app:singleSelection="true"
+                        app:selectionRequired="true"
+                        app:chipSpacingHorizontal="8dp"
                         android:layout_marginBottom="14dp">
 
-                        <RadioButton
-                            android:id="@+id/rbCatAcademica"
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chipCrearAcademica"
+                            style="@style/Widget.Material3.Chip.Filter"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Académica"
-                            android:checked="true"
-                            android:textSize="14sp"
-                            android:textColor="@color/text_primary" />
+                            android:checked="true" />
 
-                        <RadioButton
-                            android:id="@+id/rbCatSatisfaccion"
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chipCrearSatisfaccion"
+                            style="@style/Widget.Material3.Chip.Filter"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Satisfacción"
-                            android:textSize="14sp"
-                            android:textColor="@color/text_primary" />
+                            android:text="Satisfacción" />
 
-                        <RadioButton
-                            android:id="@+id/rbCatVotacion"
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chipCrearVotacion"
+                            style="@style/Widget.Material3.Chip.Filter"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Votación Estudiantil"
-                            android:textSize="14sp"
-                            android:textColor="@color/text_primary" />
+                            android:text="Votación" />
 
-                        <RadioButton
-                            android:id="@+id/rbCatGeneral"
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chipCrearGeneral"
+                            style="@style/Widget.Material3.Chip.Filter"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="General"
-                            android:textSize="14sp"
-                            android:textColor="@color/text_primary" />
-                    </RadioGroup>
+                            android:text="General" />
+                    </com.google.android.material.chip.ChipGroup>
 
                     <View
                         android:layout_width="match_parent"
@@ -191,8 +221,8 @@
                         android:layout_width="match_parent"
                         android:layout_height="48dp"
                         android:background="@drawable/bg_input"
-                        android:paddingStart="10dp"
-                        android:paddingEnd="10dp"
+                        android:paddingStart="12dp"
+                        android:paddingEnd="12dp"
                         android:layout_marginBottom="16dp" />
 
                     <!-- Campo 5: Padrón de Códigos de Estudiante (Excel / Bloc de Notas) -->
@@ -207,7 +237,7 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="Padrón de Códigos de Estudiante (Opcional)"
+                            android:text="Padrón de Códigos (Opcional)"
                             android:textSize="13sp"
                             android:textStyle="bold"
                             android:textColor="@color/text_primary" />
@@ -216,14 +246,14 @@
                             android:id="@+id/tvContadorCodigos"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Abierta"
+                            android:text="Abierta a todos"
                             android:textSize="11sp"
                             android:textStyle="bold"
                             android:fontFeatureSettings="tnum"
                             android:paddingStart="10dp"
                             android:paddingEnd="10dp"
-                            android:paddingTop="3dp"
-                            android:paddingBottom="3dp"
+                            android:paddingTop="4dp"
+                            android:paddingBottom="4dp"
                             android:background="@drawable/bg_badge_restricted"
                             android:textColor="@color/purple_badge" />
                     </LinearLayout>
@@ -232,7 +262,8 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="Importa tu lista desde un archivo .txt / .csv de Excel o pega una columna completa de códigos universitarios."
-                        android:textSize="11.5sp"
+                        android:textSize="12sp"
+                        android:lineSpacingExtra="2dp"
                         android:textColor="@color/text_secondary"
                         android:layout_marginBottom="10dp" />
 
@@ -251,6 +282,8 @@
                             android:text="Importar .TXT / .CSV"
                             android:textSize="11.5sp"
                             android:textStyle="bold"
+                            android:maxLines="1"
+                            android:ellipsize="end"
                             app:icon="@drawable/ic_upload"
                             app:iconSize="16dp"
                             app:iconGravity="textStart"
@@ -267,6 +300,8 @@
                             android:text="Pegar de Excel"
                             android:textSize="11.5sp"
                             android:textStyle="bold"
+                            android:maxLines="1"
+                            android:ellipsize="end"
                             app:icon="@drawable/ic_paste"
                             app:iconSize="16dp"
                             app:iconGravity="textStart"
@@ -275,21 +310,31 @@
                             android:layout_marginStart="6dp" />
                     </LinearLayout>
 
-                    <EditText
-                        android:id="@+id/etCodigosPermitidos"
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/tilCodigosPermitidos"
+                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:background="@drawable/bg_input"
-                        android:hint="Vacío = cualquier estudiante. Ej: 202201045, 202201089 o prefijo 2022..."
-                        android:padding="12dp"
-                        android:textSize="13sp"
-                        android:textColor="@color/text_primary"
-                        android:textColorHint="@color/text_muted"
-                        android:minLines="2"
-                        android:maxLines="5"
-                        android:gravity="top|start"
-                        android:inputType="textMultiLine"
-                        android:layout_marginBottom="16dp" />
+                        android:hint="Códigos permitidos (vacío = abierta a todos)"
+                        app:helperText="Ej: 202201045, 202201089 o prefijo de promoción 2022"
+                        app:endIconMode="clear_text"
+                        app:boxCornerRadiusTopStart="12dp"
+                        app:boxCornerRadiusTopEnd="12dp"
+                        app:boxCornerRadiusBottomStart="12dp"
+                        app:boxCornerRadiusBottomEnd="12dp"
+                        android:layout_marginBottom="14dp">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/etCodigosPermitidos"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:minLines="2"
+                            android:maxLines="5"
+                            android:gravity="top|start"
+                            android:inputType="textMultiLine"
+                            android:textSize="13sp"
+                            android:textColor="@color/text_primary" />
+                    </com.google.android.material.textfield.TextInputLayout>
 
                     <View
                         android:layout_width="match_parent"
@@ -321,16 +366,16 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- 3. BOTONES DE ACCIÓN -->
+            <!-- 3. BOTONES DE ACCIÓN (48dp+ touch targets) -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnGuardarYPreguntas"
                 style="@style/Widget.Material3.Button"
                 android:layout_width="match_parent"
-                android:layout_height="50dp"
+                android:layout_height="52dp"
                 android:text="Guardar y Gestionar Preguntas"
-                android:textSize="14sp"
+                android:textSize="14.5sp"
                 android:textStyle="bold"
-                app:cornerRadius="12dp"
+                app:cornerRadius="14dp"
                 android:backgroundTint="@color/primary"
                 android:layout_marginBottom="10dp" />
 
@@ -349,7 +394,7 @@
                 android:id="@+id/btnCancelar"
                 style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="match_parent"
-                android:layout_height="46dp"
+                android:layout_height="48dp"
                 android:text="Cancelar"
                 android:textSize="14sp"
                 app:icon="@drawable/ic_back"

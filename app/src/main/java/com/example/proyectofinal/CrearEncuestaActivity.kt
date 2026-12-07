@@ -1,17 +1,20 @@
 package com.example.proyectofinal
 
 import android.content.ClipboardManager
-import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
+import android.view.View
 import android.widget.*
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import com.google.android.material.chip.ChipGroup
 import com.google.android.material.materialswitch.MaterialSwitch
+import com.google.android.material.progressindicator.LinearProgressIndicator
+import com.google.android.material.textfield.TextInputLayout
 
 /**
  * ============================================================================
@@ -20,14 +23,14 @@ import com.google.android.material.materialswitch.MaterialSwitch
  */
 class CrearEncuestaActivity : AppCompatActivity() {
 
+    private lateinit var btnBackCrear: ImageButton
+    private lateinit var pbCargaCrear: LinearProgressIndicator
     private lateinit var tvTituloPantalla: TextView
+    private lateinit var tilTituloEncuesta: TextInputLayout
     private lateinit var etTituloEncuesta: EditText
+    private lateinit var tilDescripcionEncuesta: TextInputLayout
     private lateinit var etDescripcionEncuesta: EditText
-    private lateinit var rgCategoria: RadioGroup
-    private lateinit var rbCatAcademica: RadioButton
-    private lateinit var rbCatSatisfaccion: RadioButton
-    private lateinit var rbCatVotacion: RadioButton
-    private lateinit var rbCatGeneral: RadioButton
+    private lateinit var cgCategoriaCrear: ChipGroup
     private lateinit var spCarreraRestringida: Spinner
     private lateinit var tvContadorCodigos: TextView
     private lateinit var btnImportarArchivoCodigos: Button
@@ -66,14 +69,14 @@ class CrearEncuestaActivity : AppCompatActivity() {
     }
 
     private fun vincularVistas() {
+        btnBackCrear = findViewById(R.id.btnBackCrear)
+        pbCargaCrear = findViewById(R.id.pbCargaCrear)
         tvTituloPantalla = findViewById(R.id.tvTituloPantalla)
+        tilTituloEncuesta = findViewById(R.id.tilTituloEncuesta)
         etTituloEncuesta = findViewById(R.id.etTituloEncuesta)
+        tilDescripcionEncuesta = findViewById(R.id.tilDescripcionEncuesta)
         etDescripcionEncuesta = findViewById(R.id.etDescripcionEncuesta)
-        rgCategoria = findViewById(R.id.rgCategoria)
-        rbCatAcademica = findViewById(R.id.rbCatAcademica)
-        rbCatSatisfaccion = findViewById(R.id.rbCatSatisfaccion)
-        rbCatVotacion = findViewById(R.id.rbCatVotacion)
-        rbCatGeneral = findViewById(R.id.rbCatGeneral)
+        cgCategoriaCrear = findViewById(R.id.cgCategoriaCrear)
         spCarreraRestringida = findViewById(R.id.spCarreraRestringida)
         tvContadorCodigos = findViewById(R.id.tvContadorCodigos)
         btnImportarArchivoCodigos = findViewById(R.id.btnImportarArchivoCodigos)
@@ -90,6 +93,12 @@ class CrearEncuestaActivity : AppCompatActivity() {
             CatalogoUnamad.OPCIONES_FILTRO_CARRERA
         )
         spCarreraRestringida.adapter = adapterCarreras
+    }
+
+    private fun mostrarCargando(cargando: Boolean) {
+        pbCargaCrear.visibility = if (cargando) View.VISIBLE else View.GONE
+        btnGuardarYPreguntas.isEnabled = !cargando
+        btnGuardarYVolver.isEnabled = !cargando
     }
 
     private fun importarCodigosDesdeUri(uri: Uri) {
@@ -110,7 +119,7 @@ class CrearEncuestaActivity : AppCompatActivity() {
     }
 
     private fun pegarCodigosDesdePortapapeles() {
-        val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+        val clipboard = getSystemService(CLIPBOARD_SERVICE) as? ClipboardManager
         val textoPegado = clipboard?.primaryClip?.getItemAt(0)?.coerceToText(this)?.toString() ?: ""
         if (textoPegado.isBlank()) {
             Toast.makeText(this, "El portapapeles está vacío. Copia primero los códigos desde Excel o Bloc de Notas.", Toast.LENGTH_SHORT).show()
@@ -138,8 +147,10 @@ class CrearEncuestaActivity : AppCompatActivity() {
 
     private fun cargarDatosParaEdicion(idEncuesta: String) {
         tvTituloPantalla.text = "Modificar Encuesta"
+        mostrarCargando(true)
         FirebaseRepository.obtenerEncuestaPorId(idEncuesta) { encuesta ->
             if (isFinishing || isDestroyed) return@obtenerEncuestaPorId
+            mostrarCargando(false)
             if (encuesta != null) {
                 etTituloEncuesta.setText(encuesta.titulo)
                 etDescripcionEncuesta.setText(encuesta.descripcion)
@@ -151,10 +162,10 @@ class CrearEncuestaActivity : AppCompatActivity() {
                 spCarreraRestringida.setSelection(if (idxCarrera >= 0) idxCarrera else 0)
                 swActiva.isChecked = encuesta.activa
                 when (encuesta.categoria) {
-                    "Satisfacción" -> rbCatSatisfaccion.isChecked = true
-                    "Votación", "Votación Estudiantil" -> rbCatVotacion.isChecked = true
-                    "General" -> rbCatGeneral.isChecked = true
-                    else -> rbCatAcademica.isChecked = true
+                    "Satisfacción" -> cgCategoriaCrear.check(R.id.chipCrearSatisfaccion)
+                    "Votación", "Votación Estudiantil" -> cgCategoriaCrear.check(R.id.chipCrearVotacion)
+                    "General" -> cgCategoriaCrear.check(R.id.chipCrearGeneral)
+                    else -> cgCategoriaCrear.check(R.id.chipCrearAcademica)
                 }
             } else {
                 Toast.makeText(this, "No se encontró la encuesta.", Toast.LENGTH_SHORT).show()
@@ -164,6 +175,8 @@ class CrearEncuestaActivity : AppCompatActivity() {
     }
 
     private fun configurarEventos() {
+        btnBackCrear.setOnClickListener { finish() }
+
         btnImportarArchivoCodigos.setOnClickListener {
             selectorArchivoCodigos.launch("text/*")
         }
@@ -201,35 +214,35 @@ class CrearEncuestaActivity : AppCompatActivity() {
     }
 
     private fun guardarEncuesta(onExito: (String) -> Unit) {
+        tilTituloEncuesta.error = null
+        tilDescripcionEncuesta.error = null
+
         val titulo = etTituloEncuesta.text.toString().trim()
         val descripcion = etDescripcionEncuesta.text.toString().trim()
         val activa = swActiva.isChecked
 
         if (titulo.isEmpty()) {
-            etTituloEncuesta.error = "El título es obligatorio"
+            tilTituloEncuesta.error = "El título es obligatorio"
             etTituloEncuesta.requestFocus()
-            Toast.makeText(this, "Por favor ingrese el título de la encuesta.", Toast.LENGTH_SHORT).show()
             return
         }
 
         if (titulo.length < 5) {
-            etTituloEncuesta.error = "El título debe contener al menos 5 caracteres"
+            tilTituloEncuesta.error = "El título debe contener al menos 5 caracteres"
             etTituloEncuesta.requestFocus()
-            Toast.makeText(this, "El título es demasiado corto (mínimo 5 caracteres).", Toast.LENGTH_SHORT).show()
             return
         }
 
         if (descripcion.isEmpty()) {
-            etDescripcionEncuesta.error = "La descripción u objetivo es obligatorio"
+            tilDescripcionEncuesta.error = "La descripción u objetivo es obligatorio"
             etDescripcionEncuesta.requestFocus()
-            Toast.makeText(this, "Por favor ingrese una breve descripción u objetivo.", Toast.LENGTH_SHORT).show()
             return
         }
 
-        val categoria = when (rgCategoria.checkedRadioButtonId) {
-            R.id.rbCatSatisfaccion -> "Satisfacción"
-            R.id.rbCatVotacion -> "Votación"
-            R.id.rbCatGeneral -> "General"
+        val categoria = when (cgCategoriaCrear.checkedChipId) {
+            R.id.chipCrearSatisfaccion -> "Satisfacción"
+            R.id.chipCrearVotacion -> "Votación"
+            R.id.chipCrearGeneral -> "General"
             else -> "Académica"
         }
 
@@ -242,16 +255,15 @@ class CrearEncuestaActivity : AppCompatActivity() {
             etCodigosPermitidos.text.toString()
         ).joinToString(", ")
 
-        btnGuardarYPreguntas.isEnabled = false
-        btnGuardarYVolver.isEnabled = false
+        mostrarCargando(true)
 
         val idEdit = idEncuestaEdicion
         if (!idEdit.isNullOrBlank()) {
             FirebaseRepository.actualizarEncuesta(
                 idEdit, titulo, descripcion, categoria, activa,
                 { ok, err ->
-                    btnGuardarYPreguntas.isEnabled = true
-                    btnGuardarYVolver.isEnabled = true
+                    if (isFinishing || isDestroyed) return@actualizarEncuesta
+                    mostrarCargando(false)
                     if (ok) {
                         onExito(idEdit)
                     } else {
@@ -265,8 +277,8 @@ class CrearEncuestaActivity : AppCompatActivity() {
             FirebaseRepository.crearEncuesta(
                 titulo, descripcion, categoria, activa,
                 { nuevoId, err ->
-                    btnGuardarYPreguntas.isEnabled = true
-                    btnGuardarYVolver.isEnabled = true
+                    if (isFinishing || isDestroyed) return@crearEncuesta
+                    mostrarCargando(false)
                     if (nuevoId != null) {
                         onExito(nuevoId)
                     } else {

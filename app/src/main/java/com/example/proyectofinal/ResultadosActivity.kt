@@ -10,7 +10,9 @@ import android.widget.*
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.progressindicator.LinearProgressIndicator
 import java.util.Locale
 import kotlin.math.roundToInt
 
@@ -21,10 +23,15 @@ import kotlin.math.roundToInt
  */
 class ResultadosActivity : AppCompatActivity() {
 
+    private lateinit var swipeRefreshResultados: SwipeRefreshLayout
+    private lateinit var btnBackResultados: ImageButton
+    private lateinit var btnShareTop: ImageButton
+    private lateinit var pbCargaResultados: LinearProgressIndicator
     private lateinit var tvResultadosTitulo: TextView
     private lateinit var tvResultadosCategoria: TextView
     private lateinit var tvResultadosEstado: TextView
     private lateinit var tvTotalParticipantes: TextView
+    private lateinit var tvTotalPreguntasRes: TextView
     private lateinit var tvFechaCreacion: TextView
     private lateinit var llResultadosPreguntas: LinearLayout
     private lateinit var tvSinParticipantes: TextView
@@ -63,10 +70,15 @@ class ResultadosActivity : AppCompatActivity() {
     }
 
     private fun vincularVistas() {
+        swipeRefreshResultados = findViewById(R.id.swipeRefreshResultados)
+        btnBackResultados = findViewById(R.id.btnBackResultados)
+        btnShareTop = findViewById(R.id.btnShareTop)
+        pbCargaResultados = findViewById(R.id.pbCargaResultados)
         tvResultadosTitulo = findViewById(R.id.tvResultadosTitulo)
         tvResultadosCategoria = findViewById(R.id.tvResultadosCategoria)
         tvResultadosEstado = findViewById(R.id.tvResultadosEstado)
         tvTotalParticipantes = findViewById(R.id.tvTotalParticipantes)
+        tvTotalPreguntasRes = findViewById(R.id.tvTotalPreguntasRes)
         tvFechaCreacion = findViewById(R.id.tvFechaCreacion)
         llResultadosPreguntas = findViewById(R.id.llResultadosPreguntas)
         tvSinParticipantes = findViewById(R.id.tvSinParticipantes)
@@ -75,9 +87,15 @@ class ResultadosActivity : AppCompatActivity() {
         btnIrAVotar = findViewById(R.id.btnIrAVotar)
         btnReiniciarConteo = findViewById(R.id.btnReiniciarConteo)
         btnVolver = findViewById(R.id.btnVolver)
+
+        swipeRefreshResultados.setColorSchemeResources(R.color.accent, R.color.primary)
     }
 
     private fun configurarEventos() {
+        swipeRefreshResultados.setOnRefreshListener { cargarResultados() }
+        btnBackResultados.setOnClickListener { finish() }
+        btnShareTop.setOnClickListener { compartirActaResultados() }
+
         btnIrAVotar.setOnClickListener {
             val enc = encuestaActual ?: return@setOnClickListener
             if (!enc.activa) {
@@ -126,8 +144,14 @@ class ResultadosActivity : AppCompatActivity() {
     }
 
     private fun cargarResultados() {
+        if (!swipeRefreshResultados.isRefreshing) {
+            pbCargaResultados.visibility = View.VISIBLE
+        }
         FirebaseRepository.obtenerResultados(idEncuesta) { encuesta, estadisticas, participantes, err ->
             if (isFinishing || isDestroyed) return@obtenerResultados
+            pbCargaResultados.visibility = View.GONE
+            swipeRefreshResultados.isRefreshing = false
+
             if (err != null) {
                 Toast.makeText(this, "Error al cargar resultados: $err", Toast.LENGTH_SHORT).show()
             }
@@ -138,7 +162,7 @@ class ResultadosActivity : AppCompatActivity() {
 
             tvResultadosTitulo.text = encuesta.titulo
             tvResultadosCategoria.text = encuesta.categoria
-            tvFechaCreacion.text = "Fecha de registro: ${encuesta.fechaCreacion} • Por ${encuesta.creadorNombre}"
+            tvFechaCreacion.text = "Registrada el ${encuesta.fechaCreacion}  •  Por ${encuesta.creadorNombre}"
 
             if (encuesta.activa) {
                 tvResultadosEstado.text = "Activa"
@@ -153,7 +177,8 @@ class ResultadosActivity : AppCompatActivity() {
             }
 
             val totalParticipantes = participantes.size
-            tvTotalParticipantes.text = "$totalParticipantes Estudiante(s) han participado"
+            tvTotalParticipantes.text = totalParticipantes.toString()
+            tvTotalPreguntasRes.text = estadisticas.size.toString()
 
             val esCreador = FirebaseRepository.currentUid() == encuesta.creadorUid
             btnReiniciarConteo.visibility = if (esCreador) View.VISIBLE else View.GONE
@@ -181,8 +206,8 @@ class ResultadosActivity : AppCompatActivity() {
             return
         }
 
-        val paddingTarjeta = (14 * densidad).toInt()
-        val margenInferior = (12 * densidad).toInt()
+        val paddingTarjeta = (16 * densidad).toInt()
+        val margenInferior = (14 * densidad).toInt()
         val padAltH = (10 * densidad).toInt()
         val padAltV = (8 * densidad).toInt()
 
@@ -200,7 +225,7 @@ class ResultadosActivity : AppCompatActivity() {
 
             val tvTituloP = TextView(this).apply {
                 text = "${index + 1}. ${pregunta.texto}"
-                textSize = 15f
+                textSize = 15.5f
                 setTypeface(null, android.graphics.Typeface.BOLD)
                 setTextColor(ContextCompat.getColor(context, R.color.text_primary))
             }
@@ -208,22 +233,39 @@ class ResultadosActivity : AppCompatActivity() {
 
             val tipoTexto = if (pregunta.tipo == "MULTIPLE") "Opción Múltiple" else "Selección Única"
             val tvResumenP = TextView(this).apply {
-                text = "Total votos: ${pe.totalVotosPregunta}  •  Modalidad: $tipoTexto"
+                text = "Total votos: ${pe.totalVotosPregunta}  •  $tipoTexto"
                 textSize = 12f
+                fontFeatureSettings = "tnum"
                 setTextColor(ContextCompat.getColor(context, R.color.text_secondary))
-                setPadding(0, (2 * densidad).toInt(), 0, (8 * densidad).toInt())
+                setPadding(0, (3 * densidad).toInt(), 0, (10 * densidad).toInt())
             }
             cardPregunta.addView(tvResumenP)
 
-            // Gráfico Circular Animado (DonutChartView)
-            val donut = DonutChartView(this).apply {
-                layoutParams = LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT,
-                    (115 * densidad).toInt()
-                ).apply { bottomMargin = (8 * densidad).toInt() }
-                setData(pe.alternativas, pe.totalVotosPregunta)
+            if (pe.totalVotosPregunta == 0) {
+                val tvVacio = TextView(this).apply {
+                    text = "Aún no se registran votos para esta pregunta."
+                    textSize = 12.5f
+                    setTextColor(ContextCompat.getColor(context, R.color.text_muted))
+                    setBackgroundResource(R.drawable.bg_surface_tonal)
+                    val p = (12 * densidad).toInt()
+                    setPadding(p, p, p, p)
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                    ).apply { bottomMargin = (8 * densidad).toInt() }
+                }
+                cardPregunta.addView(tvVacio)
+            } else {
+                // Gráfico Circular Animado con altura adaptable según alternativas
+                val donut = DonutChartView(this).apply {
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                    ).apply { bottomMargin = (10 * densidad).toInt() }
+                    setData(pe.alternativas, pe.totalVotosPregunta)
+                }
+                cardPregunta.addView(donut)
             }
-            cardPregunta.addView(donut)
 
             for (alt in pe.alternativas) {
                 val contenedorAlternativa = LinearLayout(this).apply {
@@ -249,25 +291,41 @@ class ResultadosActivity : AppCompatActivity() {
                 }
 
                 val tvNombreAlt = TextView(this).apply {
-                    text = if (alt.esGanadora) "Ganadora • ${alt.texto}" else alt.texto
-                    textSize = 13f
+                    text = alt.texto
+                    textSize = 13.5f
                     setTypeface(null, if (alt.esGanadora) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
-                    setTextColor(ContextCompat.getColor(context, if (alt.esGanadora) R.color.warning else R.color.text_primary))
+                    setTextColor(ContextCompat.getColor(context, R.color.text_primary))
                     layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
-                        marginEnd = (12 * densidad).toInt()
+                        marginEnd = (8 * densidad).toInt()
                     }
+                }
+                filaTexto.addView(tvNombreAlt)
+
+                if (alt.esGanadora) {
+                    val tvBadgeGanadora = TextView(this).apply {
+                        text = "Líder"
+                        textSize = 10.5f
+                        setTypeface(null, android.graphics.Typeface.BOLD)
+                        setTextColor(ContextCompat.getColor(context, R.color.warning))
+                        setPadding((7 * densidad).toInt(), (2 * densidad).toInt(), (7 * densidad).toInt(), (2 * densidad).toInt())
+                        setBackgroundResource(R.drawable.bg_winner)
+                        layoutParams = LinearLayout.LayoutParams(
+                            LinearLayout.LayoutParams.WRAP_CONTENT,
+                            LinearLayout.LayoutParams.WRAP_CONTENT
+                        ).apply { marginEnd = (8 * densidad).toInt() }
+                    }
+                    filaTexto.addView(tvBadgeGanadora)
                 }
 
                 val porcentajeFormateado = String.format(Locale.US, "%.1f", alt.porcentaje)
                 val tvVotosAlt = TextView(this).apply {
-                    text = "${alt.votos} voto(s) ($porcentajeFormateado%)"
+                    text = "${alt.votos} ($porcentajeFormateado%)"
                     textSize = 12.5f
                     fontFeatureSettings = "tnum"
                     setTypeface(null, if (alt.esGanadora) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
                     setTextColor(ContextCompat.getColor(context, if (alt.esGanadora) R.color.warning else R.color.accent))
                 }
 
-                filaTexto.addView(tvNombreAlt)
                 filaTexto.addView(tvVotosAlt)
                 contenedorAlternativa.addView(filaTexto)
 
@@ -285,7 +343,7 @@ class ResultadosActivity : AppCompatActivity() {
                     ).apply { topMargin = (6 * densidad).toInt() }
                 }
                 ObjectAnimator.ofInt(pb, "progress", 0, progresoObjetivo).apply {
-                    duration = 550L
+                    duration = 500L
                     interpolator = DecelerateInterpolator()
                     start()
                 }
@@ -306,7 +364,7 @@ class ResultadosActivity : AppCompatActivity() {
         tvSinParticipantes.visibility = View.GONE
 
         val densidad = resources.displayMetrics.density
-        val paddingV = (6 * densidad).toInt()
+        val paddingV = (8 * densidad).toInt()
 
         for ((index, item) in listaParticipantes.withIndex()) {
             val tvFila = TextView(this).apply {
@@ -336,7 +394,10 @@ class ResultadosActivity : AppCompatActivity() {
             .setMessage("¿Está seguro de reiniciar los votos a 0 para esta encuesta?\n\nEsta acción eliminará todas las respuestas registradas en la nube.")
             .setIcon(android.R.drawable.ic_dialog_alert)
             .setPositiveButton("Sí, Reiniciar a 0") { dialog, _ ->
+                pbCargaResultados.visibility = View.VISIBLE
                 FirebaseRepository.reiniciarVotosEncuesta(idEncuesta) { exito, err ->
+                    if (isFinishing || isDestroyed) return@reiniciarVotosEncuesta
+                    pbCargaResultados.visibility = View.GONE
                     if (exito) {
                         Toast.makeText(this, "Conteo de votos reiniciado exitosamente.", Toast.LENGTH_SHORT).show()
                         cargarResultados()

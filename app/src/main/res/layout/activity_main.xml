@@ -39,8 +39,8 @@
                 android:paddingBottom="46dp">
 
                 <FrameLayout
-                    android:layout_width="56dp"
-                    android:layout_height="56dp"
+                    android:layout_width="54dp"
+                    android:layout_height="54dp"
                     android:background="@drawable/bg_logo_circle"
                     android:padding="7dp">
 
@@ -55,15 +55,23 @@
                     android:id="@+id/llPerfilHeader"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
+                    android:minHeight="48dp"
                     android:layout_weight="1"
-                    android:layout_marginStart="14dp"
+                    android:layout_marginStart="12dp"
+                    android:layout_marginEnd="8dp"
+                    android:paddingStart="4dp"
+                    android:paddingEnd="4dp"
+                    android:gravity="center_vertical"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:background="?attr/selectableItemBackground"
                     android:orientation="vertical">
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="VotaApp UNAMAD"
-                        android:textSize="20sp"
+                        android:textSize="19.5sp"
                         android:textStyle="bold"
                         android:fontFamily="sans-serif-medium"
                         android:textColor="@color/white" />
@@ -74,6 +82,8 @@
                         android:layout_height="wrap_content"
                         android:text="Cargando perfil..."
                         android:textSize="12.5sp"
+                        android:maxLines="1"
+                        android:ellipsize="end"
                         android:textColor="#CBD5E1"
                         android:layout_marginTop="2dp" />
                 </LinearLayout>
@@ -83,11 +93,15 @@
                     style="@style/Widget.Material3.Button.TextButton"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:minHeight="42dp"
+                    android:minHeight="48dp"
                     android:text="Cuenta"
                     android:textSize="12sp"
                     android:textStyle="bold"
                     android:textColor="@color/white"
+                    app:icon="@drawable/ic_person"
+                    app:iconSize="16dp"
+                    app:iconPadding="4dp"
+                    app:iconTint="@color/white"
                     app:strokeColor="#45FFFFFF"
                     app:strokeWidth="1dp"
                     app:cornerRadius="12dp" />
@@ -248,13 +262,14 @@
                     app:boxCornerRadiusTopEnd="14dp"
                     app:boxCornerRadiusBottomStart="14dp"
                     app:boxCornerRadiusBottomEnd="14dp"
-                    android:layout_marginBottom="12dp">
+                    android:layout_marginBottom="10dp">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etBuscarEncuesta"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:inputType="text"
+                        android:imeOptions="actionSearch"
                         android:maxLines="1"
                         android:textSize="13.5sp"
                         android:textColor="@color/text_primary" />
@@ -279,7 +294,7 @@
                             style="@style/Widget.Material3.Chip.Filter"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Todas las categorías"
+                            android:text="Todas"
                             android:checked="true" />
 
                         <com.google.android.material.chip.Chip
@@ -312,7 +327,7 @@
                     </com.google.android.material.chip.ChipGroup>
                 </HorizontalScrollView>
 
-                <!-- 6. FILTRO SEGMENTADO DE ESTADO -->
+                <!-- 6. FILTRO SEGMENTADO DE ESTADO (48dp touch targets) -->
                 <RadioGroup
                     android:id="@+id/rgFiltro"
                     android:layout_width="match_parent"
@@ -320,13 +335,13 @@
                     android:orientation="horizontal"
                     android:background="@drawable/bg_filter_container"
                     android:padding="4dp"
-                    android:layout_marginBottom="16dp">
+                    android:layout_marginBottom="12dp">
 
                     <RadioButton
                         android:id="@+id/rbFiltroTodas"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:minHeight="42dp"
+                        android:minHeight="48dp"
                         android:layout_weight="1"
                         android:button="@null"
                         android:gravity="center"
@@ -341,7 +356,7 @@
                         android:id="@+id/rbFiltroActivas"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:minHeight="42dp"
+                        android:minHeight="48dp"
                         android:layout_weight="1"
                         android:button="@null"
                         android:gravity="center"
@@ -355,7 +370,7 @@
                         android:id="@+id/rbFiltroCerradas"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:minHeight="42dp"
+                        android:minHeight="48dp"
                         android:layout_weight="1"
                         android:button="@null"
                         android:gravity="center"
@@ -365,6 +380,43 @@
                         android:textColor="@color/filter_chip_text"
                         android:background="@drawable/bg_filter_chip" />
                 </RadioGroup>
+
+                <!-- BARRA DE RESUMEN DE RESULTADOS Y LIMPIAR FILTROS -->
+                <LinearLayout
+                    android:id="@+id/llResumenFiltro"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:layout_marginBottom="8dp"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:id="@+id/tvContadorResultados"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Mostrando 0 de 0 encuestas"
+                        android:textSize="12.5sp"
+                        android:textStyle="bold"
+                        android:fontFeatureSettings="tnum"
+                        android:textColor="@color/text_secondary" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnLimpiarFiltros"
+                        style="@style/Widget.Material3.Button.TextButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:minHeight="48dp"
+                        android:text="Limpiar filtros"
+                        android:textSize="12.5sp"
+                        android:textStyle="bold"
+                        app:icon="@drawable/ic_close"
+                        app:iconSize="15dp"
+                        app:iconPadding="4dp"
+                        app:iconTint="@color/accent"
+                        android:textColor="@color/accent" />
+                </LinearLayout>
 
                 <!-- TARJETA CUANDO LA LISTA ESTÁ VACÍA -->
                 <LinearLayout
@@ -384,15 +436,28 @@
                         android:text="No se encontraron encuestas con los filtros actuales."
                         android:textAlignment="center"
                         android:textSize="14sp"
+                        android:lineSpacingExtra="2dp"
                         android:textColor="@color/text_secondary"
-                        android:layout_marginBottom="12dp" />
+                        android:layout_marginBottom="14dp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnLimpiarFiltrosVacio"
+                        style="@style/Widget.Material3.Button.TonalButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:minHeight="48dp"
+                        android:text="Mostrar todas las encuestas"
+                        android:textSize="13sp"
+                        android:textStyle="bold"
+                        app:cornerRadius="12dp"
+                        android:visibility="gone" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnCargarDemo"
                         style="@style/Widget.Material3.Button.TonalButton"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:minHeight="44dp"
+                        android:minHeight="48dp"
                         android:text="Cargar Encuestas Institucionales Demo"
                         android:textSize="13sp"
                         android:textStyle="bold"

@@ -13,16 +13,23 @@ private const val PREFS_THEME = "votaapp_theme_prefs"
 private const val KEY_DARK_MODE = "dark_mode_enabled"
 
 /**
- * Aplica el modo oscuro por defecto (o la preferencia guardada del usuario)
- * y configura Edge-to-Edge continuo con íconos blancos en la barra de estado.
+ * Aplica el modo oscuro por defecto (o la preferencia guardada del usuario).
  */
-fun AppCompatActivity.configurarEdgeToEdgeConHeader(scrollRaiz: View, headerView: View) {
+fun AppCompatActivity.aplicarTemaGuardado() {
     val prefs = getSharedPreferences(PREFS_THEME, Context.MODE_PRIVATE)
     val usarOscuro = prefs.getBoolean(KEY_DARK_MODE, true) // Modo oscuro por defecto
     val targetMode = if (usarOscuro) AppCompatDelegate.MODE_NIGHT_YES else AppCompatDelegate.MODE_NIGHT_NO
     if (AppCompatDelegate.getDefaultNightMode() != targetMode) {
         AppCompatDelegate.setDefaultNightMode(targetMode)
     }
+}
+
+/**
+ * Aplica el modo oscuro por defecto (o la preferencia guardada del usuario)
+ * y configura Edge-to-Edge continuo con íconos blancos en la barra de estado.
+ */
+fun AppCompatActivity.configurarEdgeToEdgeConHeader(scrollRaiz: View, headerView: View) {
+    aplicarTemaGuardado()
 
     WindowInsetsControllerCompat(window, window.decorView).isAppearanceLightStatusBars = false
 
@@ -68,4 +75,43 @@ fun AppCompatActivity.alternarModoOscuro() {
     AppCompatDelegate.setDefaultNightMode(
         if (nuevoOscuro) AppCompatDelegate.MODE_NIGHT_YES else AppCompatDelegate.MODE_NIGHT_NO
     )
+}
+
+fun AppCompatActivity.configurarEdgeToEdgeDashboard(
+    raiz: View,
+    topBarView: View,
+    bottomNavView: View
+) {
+    val prefs = getSharedPreferences(PREFS_THEME, Context.MODE_PRIVATE)
+    val usarOscuro = prefs.getBoolean(KEY_DARK_MODE, true)
+    val targetMode = if (usarOscuro) AppCompatDelegate.MODE_NIGHT_YES else AppCompatDelegate.MODE_NIGHT_NO
+    if (AppCompatDelegate.getDefaultNightMode() != targetMode) {
+        AppCompatDelegate.setDefaultNightMode(targetMode)
+    }
+    WindowInsetsControllerCompat(window, window.decorView).isAppearanceLightStatusBars = false
+
+    val topBase = topBarView.paddingTop
+    val bottomBase = bottomNavView.paddingBottom
+    val leftBase = raiz.paddingLeft
+    val rightBase = raiz.paddingRight
+
+    ViewCompat.setOnApplyWindowInsetsListener(raiz) { v, insets ->
+        val bars = insets.getInsets(
+            WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+        )
+        topBarView.setPadding(
+            topBarView.paddingLeft,
+            topBase + bars.top,
+            topBarView.paddingRight,
+            topBarView.paddingBottom
+        )
+        bottomNavView.setPadding(
+            bottomNavView.paddingLeft,
+            bottomNavView.paddingTop,
+            bottomNavView.paddingRight,
+            bottomBase + bars.bottom
+        )
+        v.setPadding(leftBase + bars.left, v.paddingTop, rightBase + bars.right, v.paddingBottom)
+        insets
+    }
 }

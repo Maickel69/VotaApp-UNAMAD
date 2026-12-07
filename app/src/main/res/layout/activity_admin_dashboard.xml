@@ -1,0 +1,540 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/rootAdminDashboard"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/background_light"
+    tools:context=".AdminDashboardActivity">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+            android:id="@+id/swipeRefreshAdmin"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:background="@color/background_light">
+
+            <androidx.core.widget.NestedScrollView
+                android:id="@+id/scrollAdminDashboard"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:fillViewport="true"
+                android:clipToPadding="false"
+                android:background="@color/background_light">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:clipChildren="false"
+                    android:clipToPadding="false"
+                    android:paddingBottom="92dp">
+
+                    <!-- 1. TOPBAR INSTITUCIONAL CON INSIGNIA DORADA ADMIN -->
+                    <LinearLayout
+                        android:id="@+id/topBar"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_header_admin"
+                        android:orientation="vertical"
+                        android:paddingStart="18dp"
+                        android:paddingEnd="14dp"
+                        android:paddingTop="18dp"
+                        android:paddingBottom="44dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical">
+
+                            <FrameLayout
+                                android:layout_width="48dp"
+                                android:layout_height="48dp"
+                                android:background="@drawable/bg_logo_circle"
+                                android:padding="6dp">
+
+                                <ImageView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="match_parent"
+                                    android:src="@drawable/ic_votaapp_admin_logo"
+                                    android:contentDescription="Logo VotaApp Admin" />
+                            </FrameLayout>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:layout_marginStart="12dp"
+                                android:layout_marginEnd="8dp"
+                                android:orientation="vertical">
+
+                                <LinearLayout
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:orientation="horizontal"
+                                    android:gravity="center_vertical">
+
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="VotaApp"
+                                        android:textSize="18.5sp"
+                                        android:textStyle="bold"
+                                        android:fontFamily="sans-serif-medium"
+                                        android:textColor="@color/white" />
+
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginStart="8dp"
+                                        android:text="ADMIN"
+                                        android:textSize="10.5sp"
+                                        android:textStyle="bold"
+                                        android:letterSpacing="0.08"
+                                        android:textColor="@color/admin_gold"
+                                        android:background="@drawable/bg_badge_admin_gold"
+                                        android:paddingStart="9dp"
+                                        android:paddingEnd="9dp"
+                                        android:paddingTop="3dp"
+                                        android:paddingBottom="3dp" />
+                                </LinearLayout>
+
+                                <TextView
+                                    android:id="@+id/tvAdminSesion"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="Administrador UNAMAD"
+                                    android:textSize="12sp"
+                                    android:maxLines="1"
+                                    android:ellipsize="end"
+                                    android:textColor="#CBD5E1"
+                                    android:layout_marginTop="2dp" />
+                            </LinearLayout>
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnTemaAdmin"
+                                style="@style/Widget.Material3.Button.TextButton"
+                                android:layout_width="48dp"
+                                android:layout_height="48dp"
+                                android:minWidth="48dp"
+                                android:padding="0dp"
+                                app:icon="@drawable/ic_theme_light"
+                                app:iconSize="20dp"
+                                app:iconGravity="textStart"
+                                app:iconPadding="0dp"
+                                app:iconTint="@color/white"
+                                app:strokeColor="#45FFFFFF"
+                                app:strokeWidth="1dp"
+                                app:cornerRadius="12dp"
+                                android:contentDescription="Cambiar tema"
+                                android:layout_marginEnd="6dp" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnCerrarSesionAdmin"
+                                style="@style/Widget.Material3.Button.TextButton"
+                                android:layout_width="48dp"
+                                android:layout_height="48dp"
+                                android:minWidth="48dp"
+                                android:padding="0dp"
+                                app:icon="@drawable/ic_logout"
+                                app:iconSize="20dp"
+                                app:iconGravity="textStart"
+                                app:iconPadding="0dp"
+                                app:iconTint="@color/admin_gold"
+                                app:strokeColor="#60FBBF24"
+                                app:strokeWidth="1dp"
+                                app:cornerRadius="12dp"
+                                android:contentDescription="Cerrar sesión" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <!-- CONTENIDO -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:clipChildren="false"
+                        android:clipToPadding="false"
+                        android:paddingStart="16dp"
+                        android:paddingEnd="16dp">
+
+                        <!-- 2. TARJETA FLOTANTE DE 4 KPIS GLOBALES -->
+                        <com.google.android.material.card.MaterialCardView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="-26dp"
+                            android:layout_marginBottom="14dp"
+                            app:cardBackgroundColor="@color/card_background"
+                            app:cardCornerRadius="20dp"
+                            app:cardElevation="6dp"
+                            app:strokeWidth="1dp"
+                            app:strokeColor="@color/border_light">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="horizontal"
+                                android:paddingTop="14dp"
+                                android:paddingBottom="14dp"
+                                android:paddingStart="6dp"
+                                android:paddingEnd="6dp"
+                                android:baselineAligned="false">
+
+                                <LinearLayout
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:gravity="center"
+                                    android:orientation="vertical">
+
+                                    <TextView
+                                        android:id="@+id/tvKpiEncuestas"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="0"
+                                        android:textSize="22sp"
+                                        android:textStyle="bold"
+                                        android:fontFeatureSettings="tnum"
+                                        android:textColor="@color/primary" />
+
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="Encuestas"
+                                        android:textSize="11sp"
+                                        android:textColor="@color/text_secondary" />
+                                </LinearLayout>
+
+                                <View
+                                    android:layout_width="1dp"
+                                    android:layout_height="34dp"
+                                    android:layout_gravity="center_vertical"
+                                    android:background="@color/border_light" />
+
+                                <LinearLayout
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:gravity="center"
+                                    android:orientation="vertical">
+
+                                    <TextView
+                                        android:id="@+id/tvKpiActivas"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="0"
+                                        android:textSize="22sp"
+                                        android:textStyle="bold"
+                                        android:fontFeatureSettings="tnum"
+                                        android:textColor="@color/success" />
+
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="Activas"
+                                        android:textSize="11sp"
+                                        android:textColor="@color/text_secondary" />
+                                </LinearLayout>
+
+                                <View
+                                    android:layout_width="1dp"
+                                    android:layout_height="34dp"
+                                    android:layout_gravity="center_vertical"
+                                    android:background="@color/border_light" />
+
+                                <LinearLayout
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:gravity="center"
+                                    android:orientation="vertical">
+
+                                    <TextView
+                                        android:id="@+id/tvKpiVotos"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="0"
+                                        android:textSize="22sp"
+                                        android:textStyle="bold"
+                                        android:fontFeatureSettings="tnum"
+                                        android:textColor="@color/accent" />
+
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="Votos"
+                                        android:textSize="11sp"
+                                        android:textColor="@color/text_secondary" />
+                                </LinearLayout>
+
+                                <View
+                                    android:layout_width="1dp"
+                                    android:layout_height="34dp"
+                                    android:layout_gravity="center_vertical"
+                                    android:background="@color/border_light" />
+
+                                <LinearLayout
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:gravity="center"
+                                    android:orientation="vertical">
+
+                                    <TextView
+                                        android:id="@+id/tvKpiEstudiantes"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="0"
+                                        android:textSize="22sp"
+                                        android:textStyle="bold"
+                                        android:fontFeatureSettings="tnum"
+                                        android:textColor="@color/admin_gold" />
+
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="Estudiantes"
+                                        android:textSize="11sp"
+                                        android:textColor="@color/text_secondary" />
+                                </LinearLayout>
+                            </LinearLayout>
+                        </com.google.android.material.card.MaterialCardView>
+
+                        <com.google.android.material.progressindicator.LinearProgressIndicator
+                            android:id="@+id/pbCargaDashboard"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:indeterminate="true"
+                            android:layout_marginBottom="10dp"
+                            android:visibility="gone" />
+
+                        <!-- 3. BUSCADOR EN TIEMPO REAL -->
+                        <com.google.android.material.textfield.TextInputLayout
+                            android:id="@+id/tilBuscarAdmin"
+                            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:hint="Buscar encuesta, código, estudiante o carrera..."
+                            app:startIconDrawable="@drawable/ic_search"
+                            app:startIconTint="@color/text_muted"
+                            app:endIconMode="clear_text"
+                            app:boxBackgroundColor="@color/card_background"
+                            app:boxCornerRadiusTopStart="16dp"
+                            app:boxCornerRadiusTopEnd="16dp"
+                            app:boxCornerRadiusBottomStart="16dp"
+                            app:boxCornerRadiusBottomEnd="16dp"
+                            android:layout_marginBottom="12dp">
+
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/etBuscarAdmin"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:inputType="text"
+                                android:imeOptions="actionSearch"
+                                android:maxLines="1"
+                                android:textSize="14sp"
+                                android:textColor="@color/text_primary" />
+                        </com.google.android.material.textfield.TextInputLayout>
+
+                        <!-- PESTAÑA 1: ENCUESTAS -->
+                        <LinearLayout
+                            android:id="@+id/llTabEncuestas"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical">
+
+                            <com.google.android.material.chip.ChipGroup
+                                android:id="@+id/cgFiltroEncuestasAdmin"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                app:singleSelection="true"
+                                app:selectionRequired="true"
+                                app:chipSpacingHorizontal="8dp"
+                                android:layout_marginBottom="12dp">
+
+                                <com.google.android.material.chip.Chip
+                                    android:id="@+id/chipEncuestasTodas"
+                                    style="@style/Widget.Material3.Chip.Filter"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="Todas"
+                                    android:checked="true" />
+
+                                <com.google.android.material.chip.Chip
+                                    android:id="@+id/chipEncuestasActivas"
+                                    style="@style/Widget.Material3.Chip.Filter"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="Activas" />
+
+                                <com.google.android.material.chip.Chip
+                                    android:id="@+id/chipEncuestasCerradas"
+                                    style="@style/Widget.Material3.Chip.Filter"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="Cerradas" />
+                            </com.google.android.material.chip.ChipGroup>
+
+                            <TextView
+                                android:id="@+id/tvEmptyEncuestas"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="No hay encuestas que coincidan con tu búsqueda."
+                                android:textSize="13.5sp"
+                                android:textColor="@color/text_muted"
+                                android:textAlignment="center"
+                                android:padding="28dp"
+                                android:background="@drawable/bg_surface_tonal"
+                                android:visibility="gone" />
+
+                            <LinearLayout
+                                android:id="@+id/llListaEncuestasAdmin"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="vertical" />
+                        </LinearLayout>
+
+                        <!-- PESTAÑA 2: ESTUDIANTES -->
+                        <LinearLayout
+                            android:id="@+id/llTabEstudiantes"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:visibility="gone">
+
+                            <TextView
+                                android:id="@+id/tvResumenEstudiantes"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="0 estudiantes registrados"
+                                android:textSize="12.5sp"
+                                android:textStyle="bold"
+                                android:textColor="@color/text_secondary"
+                                android:layout_marginBottom="10dp" />
+
+                            <TextView
+                                android:id="@+id/tvEmptyEstudiantes"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="No se encontraron estudiantes registrados."
+                                android:textSize="13.5sp"
+                                android:textColor="@color/text_muted"
+                                android:textAlignment="center"
+                                android:padding="28dp"
+                                android:background="@drawable/bg_surface_tonal"
+                                android:visibility="gone" />
+
+                            <LinearLayout
+                                android:id="@+id/llListaEstudiantesAdmin"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="vertical" />
+                        </LinearLayout>
+
+                        <!-- PESTAÑA 3: AUDITORÍA GLOBAL -->
+                        <LinearLayout
+                            android:id="@+id/llTabAuditoria"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:visibility="gone">
+
+                            <com.google.android.material.card.MaterialCardView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginBottom="14dp"
+                                app:cardBackgroundColor="@color/card_background"
+                                app:cardCornerRadius="18dp"
+                                app:cardElevation="2dp"
+                                app:strokeWidth="1dp"
+                                app:strokeColor="@color/border_light">
+
+                                <LinearLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:orientation="vertical"
+                                    android:padding="16dp">
+
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="Distribución de Estudiantes por Escuela Profesional"
+                                        android:textSize="14.5sp"
+                                        android:textStyle="bold"
+                                        android:textColor="@color/text_primary"
+                                        android:layout_marginBottom="10dp" />
+
+                                    <LinearLayout
+                                        android:id="@+id/llResumenCarrerasAuditoria"
+                                        android:layout_width="match_parent"
+                                        android:layout_height="wrap_content"
+                                        android:orientation="vertical" />
+                                </LinearLayout>
+                            </com.google.android.material.card.MaterialCardView>
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Auditoría por Encuesta (Toca para ver votos reales)"
+                                android:textSize="14.5sp"
+                                android:textStyle="bold"
+                                android:textColor="@color/text_primary"
+                                android:layout_marginBottom="10dp" />
+
+                            <TextView
+                                android:id="@+id/tvEmptyAuditoria"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="No hay encuestas disponibles para auditar."
+                                android:textSize="13.5sp"
+                                android:textColor="@color/text_muted"
+                                android:textAlignment="center"
+                                android:padding="24dp"
+                                android:background="@drawable/bg_surface_tonal"
+                                android:visibility="gone" />
+
+                            <LinearLayout
+                                android:id="@+id/llListaAuditoriaGlobal"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="vertical" />
+                        </LinearLayout>
+
+                    </LinearLayout>
+                </LinearLayout>
+            </androidx.core.widget.NestedScrollView>
+        </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+
+        <!-- BARRA DE NAVEGACIÓN INFERIOR -->
+        <com.google.android.material.bottomnavigation.BottomNavigationView
+            android:id="@+id/bottomNavAdmin"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@color/card_background"
+            app:elevation="8dp"
+            app:itemActiveIndicatorStyle="@style/Widget.Material3.BottomNavigationView.ActiveIndicator"
+            app:menu="@menu/menu_admin_bottom" />
+    </LinearLayout>
+
+    <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+        android:id="@+id/fabNuevaEncuesta"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|end"
+        android:layout_marginEnd="16dp"
+        android:layout_marginBottom="92dp"
+        android:text="Nueva Encuesta"
+        android:textColor="@color/white"
+        android:textStyle="bold"
+        app:icon="@drawable/ic_add"
+        app:iconTint="@color/white"
+        app:backgroundTint="@color/accent" />
+
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

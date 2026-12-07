@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/nav_encuestas"
+        android:icon="@drawable/ic_poll"
+        android:title="Encuestas" />
+    <item
+        android:id="@+id/nav_estudiantes"
+        android:icon="@drawable/ic_people"
+        android:title="Estudiantes" />
+    <item
+        android:id="@+id/nav_auditoria"
+        android:icon="@drawable/ic_audit"
+        android:title="Auditoría" />
+</menu>

@@ -3,8 +3,10 @@ package com.example.proyectofinal
 import android.content.Intent
 import android.os.Bundle
 import android.transition.TransitionManager
+import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.inputmethod.EditorInfo
 import android.widget.*
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
@@ -13,7 +15,10 @@ import androidx.core.content.ContextCompat
 import com.google.android.gms.auth.api.signin.GoogleSignIn
 import com.google.android.gms.auth.api.signin.GoogleSignInOptions
 import com.google.android.gms.common.api.ApiException
+import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.progressindicator.LinearProgressIndicator
+import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
 import com.google.firebase.Firebase
 import com.google.firebase.auth.FirebaseAuth
@@ -23,17 +28,19 @@ import com.google.firebase.auth.auth
 
 /**
  * ============================================================================
- * PANTALLA DE ACCESO: LoginActivity (Firebase Authentication + Modo Oscuro)
+ * PANTALLA DE ACCESO: LoginActivity (Firebase Authentication + Intranet UNAMAD)
  * ============================================================================
  */
 class LoginActivity : AppCompatActivity() {
 
     private lateinit var auth: FirebaseAuth
 
-    private lateinit var btnTemaLogin: TextView
+    private lateinit var btnTemaLogin: MaterialButton
     private lateinit var tvBienvenidaLogin: TextView
     private lateinit var tvSubtituloLogin: TextView
     private lateinit var llCamposRegistro: LinearLayout
+    private lateinit var btnVerificarIntranetLogin: MaterialButton
+    private lateinit var llEstadoIntranetLogin: LinearLayout
     private lateinit var tilAuthNombre: TextInputLayout
     private lateinit var tilAuthCodigo: TextInputLayout
     private lateinit var tilAuthEmail: TextInputLayout
@@ -45,11 +52,39 @@ class LoginActivity : AppCompatActivity() {
     private lateinit var etAuthPassword: EditText
     private lateinit var tvToggleAuthModo: TextView
     private lateinit var tvForgotPassword: TextView
-    private lateinit var pbAuth: ProgressBar
+    private lateinit var pbAuth: LinearProgressIndicator
     private lateinit var btnAuthAccion: Button
     private lateinit var btnGoogleSignIn: Button
 
     private var modoRegistro: Boolean = false
+    private var codigoVerificadoIntranet: String = ""
+    private var carreraVerificadaIntranet: String = ""
+
+    private val verificarIntranetLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode != RESULT_OK || result.data == null) return@registerForActivityResult
+        val codigo = result.data?.getStringExtra(VerificarIntranetActivity.EXTRA_CODIGO)
+            ?.trim()?.uppercase().orEmpty()
+        val carrera = result.data?.getStringExtra(VerificarIntranetActivity.EXTRA_CARRERA)
+            ?.trim().orEmpty()
+        val nombre = result.data?.getStringExtra(VerificarIntranetActivity.EXTRA_NOMBRE)
+            ?.trim().orEmpty()
+
+        if (codigo.isNotBlank()) {
+            codigoVerificadoIntranet = codigo
+            carreraVerificadaIntranet = carrera
+            if (etAuthNombre.text.isNullOrBlank() && nombre.isNotBlank()) {
+                etAuthNombre.setText(nombre)
+            }
+            aplicarVerificacionIntranet()
+            Toast.makeText(
+                this,
+                "Código $codigo obtenido correctamente desde Intranet UNAMAD.",
+                Toast.LENGTH_SHORT
+            ).show()
+        }
+    }
 
     private val googleSignInLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -84,19 +119,28 @@ class LoginActivity : AppCompatActivity() {
         auth = Firebase.auth
 
         if (auth.currentUser != null) {
-            irAMain()
+            vincularVistas()
+            mostrarCargando(true)
+            redirigirSegunRol(auth.currentUser!!.uid)
             return
         }
 
         vincularVistas()
         modoRegistro = savedInstanceState?.getBoolean(KEY_MODO_REGISTRO, false) ?: false
+        codigoVerificadoIntranet = savedInstanceState?.getString(KEY_CODIGO_VERIFICADO, "") ?: ""
+        carreraVerificadaIntranet = savedInstanceState?.getString(KEY_CARRERA_VERIFICADA, "") ?: ""
         aplicarEstadoModo()
+        if (codigoVerificadoIntranet.isNotBlank()) {
+            aplicarVerificacionIntranet()
+        }
         configurarEventos()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putBoolean(KEY_MODO_REGISTRO, modoRegistro)
+        outState.putString(KEY_CODIGO_VERIFICADO, codigoVerificadoIntranet)
+        outState.putString(KEY_CARRERA_VERIFICADA, carreraVerificadaIntranet)
     }
 
     private fun vincularVistas() {
@@ -104,6 +148,8 @@ class LoginActivity : AppCompatActivity() {
         tvBienvenidaLogin = findViewById(R.id.tvBienvenidaLogin)
         tvSubtituloLogin = findViewById(R.id.tvSubtituloLogin)
         llCamposRegistro = findViewById(R.id.llCamposRegistro)
+        btnVerificarIntranetLogin = findViewById(R.id.btnVerificarIntranetLogin)
+        llEstadoIntranetLogin = findViewById(R.id.llEstadoIntranetLogin)
         tilAuthNombre = findViewById(R.id.tilAuthNombre)
         tilAuthCodigo = findViewById(R.id.tilAuthCodigo)
         tilAuthEmail = findViewById(R.id.tilAuthEmail)
@@ -124,7 +170,36 @@ class LoginActivity : AppCompatActivity() {
         btnAuthAccion = findViewById(R.id.btnAuthAccion)
         btnGoogleSignIn = findViewById(R.id.btnGoogleSignIn)
 
-        btnTemaLogin.text = if (esModoOscuroActivo()) "Modo Claro" else "Modo Oscuro"
+        val oscuro = esModoOscuroActivo()
+        btnTemaLogin.text = if (oscuro) "Claro" else "Oscuro"
+        btnTemaLogin.icon = ContextCompat.getDrawable(
+            this,
+            if (oscuro) R.drawable.ic_theme_light else R.drawable.ic_theme_dark
+        )
+    }
+
+    private fun aplicarVerificacionIntranet() {
+        etAuthCodigo.setText(codigoVerificadoIntranet)
+        tilAuthCodigo.error = null
+        llEstadoIntranetLogin.visibility = View.VISIBLE
+        btnVerificarIntranetLogin.text = "Volver a verificar con Intranet"
+
+        if (carreraVerificadaIntranet.isNotBlank()) {
+            val idx = CatalogoUnamad.CARRERAS_UNAMAD.indexOfFirst {
+                it.equals(carreraVerificadaIntranet, ignoreCase = true)
+            }
+            if (idx >= 0) {
+                spCarreraRegistro.setSelection(idx)
+                spCarreraRegistro.isEnabled = false
+            }
+        }
+    }
+
+    private fun limpiarErrores() {
+        tilAuthNombre.error = null
+        tilAuthCodigo.error = null
+        tilAuthEmail.error = null
+        tilAuthPassword.error = null
     }
 
     private fun aplicarEstadoModo() {
@@ -133,19 +208,24 @@ class LoginActivity : AppCompatActivity() {
         tvToggleAuthModo.text = if (modoRegistro) "Ya tengo cuenta" else "Crear cuenta"
         tvBienvenidaLogin.text = if (modoRegistro) "Crear cuenta nueva" else "Bienvenido de nuevo"
         tvSubtituloLogin.text = if (modoRegistro) {
-            "Completa tus datos para participar en encuestas y votaciones."
+            "Verifica tu Intranet UNAMAD y completa tus datos para participar."
         } else {
             "Ingresa con tu cuenta para participar o gestionar encuestas."
         }
-        tilAuthNombre.error = null
-        tilAuthEmail.error = null
-        tilAuthPassword.error = null
+        tvForgotPassword.visibility = if (modoRegistro) View.GONE else View.VISIBLE
+        limpiarErrores()
     }
 
     private fun configurarEventos() {
         btnTemaLogin.setOnClickListener {
             alternarModoOscuro()
         }
+
+        val abrirVerificacionIntranet = {
+            verificarIntranetLauncher.launch(Intent(this, VerificarIntranetActivity::class.java))
+        }
+        btnVerificarIntranetLogin.setOnClickListener { abrirVerificacionIntranet() }
+        etAuthCodigo.setOnClickListener { abrirVerificacionIntranet() }
 
         tvToggleAuthModo.setOnClickListener {
             (llCamposRegistro.parent as? ViewGroup)?.let {
@@ -155,14 +235,23 @@ class LoginActivity : AppCompatActivity() {
             aplicarEstadoModo()
         }
 
-        btnAuthAccion.setOnClickListener {
-            tilAuthNombre.error = null
-            tilAuthEmail.error = null
-            tilAuthPassword.error = null
+        val ejecutarAccionPrincipal = {
+            limpiarErrores()
             if (modoRegistro) {
                 registrarConCorreo()
             } else {
                 iniciarSesionConCorreo()
+            }
+        }
+
+        btnAuthAccion.setOnClickListener { ejecutarAccionPrincipal() }
+
+        etAuthPassword.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_DONE) {
+                ejecutarAccionPrincipal()
+                true
+            } else {
+                false
             }
         }
 
@@ -176,42 +265,47 @@ class LoginActivity : AppCompatActivity() {
     }
 
     private fun mostrarDialogoRecuperarPassword() {
-        val emailActual = etAuthEmail.text.toString().trim()
-        val d = resources.displayMetrics.density
-        val pad = (20 * d).toInt()
-        val contenedor = FrameLayout(this).apply {
-            setPadding(pad, (10 * d).toInt(), pad, 0)
-        }
-        val input = EditText(this).apply {
-            hint = "usuario@unamad.edu.pe"
-            setText(emailActual)
-            setTextColor(ContextCompat.getColor(context, R.color.text_primary))
-            setHintTextColor(ContextCompat.getColor(context, R.color.text_muted))
-            setBackgroundResource(R.drawable.bg_input)
-            setPadding((14 * d).toInt(), (12 * d).toInt(), (14 * d).toInt(), (12 * d).toInt())
-        }
-        contenedor.addView(input)
+        val vista = LayoutInflater.from(this).inflate(R.layout.dialog_recuperar_password, null)
+        val tilEmail = vista.findViewById<TextInputLayout>(R.id.tilRecuperarEmail)
+        val etEmail = vista.findViewById<TextInputEditText>(R.id.etRecuperarEmail)
+        etEmail.setText(etAuthEmail.text.toString().trim())
 
-        MaterialAlertDialogBuilder(this)
+        val dialog = MaterialAlertDialogBuilder(this)
             .setTitle("Recuperar Contraseña")
-            .setMessage("Ingresa tu correo registrado y te enviaremos un enlace de restablecimiento:")
-            .setView(contenedor)
-            .setPositiveButton("Enviar Enlace") { _, _ ->
-                val correo = input.text.toString().trim()
-                if (correo.isEmpty()) {
-                    Toast.makeText(this, "Ingresa un correo válido.", Toast.LENGTH_SHORT).show()
-                } else {
-                    auth.sendPasswordResetEmail(correo)
-                        .addOnSuccessListener {
+            .setView(vista)
+            .setPositiveButton("Enviar Enlace", null)
+            .setNegativeButton("Cancelar", null)
+            .create()
+
+        dialog.setOnShowListener {
+            val btnEnviar = dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE)
+            btnEnviar.setOnClickListener {
+                val correo = etEmail.text?.toString()?.trim().orEmpty()
+                if (correo.isEmpty() || !android.util.Patterns.EMAIL_ADDRESS.matcher(correo).matches()) {
+                    tilEmail.error = "Ingresa un correo electrónico válido"
+                    etEmail.requestFocus()
+                    return@setOnClickListener
+                }
+                tilEmail.error = null
+                btnEnviar.isEnabled = false
+                btnEnviar.text = "Enviando..."
+                auth.sendPasswordResetEmail(correo)
+                    .addOnSuccessListener {
+                        if (!isFinishing && !isDestroyed) {
+                            dialog.dismiss()
                             Toast.makeText(this, "Enlace enviado a $correo.", Toast.LENGTH_LONG).show()
                         }
-                        .addOnFailureListener { e ->
-                            Toast.makeText(this, "Error: ${e.localizedMessage}", Toast.LENGTH_LONG).show()
+                    }
+                    .addOnFailureListener { e ->
+                        if (!isFinishing && !isDestroyed) {
+                            btnEnviar.isEnabled = true
+                            btnEnviar.text = "Enviar Enlace"
+                            tilEmail.error = e.localizedMessage ?: "No se pudo enviar el enlace"
                         }
-                }
+                    }
             }
-            .setNegativeButton("Cancelar", null)
-            .show()
+        }
+        dialog.show()
     }
 
     private fun iniciarSesionConCorreo() {
@@ -231,11 +325,18 @@ class LoginActivity : AppCompatActivity() {
 
         mostrarCargando(true)
         auth.signInWithEmailAndPassword(email, password)
-            .addOnSuccessListener {
-                mostrarCargando(false)
-                irAMain()
+            .addOnSuccessListener { result ->
+                if (isFinishing || isDestroyed) return@addOnSuccessListener
+                val uid = result.user?.uid ?: auth.currentUser?.uid
+                if (uid != null) {
+                    redirigirSegunRol(uid)
+                } else {
+                    mostrarCargando(false)
+                    irAMain()
+                }
             }
             .addOnFailureListener { e ->
+                if (isFinishing || isDestroyed) return@addOnFailureListener
                 mostrarCargando(false)
                 Toast.makeText(this, "No se pudo iniciar sesión: ${e.localizedMessage}", Toast.LENGTH_LONG).show()
             }
@@ -243,23 +344,26 @@ class LoginActivity : AppCompatActivity() {
 
     private fun registrarConCorreo() {
         val nombre = etAuthNombre.text.toString().trim()
-        val codigo = etAuthCodigo.text.toString().trim()
-        val carrera = spCarreraRegistro.selectedItem?.toString() ?: ""
+        val codigo = codigoVerificadoIntranet.ifBlank { etAuthCodigo.text.toString() }
+            .trim().uppercase()
+        val carrera = carreraVerificadaIntranet.ifBlank {
+            spCarreraRegistro.selectedItem?.toString() ?: ""
+        }
         val email = etAuthEmail.text.toString().trim()
         val password = etAuthPassword.text.toString()
 
+        if (codigo.isBlank() || !Regex("^[0-9A-Z-]{4,20}$").matches(codigo)) {
+            tilAuthCodigo.error = "Primero verifica tu código desde Intranet UNAMAD"
+            Toast.makeText(this, "Verifica tu código universitario con tu Intranet UNAMAD.", Toast.LENGTH_SHORT).show()
+            return
+        }
         if (nombre.length < 2) {
             tilAuthNombre.error = "Ingresa tu nombre completo"
             etAuthNombre.requestFocus()
             return
         }
-        if (codigo.length < 4) {
-            tilAuthCodigo.error = "Ingresa tu código universitario UNAMAD"
-            etAuthCodigo.requestFocus()
-            return
-        }
-        if (email.isEmpty()) {
-            tilAuthEmail.error = "Ingresa tu correo electrónico"
+        if (email.isEmpty() || !android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+            tilAuthEmail.error = "Ingresa un correo electrónico válido"
             etAuthEmail.requestFocus()
             return
         }
@@ -281,6 +385,7 @@ class LoginActivity : AppCompatActivity() {
                         FirebaseRepository.guardarPerfilUsuario(
                             user.uid, nombre, codigo, email, carrera
                         ) { ok, err ->
+                            if (isFinishing || isDestroyed) return@guardarPerfilUsuario
                             mostrarCargando(false)
                             if (!ok && !err.isNullOrBlank()) {
                                 Toast.makeText(this, err, Toast.LENGTH_LONG).show()
@@ -294,6 +399,7 @@ class LoginActivity : AppCompatActivity() {
                 }
             }
             .addOnFailureListener { e ->
+                if (isFinishing || isDestroyed) return@addOnFailureListener
                 mostrarCargando(false)
                 Toast.makeText(this, "No se pudo crear la cuenta: ${e.localizedMessage}", Toast.LENGTH_LONG).show()
             }
@@ -324,14 +430,23 @@ class LoginActivity : AppCompatActivity() {
             .addOnSuccessListener { result ->
                 val user = result.user
                 if (user != null) {
-                    FirebaseRepository.guardarPerfilUsuario(
-                        user.uid,
-                        user.displayName ?: nombre,
-                        "",
-                        user.email ?: email
-                    ) { _, _ ->
-                        mostrarCargando(false)
-                        irAMain()
+                    AdminRepository.verificarAccesoAdmin(user.uid) { esAdmin, _ ->
+                        if (isFinishing || isDestroyed) return@verificarAccesoAdmin
+                        if (esAdmin) {
+                            mostrarCargando(false)
+                            irAAdminDashboard()
+                        } else {
+                            FirebaseRepository.guardarPerfilUsuario(
+                                user.uid,
+                                user.displayName ?: nombre,
+                                "",
+                                user.email ?: email
+                            ) { _, _ ->
+                                if (isFinishing || isDestroyed) return@guardarPerfilUsuario
+                                mostrarCargando(false)
+                                irAMain()
+                            }
+                        }
                     }
                 } else {
                     mostrarCargando(false)
@@ -339,6 +454,7 @@ class LoginActivity : AppCompatActivity() {
                 }
             }
             .addOnFailureListener { e ->
+                if (isFinishing || isDestroyed) return@addOnFailureListener
                 mostrarCargando(false)
                 Toast.makeText(this, "Error Firebase Google Auth: ${e.localizedMessage}", Toast.LENGTH_LONG).show()
             }
@@ -348,6 +464,29 @@ class LoginActivity : AppCompatActivity() {
         pbAuth.visibility = if (cargando) View.VISIBLE else View.GONE
         btnAuthAccion.isEnabled = !cargando
         btnGoogleSignIn.isEnabled = !cargando
+        btnAuthAccion.text = when {
+            cargando && modoRegistro -> "Creando cuenta..."
+            cargando -> "Iniciando sesión..."
+            modoRegistro -> "Crear Cuenta Institucional"
+            else -> "Iniciar Sesión"
+        }
+    }
+
+    private fun redirigirSegunRol(uid: String) {
+        AdminRepository.verificarAccesoAdmin(uid) { esAdmin, _ ->
+            if (isFinishing || isDestroyed) return@verificarAccesoAdmin
+            mostrarCargando(false)
+            if (esAdmin) {
+                irAAdminDashboard()
+            } else {
+                irAMain()
+            }
+        }
+    }
+
+    private fun irAAdminDashboard() {
+        startActivity(Intent(this, AdminDashboardActivity::class.java))
+        finish()
     }
 
     private fun irAMain() {
@@ -357,5 +496,7 @@ class LoginActivity : AppCompatActivity() {
 
     companion object {
         private const val KEY_MODO_REGISTRO = "key_modo_registro"
+        private const val KEY_CODIGO_VERIFICADO = "key_codigo_verificado"
+        private const val KEY_CARRERA_VERIFICADA = "key_carrera_verificada"
     }
 }

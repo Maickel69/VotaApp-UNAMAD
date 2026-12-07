@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Tarjeta individual Material 3 Expressive para mostrar una encuesta en MainActivity -->
+<!-- Tarjeta individual Material 3 para mostrar una encuesta en MainActivity -->
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="16dp"
+    android:layout_marginBottom="14dp"
     app:cardBackgroundColor="@color/card_background"
     app:cardCornerRadius="20dp"
     app:cardElevation="2dp"
@@ -42,8 +42,9 @@
 
             <TextView
                 android:id="@+id/tvItemAcceso"
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_weight="1"
                 android:text="Padrón UNAMAD"
                 android:textSize="11sp"
                 android:textStyle="bold"
@@ -61,6 +62,7 @@
                 android:visibility="gone" />
 
             <Space
+                android:id="@+id/spaceItemHeader"
                 android:layout_width="0dp"
                 android:layout_height="1dp"
                 android:layout_weight="1" />
@@ -135,12 +137,11 @@
             android:paddingBottom="9dp"
             android:layout_marginBottom="14dp" />
 
-        <!-- Fila 6: Acciones Principales (48dp touch targets per Android MD3 guidelines) -->
+        <!-- Fila 6: Acciones Principales (48dp touch targets) -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:layout_marginBottom="8dp">
+            android:orientation="horizontal">
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnItemVotar"
@@ -159,10 +160,11 @@
                 app:iconSize="17dp"
                 app:iconGravity="textStart"
                 app:iconPadding="6dp"
-                app:iconTint="@color/white"
+                app:iconTint="@color/btn_primary_text_tint"
+                android:textColor="@color/btn_primary_text_tint"
                 app:cornerRadius="12dp"
                 android:layout_marginEnd="6dp"
-                android:backgroundTint="@color/accent" />
+                app:backgroundTint="@color/btn_accent_tint" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnItemResultados"
@@ -186,21 +188,23 @@
                 android:layout_marginStart="6dp" />
         </LinearLayout>
 
-        <!-- Fila 6: Acciones Secundarias (Editar y Eliminar) -->
+        <!-- Fila 7: Acciones Secundarias solo visibles para el creador -->
         <LinearLayout
+            android:id="@+id/llAccionesCreador"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal">
+            android:orientation="horizontal"
+            android:layout_marginTop="8dp"
+            android:visibility="gone">
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnItemEditar"
                 style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:minHeight="44dp"
+                android:layout_height="48dp"
                 android:layout_weight="1"
                 android:text="Editar"
-                android:textSize="12sp"
+                android:textSize="12.5sp"
                 android:maxLines="1"
                 android:ellipsize="end"
                 android:insetTop="0dp"
@@ -218,11 +222,10 @@
                 android:id="@+id/btnItemEliminar"
                 style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:minHeight="44dp"
+                android:layout_height="48dp"
                 android:layout_weight="1"
                 android:text="Eliminar"
-                android:textSize="12sp"
+                android:textSize="12.5sp"
                 android:textColor="@color/danger"
                 android:maxLines="1"
                 android:ellipsize="end"

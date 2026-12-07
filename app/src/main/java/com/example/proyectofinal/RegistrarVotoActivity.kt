@@ -2,11 +2,13 @@ package com.example.proyectofinal
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.View
 import android.widget.*
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.progressindicator.LinearProgressIndicator
 
 /**
  * ============================================================================
@@ -15,11 +17,20 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
  */
 class RegistrarVotoActivity : AppCompatActivity() {
 
+    private lateinit var scrollRegistrarVoto: ScrollView
+    private lateinit var btnBackVoto: ImageButton
+    private lateinit var pbCargaVoto: LinearProgressIndicator
     private lateinit var tvVotoTituloEncuesta: TextView
     private lateinit var tvVotoCategoria: TextView
     private lateinit var tvVotoEstado: TextView
     private lateinit var tvVotoDescripcion: TextView
-    private lateinit var etParticipante: EditText
+    private lateinit var tvParticipanteNombre: TextView
+    private lateinit var tvParticipanteDetalle: TextView
+    private lateinit var llBannerEstadoVoto: LinearLayout
+    private lateinit var ivBannerEstadoVoto: ImageView
+    private lateinit var tvBannerEstadoVoto: TextView
+    private lateinit var tvProgresoVoto: TextView
+    private lateinit var pbProgresoVoto: LinearProgressIndicator
     private lateinit var llContenedorPreguntasVoto: LinearLayout
     private lateinit var btnEnviarVoto: Button
     private lateinit var btnCancelarVoto: Button
@@ -27,9 +38,11 @@ class RegistrarVotoActivity : AppCompatActivity() {
     private var idEncuesta: String = ""
     private var encuestaActiva: Boolean = true
     private var yaVoto: Boolean = false
+    private var participanteIdentificado: String = ""
     private val listaPreguntas = ArrayList<Pregunta>()
     private val mapaRadioGroups = HashMap<String, RadioGroup>()
     private val mapaCheckBoxes = HashMap<String, List<CheckBox>>()
+    private val mapaTarjetasPregunta = HashMap<String, View>()
     private var seleccionesRestauradas: Set<String> = emptySet()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -37,7 +50,8 @@ class RegistrarVotoActivity : AppCompatActivity() {
         enableEdgeToEdge()
         setContentView(R.layout.activity_registrar_voto)
 
-        configurarEdgeToEdgeConHeader(findViewById(R.id.scrollRegistrarVoto), findViewById(R.id.topBar))
+        scrollRegistrarVoto = findViewById(R.id.scrollRegistrarVoto)
+        configurarEdgeToEdgeConHeader(scrollRegistrarVoto, findViewById(R.id.topBar))
 
         idEncuesta = intent.getStringExtra(MainActivity.EXTRA_ID_ENCUESTA) ?: ""
         if (idEncuesta.isBlank()) {
@@ -50,8 +64,7 @@ class RegistrarVotoActivity : AppCompatActivity() {
 
         vincularVistas()
         configurarEventos()
-        precargarParticipante()
-        cargarEncuestaDesdeNube()
+        cargarEncuestaYPerfilDesdeNube()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -75,49 +88,38 @@ class RegistrarVotoActivity : AppCompatActivity() {
     }
 
     private fun vincularVistas() {
+        btnBackVoto = findViewById(R.id.btnBackVoto)
+        pbCargaVoto = findViewById(R.id.pbCargaVoto)
         tvVotoTituloEncuesta = findViewById(R.id.tvVotoTituloEncuesta)
         tvVotoCategoria = findViewById(R.id.tvVotoCategoria)
         tvVotoEstado = findViewById(R.id.tvVotoEstado)
         tvVotoDescripcion = findViewById(R.id.tvVotoDescripcion)
-        etParticipante = findViewById(R.id.etParticipante)
+        tvParticipanteNombre = findViewById(R.id.tvParticipanteNombre)
+        tvParticipanteDetalle = findViewById(R.id.tvParticipanteDetalle)
+        llBannerEstadoVoto = findViewById(R.id.llBannerEstadoVoto)
+        ivBannerEstadoVoto = findViewById(R.id.ivBannerEstadoVoto)
+        tvBannerEstadoVoto = findViewById(R.id.tvBannerEstadoVoto)
+        tvProgresoVoto = findViewById(R.id.tvProgresoVoto)
+        pbProgresoVoto = findViewById(R.id.pbProgresoVoto)
         llContenedorPreguntasVoto = findViewById(R.id.llContenedorPreguntasVoto)
         btnEnviarVoto = findViewById(R.id.btnEnviarVoto)
         btnCancelarVoto = findViewById(R.id.btnCancelarVoto)
     }
 
-    private fun precargarParticipante() {
-        val uid = FirebaseRepository.currentUid() ?: return
-        etParticipante.setText(FirebaseRepository.currentDisplayName())
-        etParticipante.isEnabled = false
-        etParticipante.isFocusable = false
-        etParticipante.isFocusableInTouchMode = false
-        etParticipante.keyListener = null
-        FirebaseRepository.obtenerPerfilUsuario(uid) { perfil ->
-            if (isFinishing || isDestroyed) return@obtenerPerfilUsuario
-            if (perfil == null || perfil.codigoUniversitario.isBlank()) {
-                Toast.makeText(
-                    this,
-                    "Debes registrar tu código universitario antes de emitir un voto.",
-                    Toast.LENGTH_LONG
-                ).show()
-                finish()
-                return@obtenerPerfilUsuario
-            }
-            val nombreBase = perfil.nombre.ifBlank { FirebaseRepository.currentDisplayName() }
-            etParticipante.setText("$nombreBase - ${perfil.codigoUniversitario}")
-        }
-    }
-
-    private fun cargarEncuestaDesdeNube() {
+    private fun cargarEncuestaYPerfilDesdeNube() {
         val uid = FirebaseRepository.currentUid()
         if (uid == null) {
             finish()
             return
         }
 
+        pbCargaVoto.visibility = View.VISIBLE
+        btnEnviarVoto.isEnabled = false
+
         FirebaseRepository.obtenerEncuestaPorId(idEncuesta) { encuesta ->
             if (isFinishing || isDestroyed) return@obtenerEncuestaPorId
             if (encuesta == null) {
+                pbCargaVoto.visibility = View.GONE
                 Toast.makeText(this, "No se pudo cargar la encuesta.", Toast.LENGTH_SHORT).show()
                 finish()
                 return@obtenerEncuestaPorId
@@ -136,29 +138,57 @@ class RegistrarVotoActivity : AppCompatActivity() {
                 tvVotoEstado.text = "Cerrada"
                 tvVotoEstado.setBackgroundResource(R.drawable.bg_badge_closed)
                 tvVotoEstado.setTextColor(ContextCompat.getColor(this, R.color.danger))
-                etParticipante.isEnabled = false
-                btnEnviarVoto.isEnabled = false
+                mostrarBannerEstado(
+                    esExito = false,
+                    mensaje = "Esta encuesta se encuentra cerrada y ya no admite nuevos votos."
+                )
                 btnEnviarVoto.text = "Encuesta Cerrada para Votaciones"
             }
 
             listaPreguntas.clear()
             listaPreguntas.addAll(encuesta.preguntas)
 
+            // Una sola consulta de perfil para identificar al votante y validar acceso
             FirebaseRepository.obtenerPerfilUsuario(uid) { perfil ->
                 if (isFinishing || isDestroyed) return@obtenerPerfilUsuario
+                if (perfil == null || perfil.codigoUniversitario.isBlank()) {
+                    pbCargaVoto.visibility = View.GONE
+                    Toast.makeText(
+                        this,
+                        "Debes registrar tu código universitario antes de emitir un voto.",
+                        Toast.LENGTH_LONG
+                    ).show()
+                    finish()
+                    return@obtenerPerfilUsuario
+                }
+
+                val nombreBase = perfil.nombre.ifBlank { FirebaseRepository.currentDisplayName() }
+                participanteIdentificado = "$nombreBase - ${perfil.codigoUniversitario}"
+                tvParticipanteNombre.text = nombreBase
+                val carreraTxt = if (perfil.carrera.isNotBlank()) " • ${perfil.carrera}" else ""
+                tvParticipanteDetalle.text = "Código: ${perfil.codigoUniversitario}$carreraTxt"
+
                 val (permitido, motivo) = encuesta.verificarAcceso(perfil, uid)
                 if (!permitido) {
+                    pbCargaVoto.visibility = View.GONE
                     Toast.makeText(this, motivo, Toast.LENGTH_LONG).show()
                     finish()
                     return@obtenerPerfilUsuario
                 }
+
                 FirebaseRepository.yaVotoUsuario(idEncuesta, uid) { votoPrevio ->
                     if (isFinishing || isDestroyed) return@yaVotoUsuario
+                    pbCargaVoto.visibility = View.GONE
                     yaVoto = votoPrevio
                     if (votoPrevio) {
-                        etParticipante.isEnabled = false
+                        mostrarBannerEstado(
+                            esExito = true,
+                            mensaje = "Ya registraste tu voto en esta encuesta. Puedes consultar los resultados en tiempo real."
+                        )
                         btnEnviarVoto.isEnabled = false
                         btnEnviarVoto.text = "Ya Emitiste Tu Voto"
+                    } else if (encuestaActiva && listaPreguntas.isNotEmpty()) {
+                        btnEnviarVoto.isEnabled = true
                     }
                     construirCuestionarioDinamico(seleccionesRestauradas)
                 }
@@ -166,10 +196,45 @@ class RegistrarVotoActivity : AppCompatActivity() {
         }
     }
 
+    private fun mostrarBannerEstado(esExito: Boolean, mensaje: String) {
+        llBannerEstadoVoto.visibility = View.VISIBLE
+        llBannerEstadoVoto.setBackgroundResource(
+            if (esExito) R.drawable.bg_banner_success else R.drawable.bg_banner_danger
+        )
+        ivBannerEstadoVoto.setImageResource(
+            if (esExito) R.drawable.ic_check_circle else R.drawable.ic_info
+        )
+        ivBannerEstadoVoto.setColorFilter(
+            ContextCompat.getColor(this, if (esExito) R.color.success else R.color.danger)
+        )
+        tvBannerEstadoVoto.text = mensaje
+    }
+
+    private fun actualizarProgresoCuestionario() {
+        val total = listaPreguntas.size
+        if (total == 0) {
+            tvProgresoVoto.text = "Sin preguntas"
+            pbProgresoVoto.progress = 0
+            return
+        }
+        var respondidas = 0
+        for (pregunta in listaPreguntas) {
+            val contestada = if (pregunta.tipo == "UNICA") {
+                (mapaRadioGroups[pregunta.id]?.checkedRadioButtonId ?: -1) != -1
+            } else {
+                mapaCheckBoxes[pregunta.id]?.any { it.isChecked } == true
+            }
+            if (contestada) respondidas++
+        }
+        tvProgresoVoto.text = "$respondidas / $total respondidas"
+        pbProgresoVoto.setProgressCompat((respondidas * 100) / total, true)
+    }
+
     private fun construirCuestionarioDinamico(seleccionesPrevias: Set<String>) {
         llContenedorPreguntasVoto.removeAllViews()
         mapaRadioGroups.clear()
         mapaCheckBoxes.clear()
+        mapaTarjetasPregunta.clear()
 
         val densidad = resources.displayMetrics.density
         if (listaPreguntas.isEmpty()) {
@@ -186,11 +251,12 @@ class RegistrarVotoActivity : AppCompatActivity() {
             if (encuestaActiva && !yaVoto) {
                 btnEnviarVoto.text = "Encuesta Sin Preguntas"
             }
+            actualizarProgresoCuestionario()
             return
         }
 
         val puedeVotar = encuestaActiva && !yaVoto
-        val paddingTarjeta = (14 * densidad).toInt()
+        val paddingTarjeta = (16 * densidad).toInt()
         val margenInferior = (12 * densidad).toInt()
         val minTouchPx = (48 * densidad).toInt()
 
@@ -207,17 +273,17 @@ class RegistrarVotoActivity : AppCompatActivity() {
 
             val tvTexto = TextView(this).apply {
                 text = "${index + 1}. ${pregunta.texto}"
-                textSize = 15f
+                textSize = 15.5f
                 setTypeface(null, android.graphics.Typeface.BOLD)
                 setTextColor(ContextCompat.getColor(context, R.color.text_primary))
             }
             contenedorPregunta.addView(tvTexto)
 
             val tvInstruccion = TextView(this).apply {
-                text = if (pregunta.tipo == "MULTIPLE") "(Seleccione una o varias opciones)" else "(Seleccione una sola opción)"
+                text = if (pregunta.tipo == "MULTIPLE") "Selecciona una o varias opciones" else "Selecciona una sola opción"
                 textSize = 12f
                 setTextColor(ContextCompat.getColor(context, R.color.text_secondary))
-                setPadding(0, (2 * densidad).toInt(), 0, (8 * densidad).toInt())
+                setPadding(0, (3 * densidad).toInt(), 0, (10 * densidad).toInt())
             }
             contenedorPregunta.addView(tvInstruccion)
 
@@ -258,6 +324,7 @@ class RegistrarVotoActivity : AppCompatActivity() {
                             if (btn.id == checkedId) R.drawable.bg_option_card_selected else R.drawable.bg_option_card
                         )
                     }
+                    actualizarProgresoCuestionario()
                 }
                 mapaRadioGroups[pregunta.id] = radioGroup
                 contenedorPregunta.addView(radioGroup)
@@ -285,6 +352,7 @@ class RegistrarVotoActivity : AppCompatActivity() {
                             buttonView.setBackgroundResource(
                                 if (isChecked) R.drawable.bg_option_card_selected else R.drawable.bg_option_card
                             )
+                            actualizarProgresoCuestionario()
                         }
                     }
                     listaChecks.add(cb)
@@ -293,27 +361,34 @@ class RegistrarVotoActivity : AppCompatActivity() {
                 mapaCheckBoxes[pregunta.id] = listaChecks
             }
 
+            mapaTarjetasPregunta[pregunta.id] = contenedorPregunta
             llContenedorPreguntasVoto.addView(contenedorPregunta)
         }
+
+        actualizarProgresoCuestionario()
+    }
+
+    private fun enfocarPreguntaPendiente(preguntaId: String, mensaje: String) {
+        val tarjeta = mapaTarjetasPregunta[preguntaId]
+        if (tarjeta != null) {
+            scrollRegistrarVoto.post {
+                val y = (tarjeta.top + llContenedorPreguntasVoto.top - (24 * resources.displayMetrics.density).toInt()).coerceAtLeast(0)
+                scrollRegistrarVoto.smoothScrollTo(0, y)
+            }
+        }
+        Toast.makeText(this, mensaje, Toast.LENGTH_LONG).show()
     }
 
     private fun configurarEventos() {
+        btnBackVoto.setOnClickListener { finish() }
         btnEnviarVoto.setOnClickListener { procesarVoto() }
         btnCancelarVoto.setOnClickListener { finish() }
     }
 
     private fun procesarVoto() {
-        val participante = etParticipante.text.toString().trim()
-        if (participante.isEmpty()) {
-            etParticipante.error = "Debe ingresar su nombre completo o código universitario"
-            etParticipante.requestFocus()
-            Toast.makeText(this, "Por favor ingrese su identificación.", Toast.LENGTH_SHORT).show()
-            return
-        }
+        val participante = participanteIdentificado.trim()
         if (participante.length < 3) {
-            etParticipante.error = "Ingrese un nombre o código válido"
-            etParticipante.requestFocus()
-            Toast.makeText(this, "La identificación debe tener al menos 3 caracteres.", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Aún estamos verificando tu identidad de estudiante.", Toast.LENGTH_SHORT).show()
             return
         }
 
@@ -326,7 +401,7 @@ class RegistrarVotoActivity : AppCompatActivity() {
                 val rg = mapaRadioGroups[pregunta.id]
                 val idRadioSeleccionado = rg?.checkedRadioButtonId ?: -1
                 if (idRadioSeleccionado == -1) {
-                    Toast.makeText(this, "Por favor responda la pregunta #$numPregunta.", Toast.LENGTH_LONG).show()
+                    enfocarPreguntaPendiente(pregunta.id, "Por favor responde la pregunta #$numPregunta.")
                     return
                 }
                 val rbSeleccionado = rg?.findViewById<RadioButton>(idRadioSeleccionado)
@@ -338,7 +413,7 @@ class RegistrarVotoActivity : AppCompatActivity() {
                 val listaChecks = mapaCheckBoxes[pregunta.id] ?: emptyList()
                 val seleccionados = listaChecks.filter { it.isChecked }
                 if (seleccionados.isEmpty()) {
-                    Toast.makeText(this, "Por favor seleccione al menos una opción en la pregunta #$numPregunta.", Toast.LENGTH_LONG).show()
+                    enfocarPreguntaPendiente(pregunta.id, "Selecciona al menos una opción en la pregunta #$numPregunta.")
                     return
                 }
                 respuestasMap[pregunta.id] = seleccionados.mapNotNull { it.tag as? String }
@@ -346,8 +421,12 @@ class RegistrarVotoActivity : AppCompatActivity() {
             }
         }
 
+        pbCargaVoto.visibility = View.VISIBLE
         btnEnviarVoto.isEnabled = false
+        btnEnviarVoto.text = "Registrando voto..."
         FirebaseRepository.registrarVoto(idEncuesta, participante, respuestasMap) { exito, err ->
+            if (isFinishing || isDestroyed) return@registrarVoto
+            pbCargaVoto.visibility = View.GONE
             if (exito) {
                 val mensajeResumen = StringBuilder().apply {
                     append("Participante: $participante\n\n")
@@ -359,7 +438,7 @@ class RegistrarVotoActivity : AppCompatActivity() {
                 MaterialAlertDialogBuilder(this)
                     .setTitle("¡Voto Registrado con Éxito!")
                     .setMessage(mensajeResumen)
-                    .setIcon(android.R.drawable.ic_dialog_info)
+                    .setIcon(R.drawable.ic_check_circle)
                     .setCancelable(false)
                     .setPositiveButton("Ver Resultados") { dialog, _ ->
                         dialog.dismiss()
@@ -376,6 +455,7 @@ class RegistrarVotoActivity : AppCompatActivity() {
                     .show()
             } else {
                 btnEnviarVoto.isEnabled = true
+                btnEnviarVoto.text = "Confirmar y Emitir Mi Voto"
                 Toast.makeText(this, "No se pudo registrar el voto: $err", Toast.LENGTH_LONG).show()
             }
         }

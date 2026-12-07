@@ -7,6 +7,11 @@ service cloud.firestore {
     // Assumed Data Model
     // ===============================================================
     //
+    // Collection: admins
+    // Document ID: {uid} (Firebase Auth UID)
+    // Fields:
+    //   - Presence of document grants admin privileges (managed via Firebase Console / Admin SDK only)
+    //
     // Collection: users
     // Document ID: {uid} (Firebase Auth UID)
     // Fields:
@@ -53,6 +58,12 @@ service cloud.firestore {
     // Check if authenticated user owns the document by path ID
     function isOwner(userId) {
       return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Check if authenticated user is a registered administrator
+    function isAdmin() {
+      return isAuthenticated() &&
+             exists(/databases/$(database)/documents/admins/$(request.auth.uid));
     }
 
     // Validate required fields exist
@@ -148,15 +159,22 @@ service cloud.firestore {
     // Collection Rules
     // ===============================================================
 
-    // Users collection: readable by authenticated users to verify unique codigoUniversitario across students
+    // Admins collection: presence of document grants admin privileges; read-only from client
+    match /admins/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow write: if false;
+    }
+
+    // Users collection: readable by authenticated users to verify unique codigoUniversitario across students & admin listing
     match /users/{uid} {
       allow read: if isAuthenticated();
       allow create: if isOwner(uid) && isValidUser(request.resource.data, uid);
-      allow update: if isOwner(uid) &&
-                       isValidUser(request.resource.data, uid) &&
-                       areImmutableFieldsUnchanged(['uid', 'fechaRegistro']) &&
-                       isCodigoUniversitarioValidOnUpdate();
-      allow delete: if false;
+      allow update: if isAdmin() ||
+                       (isOwner(uid) &&
+                        isValidUser(request.resource.data, uid) &&
+                        areImmutableFieldsUnchanged(['uid', 'fechaRegistro']) &&
+                        isCodigoUniversitarioValidOnUpdate());
+      allow delete: if isAdmin();
     }
 
     // Encuestas collection
@@ -166,11 +184,11 @@ service cloud.firestore {
                        isValidEncuesta(request.resource.data) &&
                        request.resource.data.creadorUid == request.auth.uid;
       allow update: if isAuthenticated() &&
-                       resource.data.creadorUid == request.auth.uid &&
+                       (resource.data.creadorUid == request.auth.uid || isAdmin()) &&
                        isValidEncuesta(request.resource.data) &&
                        areImmutableFieldsUnchanged(['creadorUid', 'fechaCreacion']);
       allow delete: if isAuthenticated() &&
-                       resource.data.creadorUid == request.auth.uid;
+                       (resource.data.creadorUid == request.auth.uid || isAdmin());
 
       // Votos subcollection: document ID equals voter's UID to guarantee one vote per user
       match /votos/{voterUid} {
@@ -180,7 +198,7 @@ service cloud.firestore {
                          isEncuestaActiva(encuestaId);
         allow update: if false;
         allow delete: if isAuthenticated() &&
-                         isEncuestaCreator(encuestaId);
+                         (isEncuestaCreator(encuestaId) || isAdmin());
       }
     }
 

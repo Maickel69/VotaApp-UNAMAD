@@ -8,6 +8,13 @@
     <color name="primary_soft">#EFF6FF</color>     <!-- Azul Muy Suave para Fondos -->
     <color name="accent">#2563EB</color>           <!-- Azul Vibrante de Acción -->
 
+    <!-- Dorado Institucional UNAMAD (Insignia ADMIN) -->
+    <color name="admin_gold">#FBBF24</color>
+    <color name="admin_gold_dark">#92400E</color>
+    <color name="admin_gold_bg">#FEF3C7</color>
+    <color name="admin_gold_border">#F59E0B</color>
+    <color name="admin_gold_text">#78350F</color>
+
     <!-- Colores de Estado y Acción -->
     <color name="success">#047857</color>          <!-- Verde Esmeralda / Activa -->
     <color name="success_light">#ECFDF5</color>    <!-- Verde Claro para Badges -->

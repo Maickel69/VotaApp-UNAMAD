@@ -25,6 +25,12 @@
             </intent-filter>
         </activity>
 
+        <!-- 0b. Verificación de Código y Carrera vía Intranet UNAMAD -->
+        <activity
+            android:name=".VerificarIntranetActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
         <!-- 1. Pantalla Principal: Panel de Control y Listado de Encuestas -->
         <activity
             android:name=".MainActivity"
@@ -52,6 +58,20 @@
         <activity
             android:name=".ResultadosActivity"
             android:exported="false" />
+
+        <!-- 6. Panel Administrativo Integrado (Solo cuentas en admins/{uid}) -->
+        <activity
+            android:name=".AdminDashboardActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".AdminAuditoriaActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".AdminEditarEncuestaActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
 
     </application>
 

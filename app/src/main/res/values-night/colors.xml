@@ -8,6 +8,13 @@
     <color name="primary_soft">#172554</color>     <!-- Píldoras y fondos suaves en oscuro -->
     <color name="accent">#3B82F6</color>           <!-- Azul Eléctrico de Acción -->
 
+    <!-- Dorado Institucional UNAMAD (Insignia ADMIN) -->
+    <color name="admin_gold">#FBBF24</color>
+    <color name="admin_gold_dark">#B45309</color>
+    <color name="admin_gold_bg">#2E1C05</color>
+    <color name="admin_gold_border">#FBBF24</color>
+    <color name="admin_gold_text">#FDE68A</color>
+
     <!-- Colores de Estado y Acción (Alto Contraste sobre Fondos Oscuros) -->
     <color name="success">#34D399</color>          <!-- Esmeralda Brillante -->
     <color name="success_light">#064E3B</color>    <!-- Fondo Badge Activa Oscuro -->
