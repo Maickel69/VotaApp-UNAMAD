@@ -1,46 +1,48 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Paleta Principal Institucional UNAMAD (Modo Claro) -->
-    <color name="primary">#1E3A8A</color>          <!-- Azul Académico Profundo -->
-    <color name="primary_dark">#0F2460</color>     <!-- Azul Marino Oscuro -->
-    <color name="header_end">#1E3A8A</color>       <!-- Fin de gradiente de cabecera -->
-    <color name="primary_light">#DBEAFE</color>    <!-- Azul Claro Suave -->
-    <color name="primary_soft">#EFF6FF</color>     <!-- Azul Muy Suave para Fondos -->
-    <color name="accent">#2563EB</color>           <!-- Azul Vibrante de Acción -->
+    <!-- Paleta Principal Swiss Civic Amazónica UNAMAD (Modo Claro · "Paper Ballot") -->
+    <color name="primary">#0B6E4F</color>          <!-- Esmeralda Amazónico Institucional -->
+    <color name="on_primary">#FFFFFF</color>       <!-- Contraste 6.24:1 sobre primary -->
+    <color name="primary_dark">#083D2B</color>     <!-- Tinta Bosque Profundo -->
+    <color name="header_end">#0B6E4F</color>       <!-- Acento Institucional -->
+    <color name="primary_light">#D5EDE3</color>    <!-- Contenedor Esmeralda Suave -->
+    <color name="primary_soft">#EAF5F0</color>     <!-- Superficie Tonal Esmeralda Muy Suave -->
+    <color name="accent">#0D7A58</color>           <!-- Acción Verificada -->
 
-    <!-- Dorado Institucional UNAMAD (Insignia ADMIN) -->
-    <color name="admin_gold">#FBBF24</color>
-    <color name="admin_gold_dark">#92400E</color>
+    <!-- Ámbar / Oro Cívico UNAMAD (Insignia ADMIN y Ganador) -->
+    <color name="admin_gold">#B45309</color>
+    <color name="admin_gold_dark">#78350F</color>
     <color name="admin_gold_bg">#FEF3C7</color>
     <color name="admin_gold_border">#F59E0B</color>
     <color name="admin_gold_text">#78350F</color>
 
-    <!-- Colores de Estado y Acción -->
-    <color name="success">#047857</color>          <!-- Verde Esmeralda / Activa -->
-    <color name="success_light">#ECFDF5</color>    <!-- Verde Claro para Badges -->
-    <color name="danger">#B91C1C</color>           <!-- Rojo Peligro / Cerrada / Eliminar -->
-    <color name="danger_light">#FEF2F2</color>     <!-- Rojo Claro -->
-    <color name="danger_border">#FCA5A5</color>    <!-- Borde Rojo Sutil -->
-    <color name="warning">#B45309</color>          <!-- Ámbar Ganador / Advertencia -->
-    <color name="warning_light">#FFFBEB</color>    <!-- Ámbar Claro -->
-    <color name="warning_border">#FCD34D</color>   <!-- Borde Ámbar Sutil -->
-    <color name="info">#0369A1</color>             <!-- Celeste Informativo -->
-    <color name="info_light">#E0F2FE</color>       <!-- Celeste Claro -->
+    <!-- Colores Semánticos de Estado y Acción -->
+    <color name="success">#0B6E4F</color>          <!-- Activa / Verificado -->
+    <color name="success_light">#E6F4EE</color>    <!-- Fondo Tag Activa -->
+    <color name="danger">#C81E1E</color>           <!-- Cerrada / Eliminar -->
+    <color name="on_danger">#FFFFFF</color>        <!-- Texto sobre botón danger -->
+    <color name="danger_light">#FDF2F2</color>     <!-- Fondo Tag Cerrada -->
+    <color name="danger_border">#F8B4B4</color>    <!-- Borde Sutil Danger -->
+    <color name="warning">#B45309</color>          <!-- Opción Ganadora / Alerta -->
+    <color name="warning_light">#FFFBEB</color>    <!-- Fondo Ganador -->
+    <color name="warning_border">#FCD34D</color>   <!-- Borde Ganador -->
+    <color name="info">#0F5E78</color>             <!-- Petróleo Académico / Categoría -->
+    <color name="info_light">#E6F3F7</color>       <!-- Fondo Categoría -->
 
-    <!-- Colores Neutros y Superficies Tonales MD3 (Modo Claro) -->
+    <!-- Lienzo y Superficies Tonales Silenciosas (Paper Ballot) -->
     <color name="white">#FFFFFFFF</color>
     <color name="black">#FF000000</color>
-    <color name="background_light">#F1F5F9</color> <!-- Fondo General -->
-    <color name="card_background">#FFFFFF</color>  <!-- Superficie Principal de Tarjetas -->
-    <color name="surface_container_low">#F8FAFC</color> <!-- Contenedor Tonal Bajo -->
-    <color name="surface_container_high">#EEF2F6</color> <!-- Contenedor Tonal Alto / Footer -->
-    <color name="surface_option_selected">#EFF6FF</color> <!-- Opción Seleccionada -->
-    <color name="border_option_selected">#2563EB</color> <!-- Borde Opción Seleccionada -->
-    <color name="purple_badge">#6D28D9</color>     <!-- Texto Badge Restricción Código -->
-    <color name="purple_badge_bg">#F3E8FF</color>  <!-- Fondo Badge Restricción Código -->
-    <color name="border_light">#E2E8F0</color>     <!-- Borde Sutil -->
-    <color name="border_input">#CBD5E1</color>     <!-- Borde de Inputs -->
-    <color name="text_primary">#0F172A</color>     <!-- Texto Principal -->
-    <color name="text_secondary">#475569</color>   <!-- Texto Secundario -->
-    <color name="text_muted">#64748B</color>       <!-- Texto Pistas / Metadatos -->
+    <color name="background_light">#F5F6F2</color> <!-- Papel Cívico Cálido sin deslumbramiento -->
+    <color name="card_background">#FFFFFF</color>  <!-- Hoja Pura sin sombra pesada -->
+    <color name="surface_container_low">#ECEFE9</color>  <!-- Piedra Salvia Baja -->
+    <color name="surface_container_high">#E1E6DF</color> <!-- Piedra Salvia Media -->
+    <color name="surface_option_selected">#E6F4EE</color>
+    <color name="border_option_selected">#0B6E4F</color>
+    <color name="purple_badge">#5B21B6</color>
+    <color name="purple_badge_bg">#F3E8FF</color>
+    <color name="border_light">#DCE2DC</color>     <!-- Filete Arquitectónico 1dp -->
+    <color name="border_input">#BFC9C1</color>     <!-- Contorno de Campos -->
+    <color name="text_primary">#111A16</color>     <!-- Tinta Carbón Botánico (>15:1) -->
+    <color name="text_secondary">#43534B</color>   <!-- Texto Secundario (>7.5:1) -->
+    <color name="text_muted">#66776E</color>       <!-- Metadatos / Pistas (>4.6:1) -->
 </resources>

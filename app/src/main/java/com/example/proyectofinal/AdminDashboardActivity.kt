@@ -591,7 +591,7 @@ class AdminDashboardActivity : AppCompatActivity() {
         for (enc in filtradas) {
             val row = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
-                setBackgroundResource(R.drawable.bg_surface_tonal)
+                setBackgroundResource(R.drawable.bg_card)
                 setPadding(padH, padV, padH, padV)
                 gravity = android.view.Gravity.CENTER_VERTICAL
                 layoutParams = LinearLayout.LayoutParams(
@@ -610,19 +610,22 @@ class AdminDashboardActivity : AppCompatActivity() {
                     0,
                     LinearLayout.LayoutParams.WRAP_CONTENT,
                     1f
-                )
+                ).apply {
+                    marginEnd = (10 * resources.displayMetrics.density).toInt()
+                }
             }
 
             val tvTit = TextView(this).apply {
                 text = enc.titulo
-                textSize = 14.5f
-                setTypeface(null, android.graphics.Typeface.BOLD)
+                textSize = 15f
+                typeface = android.graphics.Typeface.create("serif", android.graphics.Typeface.BOLD)
                 setTextColor(ContextCompat.getColor(this@AdminDashboardActivity, R.color.text_primary))
             }
             val estadoStr = if (enc.activa) "Activa" else "Cerrada"
             val tvSub = TextView(this).apply {
                 text = "$estadoStr • ${enc.etiquetaRestriccion()} • ${enc.totalVotos} votos"
                 textSize = 12f
+                fontFeatureSettings = "tnum"
                 setTextColor(ContextCompat.getColor(this@AdminDashboardActivity, R.color.text_secondary))
             }
             textos.addView(tvTit)
@@ -631,10 +634,12 @@ class AdminDashboardActivity : AppCompatActivity() {
             val btnIr = MaterialButton(this).apply {
                 text = "Auditar"
                 textSize = 12f
+                minHeight = (48 * resources.displayMetrics.density).toInt()
+                cornerRadius = (10 * resources.displayMetrics.density).toInt()
                 backgroundTintList = android.content.res.ColorStateList.valueOf(
-                    ContextCompat.getColor(this@AdminDashboardActivity, R.color.accent)
+                    ContextCompat.getColor(this@AdminDashboardActivity, R.color.primary)
                 )
-                setTextColor(ContextCompat.getColor(this@AdminDashboardActivity, R.color.white))
+                setTextColor(ContextCompat.getColor(this@AdminDashboardActivity, R.color.on_primary))
                 setOnClickListener { abrirAuditoria(enc.id) }
             }
 

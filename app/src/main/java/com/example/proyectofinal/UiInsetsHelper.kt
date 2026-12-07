@@ -6,32 +6,42 @@ import android.view.View
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 
 private const val PREFS_THEME = "votaapp_theme_prefs"
-private const val KEY_DARK_MODE = "dark_mode_enabled"
+private const val KEY_DARK_MODE = "civic_dark_mode_v2"
 
 /**
- * Aplica el modo oscuro por defecto (o la preferencia guardada del usuario).
+ * Aplica el tema editorial Paper Ballot (Claro por defecto) o Nocturnal Canopy (Oscuro)
+ * según la preferencia guardada del usuario.
  */
 fun AppCompatActivity.aplicarTemaGuardado() {
     val prefs = getSharedPreferences(PREFS_THEME, Context.MODE_PRIVATE)
-    val usarOscuro = prefs.getBoolean(KEY_DARK_MODE, true) // Modo oscuro por defecto
+    val usarOscuro = prefs.getBoolean(KEY_DARK_MODE, false)
     val targetMode = if (usarOscuro) AppCompatDelegate.MODE_NIGHT_YES else AppCompatDelegate.MODE_NIGHT_NO
     if (AppCompatDelegate.getDefaultNightMode() != targetMode) {
         AppCompatDelegate.setDefaultNightMode(targetMode)
     }
 }
 
+private fun AppCompatActivity.sincronizarBarrasSistema() {
+    WindowCompat.setDecorFitsSystemWindows(window, false)
+    val esClaro = !esModoOscuroActivo()
+    WindowInsetsControllerCompat(window, window.decorView).apply {
+        isAppearanceLightStatusBars = esClaro
+        isAppearanceLightNavigationBars = esClaro
+    }
+}
+
 /**
- * Aplica el modo oscuro por defecto (o la preferencia guardada del usuario)
- * y configura Edge-to-Edge continuo con íconos blancos en la barra de estado.
+ * Configura Edge-to-Edge continuo adaptando el contraste de los íconos de estado
+ * y navegación al modo Paper Ballot (claro) o Nocturnal Canopy (oscuro).
  */
 fun AppCompatActivity.configurarEdgeToEdgeConHeader(scrollRaiz: View, headerView: View) {
     aplicarTemaGuardado()
-
-    WindowInsetsControllerCompat(window, window.decorView).isAppearanceLightStatusBars = false
+    sincronizarBarrasSistema()
 
     val headerTopBase = headerView.paddingTop
     val scrollLeftBase = scrollRaiz.paddingLeft
@@ -82,13 +92,8 @@ fun AppCompatActivity.configurarEdgeToEdgeDashboard(
     topBarView: View,
     bottomNavView: View
 ) {
-    val prefs = getSharedPreferences(PREFS_THEME, Context.MODE_PRIVATE)
-    val usarOscuro = prefs.getBoolean(KEY_DARK_MODE, true)
-    val targetMode = if (usarOscuro) AppCompatDelegate.MODE_NIGHT_YES else AppCompatDelegate.MODE_NIGHT_NO
-    if (AppCompatDelegate.getDefaultNightMode() != targetMode) {
-        AppCompatDelegate.setDefaultNightMode(targetMode)
-    }
-    WindowInsetsControllerCompat(window, window.decorView).isAppearanceLightStatusBars = false
+    aplicarTemaGuardado()
+    sincronizarBarrasSistema()
 
     val topBase = topBarView.paddingTop
     val bottomBase = bottomNavView.paddingBottom

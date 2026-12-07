@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Tarjeta individual para mostrar una pregunta en GestionarPreguntasActivity -->
+<!-- Tarjeta Swiss Civic para mostrar una pregunta en GestionarPreguntasActivity -->
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="14dp"
+    android:layout_marginBottom="12dp"
     app:cardBackgroundColor="@color/card_background"
-    app:cardCornerRadius="18dp"
-    app:cardElevation="2dp"
+    app:cardCornerRadius="16dp"
+    app:cardElevation="0dp"
     app:strokeWidth="1dp"
     app:strokeColor="@color/border_light">
 
@@ -17,7 +17,6 @@
         android:orientation="vertical"
         android:padding="16dp">
 
-        <!-- Fila 1: Número, Enunciado y Tipo de Pregunta -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -33,26 +32,25 @@
                 android:text="1. ¿Cómo califica la atención recibida?"
                 android:textSize="15.5sp"
                 android:textStyle="bold"
-                android:fontFamily="sans-serif-medium"
+                android:fontFamily="serif"
                 android:textColor="@color/text_primary" />
 
             <TextView
                 android:id="@+id/tvItemPreguntaTipo"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Selección Única"
+                android:text="Selección única"
                 android:textSize="11sp"
                 android:textStyle="bold"
-                android:paddingStart="10dp"
-                android:paddingEnd="10dp"
-                android:paddingTop="4dp"
-                android:paddingBottom="4dp"
+                android:paddingStart="9dp"
+                android:paddingEnd="9dp"
+                android:paddingTop="3dp"
+                android:paddingBottom="3dp"
                 android:background="@drawable/bg_badge_type"
                 android:textColor="@color/primary"
                 android:layout_marginStart="8dp" />
         </LinearLayout>
 
-        <!-- Fila 2: Contenedor tonal con las alternativas registradas -->
         <TextView
             android:id="@+id/tvItemPreguntaAlternativas"
             android:layout_width="match_parent"
@@ -60,8 +58,8 @@
             android:text="• Opción 1\n• Opción 2\n• Opción 3"
             android:textSize="13.5sp"
             android:textColor="@color/text_secondary"
-            android:background="@drawable/bg_surface_tonal"
-            android:padding="12dp"
+            android:paddingStart="4dp"
+            android:paddingEnd="4dp"
             android:lineSpacingExtra="5dp"
             android:layout_marginBottom="12dp" />
 
@@ -69,9 +67,8 @@
             android:layout_width="match_parent"
             android:layout_height="1dp"
             android:background="@color/border_light"
-            android:layout_marginBottom="10dp" />
+            android:layout_marginBottom="8dp" />
 
-        <!-- Fila 3: Acciones (48dp touch targets) -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -80,11 +77,13 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnItemPreguntaEditar"
-                style="@style/Widget.Material3.Button.TonalButton"
+                style="@style/Widget.Material3.Button.TextButton"
                 android:layout_width="wrap_content"
                 android:layout_height="48dp"
                 android:text="Editar"
                 android:textSize="12.5sp"
+                android:textStyle="bold"
+                android:textColor="@color/primary"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
                 app:icon="@drawable/ic_edit"
@@ -92,17 +91,18 @@
                 app:iconPadding="6dp"
                 app:iconTint="@color/primary"
                 app:cornerRadius="10dp"
-                android:paddingStart="14dp"
-                android:paddingEnd="14dp"
-                android:layout_marginEnd="8dp" />
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:layout_marginEnd="6dp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnItemPreguntaEliminar"
-                style="@style/Widget.Material3.Button.OutlinedButton"
+                style="@style/Widget.Material3.Button.TextButton"
                 android:layout_width="wrap_content"
                 android:layout_height="48dp"
                 android:text="Eliminar"
                 android:textSize="12.5sp"
+                android:textStyle="bold"
                 android:textColor="@color/danger"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
@@ -110,10 +110,9 @@
                 app:iconSize="15dp"
                 app:iconPadding="6dp"
                 app:iconTint="@color/danger"
-                app:strokeColor="@color/danger_border"
                 app:cornerRadius="10dp"
-                android:paddingStart="14dp"
-                android:paddingEnd="14dp" />
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp" />
         </LinearLayout>
 
     </LinearLayout>

@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Tarjeta individual Material 3 para mostrar una encuesta en MainActivity -->
+<!-- Cédula Editorial Swiss Civic para cada consulta en MainActivity -->
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="14dp"
     app:cardBackgroundColor="@color/card_background"
-    app:cardCornerRadius="20dp"
-    app:cardElevation="2dp"
+    app:cardCornerRadius="16dp"
+    app:cardElevation="0dp"
     app:strokeWidth="1dp"
     app:strokeColor="@color/border_light">
 
@@ -17,7 +17,7 @@
         android:orientation="vertical"
         android:padding="18dp">
 
-        <!-- Fila 1: Chips de Categoría, Restricción de Acceso y Estado (Activa / Cerrada) -->
+        <!-- Fila 1: Etiquetas compactas de Categoría, Padrón y Estado -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -32,19 +32,18 @@
                 android:text="Satisfacción"
                 android:textSize="11sp"
                 android:textStyle="bold"
-                android:letterSpacing="0.02"
-                android:paddingStart="10dp"
-                android:paddingEnd="10dp"
-                android:paddingTop="4dp"
-                android:paddingBottom="4dp"
+                android:paddingStart="9dp"
+                android:paddingEnd="9dp"
+                android:paddingTop="3dp"
+                android:paddingBottom="3dp"
                 android:background="@drawable/bg_badge_category"
                 android:textColor="@color/info" />
 
             <TextView
                 android:id="@+id/tvItemAcceso"
-                android:layout_width="0dp"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
+                android:maxWidth="185dp"
                 android:text="Padrón UNAMAD"
                 android:textSize="11sp"
                 android:textStyle="bold"
@@ -52,10 +51,10 @@
                 android:ellipsize="end"
                 android:drawablePadding="4dp"
                 app:drawableStartCompat="@drawable/ic_lock"
-                android:paddingStart="9dp"
-                android:paddingEnd="10dp"
-                android:paddingTop="4dp"
-                android:paddingBottom="4dp"
+                android:paddingStart="8dp"
+                android:paddingEnd="9dp"
+                android:paddingTop="3dp"
+                android:paddingBottom="3dp"
                 android:background="@drawable/bg_badge_restricted"
                 android:textColor="@color/purple_badge"
                 android:layout_marginStart="6dp"
@@ -63,6 +62,10 @@
 
             <Space
                 android:id="@+id/spaceItemHeader"
+                android:layout_width="0dp"
+                android:layout_height="1dp" />
+
+            <View
                 android:layout_width="0dp"
                 android:layout_height="1dp"
                 android:layout_weight="1" />
@@ -74,43 +77,60 @@
                 android:text="Activa"
                 android:textSize="11sp"
                 android:textStyle="bold"
-                android:letterSpacing="0.02"
-                android:paddingStart="10dp"
-                android:paddingEnd="10dp"
-                android:paddingTop="4dp"
-                android:paddingBottom="4dp"
+                android:paddingStart="9dp"
+                android:paddingEnd="9dp"
+                android:paddingTop="3dp"
+                android:paddingBottom="3dp"
                 android:background="@drawable/bg_badge_active"
                 android:textColor="@color/success"
                 android:layout_marginStart="8dp" />
         </LinearLayout>
 
-        <!-- Fila 2: Título principal con jerarquía tipográfica clara -->
+        <!-- Fila 2: Título Editorial Serif -->
         <TextView
             android:id="@+id/tvItemTitulo"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Título de la Encuesta"
-            android:textSize="17.5sp"
+            android:text="Título de la consulta"
+            android:textSize="18.5sp"
             android:textStyle="bold"
-            android:fontFamily="sans-serif-medium"
+            android:fontFamily="serif"
             android:textColor="@color/text_primary"
             android:lineSpacingExtra="2dp"
             android:layout_marginBottom="6dp" />
 
-        <!-- Fila 3: Descripción de la encuesta -->
+        <!-- Fila 3: Descripción concisa -->
         <TextView
             android:id="@+id/tvItemDescripcion"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Descripción detallada de la encuesta para orientar al participante..."
+            android:text="Descripción detallada de la consulta para orientar al estudiante..."
             android:textSize="13.5sp"
             android:textColor="@color/text_secondary"
             android:lineSpacingExtra="3dp"
-            android:maxLines="3"
+            android:maxLines="2"
             android:ellipsize="end"
+            android:layout_marginBottom="12dp" />
+
+        <!-- Divisor Arquitectónico 1dp (Reemplaza la caja gris anidada) -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@color/border_light"
             android:layout_marginBottom="10dp" />
 
-        <!-- Fila 4: Autor y fecha -->
+        <!-- Fila 4: Metadatos Tabulares Limpios -->
+        <TextView
+            android:id="@+id/tvItemInfo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="3 preguntas  •  4 participantes"
+            android:textSize="12.5sp"
+            android:textStyle="bold"
+            android:fontFeatureSettings="tnum"
+            android:textColor="@color/primary"
+            android:layout_marginBottom="3dp" />
+
         <TextView
             android:id="@+id/tvItemFecha"
             android:layout_width="match_parent"
@@ -118,26 +138,9 @@
             android:text="2026-11-01 10:00 • Por Autor"
             android:textSize="11.5sp"
             android:textColor="@color/text_muted"
-            android:layout_marginBottom="12dp" />
-
-        <!-- Fila 5: Franja tonal de métricas rápidas (Tabular Numerals) -->
-        <TextView
-            android:id="@+id/tvItemInfo"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="3 Preguntas  •  4 Participantes"
-            android:textSize="12.5sp"
-            android:textStyle="bold"
-            android:fontFeatureSettings="tnum"
-            android:textColor="@color/text_primary"
-            android:background="@drawable/bg_surface_tonal"
-            android:paddingStart="14dp"
-            android:paddingEnd="14dp"
-            android:paddingTop="9dp"
-            android:paddingBottom="9dp"
             android:layout_marginBottom="14dp" />
 
-        <!-- Fila 6: Acciones Principales (48dp touch targets) -->
+        <!-- Fila 5: Acciones Principales (48dp touch targets) -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -149,7 +152,7 @@
                 android:layout_width="0dp"
                 android:layout_height="48dp"
                 android:layout_weight="1"
-                android:text="Emitir Voto"
+                android:text="Emitir voto"
                 android:textSize="13sp"
                 android:textStyle="bold"
                 android:maxLines="1"
@@ -168,13 +171,14 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnItemResultados"
-                style="@style/Widget.Material3.Button.TonalButton"
+                style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="0dp"
                 android:layout_height="48dp"
                 android:layout_weight="1"
                 android:text="Resultados"
                 android:textSize="13sp"
                 android:textStyle="bold"
+                android:textColor="@color/text_primary"
                 android:maxLines="1"
                 android:ellipsize="end"
                 android:insetTop="0dp"
@@ -184,11 +188,12 @@
                 app:iconGravity="textStart"
                 app:iconPadding="6dp"
                 app:iconTint="@color/primary"
+                app:strokeColor="@color/border_input"
                 app:cornerRadius="12dp"
                 android:layout_marginStart="6dp" />
         </LinearLayout>
 
-        <!-- Fila 7: Acciones Secundarias solo visibles para el creador -->
+        <!-- Fila 6: Acciones del Creador -->
         <LinearLayout
             android:id="@+id/llAccionesCreador"
             android:layout_width="match_parent"
@@ -199,12 +204,14 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnItemEditar"
-                style="@style/Widget.Material3.Button.OutlinedButton"
+                style="@style/Widget.Material3.Button.TextButton"
                 android:layout_width="0dp"
                 android:layout_height="48dp"
                 android:layout_weight="1"
                 android:text="Editar"
                 android:textSize="12.5sp"
+                android:textStyle="bold"
+                android:textColor="@color/primary"
                 android:maxLines="1"
                 android:ellipsize="end"
                 android:insetTop="0dp"
@@ -214,18 +221,18 @@
                 app:iconGravity="textStart"
                 app:iconPadding="6dp"
                 app:iconTint="@color/primary"
-                app:strokeColor="@color/border_light"
                 app:cornerRadius="10dp"
                 android:layout_marginEnd="6dp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnItemEliminar"
-                style="@style/Widget.Material3.Button.OutlinedButton"
+                style="@style/Widget.Material3.Button.TextButton"
                 android:layout_width="0dp"
                 android:layout_height="48dp"
                 android:layout_weight="1"
                 android:text="Eliminar"
                 android:textSize="12.5sp"
+                android:textStyle="bold"
                 android:textColor="@color/danger"
                 android:maxLines="1"
                 android:ellipsize="end"
@@ -236,7 +243,6 @@
                 app:iconGravity="textStart"
                 app:iconPadding="6dp"
                 app:iconTint="@color/danger"
-                app:strokeColor="@color/danger_border"
                 app:cornerRadius="10dp"
                 android:layout_marginStart="6dp" />
         </LinearLayout>

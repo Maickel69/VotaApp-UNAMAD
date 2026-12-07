@@ -9,7 +9,7 @@
     android:background="@color/background_light"
     tools:context=".VerificarIntranetActivity">
 
-    <!-- CABECERA SUPERIOR -->
+    <!-- TOP BAR EDITORIAL ADAPTATIVO -->
     <LinearLayout
         android:id="@+id/topBar"
         android:layout_width="match_parent"
@@ -19,8 +19,8 @@
         android:gravity="center_vertical"
         android:paddingStart="8dp"
         android:paddingEnd="8dp"
-        android:paddingTop="14dp"
-        android:paddingBottom="16dp">
+        android:paddingTop="12dp"
+        android:paddingBottom="14dp">
 
         <ImageButton
             android:id="@+id/btnBackIntranet"
@@ -28,7 +28,7 @@
             android:layout_height="48dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:src="@drawable/ic_back"
-            app:tint="@color/white"
+            app:tint="@color/text_primary"
             android:contentDescription="Volver" />
 
         <LinearLayout
@@ -41,18 +41,18 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Verificar Intranet UNAMAD"
-                android:textSize="18sp"
+                android:text="Intranet UNAMAD"
+                android:textSize="18.5sp"
                 android:textStyle="bold"
-                android:fontFamily="sans-serif-medium"
-                android:textColor="@color/white" />
+                android:fontFamily="serif"
+                android:textColor="@color/text_primary" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Inicia sesión para obtener tu código y escuela"
+                android:text="Inicia sesión para vincular código y escuela"
                 android:textSize="12sp"
-                android:textColor="#CBD5E1"
+                android:textColor="@color/text_secondary"
                 android:layout_marginTop="1dp" />
         </LinearLayout>
 
@@ -62,17 +62,17 @@
             android:layout_height="48dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:src="@drawable/ic_refresh"
-            app:tint="@color/white"
+            app:tint="@color/text_primary"
             android:contentDescription="Recargar página" />
     </LinearLayout>
 
-    <!-- INDICADOR DE CARGA WEB -->
     <com.google.android.material.progressindicator.LinearProgressIndicator
         android:id="@+id/pbIntranet"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:max="100"
         app:trackThickness="3dp"
+        app:indicatorColor="@color/primary"
         android:visibility="gone" />
 
     <!-- AVISO DE PRIVACIDAD -->
@@ -99,13 +99,13 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="Tu contraseña no se guarda. Al validar tu código en intranet.unamad.edu.pe, la sesión se cierra automáticamente."
+            android:text="Tu contraseña no se almacena. Al validar tu código en intranet.unamad.edu.pe, la sesión se cierra automáticamente."
             android:textSize="11.5sp"
             android:lineSpacingExtra="2dp"
             android:textColor="@color/text_primary" />
     </LinearLayout>
 
-    <!-- CONTENEDOR DEL WEBVIEW + OVERLAY DE EXTRACCIÓN -->
+    <!-- CONTENEDOR DEL WEBVIEW + OVERLAY -->
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
@@ -132,13 +132,14 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:indeterminate="true"
+                app:indicatorColor="@color/primary"
                 android:layout_marginBottom="16dp" />
 
             <TextView
                 android:id="@+id/tvEstadoExtraccion"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Obteniendo tu código de estudiante y Escuela Profesional..."
+                android:text="Vinculando tu código universitario y Escuela Profesional..."
                 android:textSize="15sp"
                 android:textStyle="bold"
                 android:textAlignment="center"

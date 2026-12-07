@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Pantalla Principal: Panel de Control en la Nube con Búsqueda y Filtros -->
+<!-- Pantalla Principal: Padrón de Consultas Swiss Civic UNAMAD -->
 <androidx.swiperefreshlayout.widget.SwipeRefreshLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -21,34 +21,34 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:clipChildren="false"
-            android:clipToPadding="false"
+            android:focusable="true"
+            android:focusableInTouchMode="true"
             android:paddingBottom="28dp">
 
-            <!-- 1. HERO HEADER INSTITUCIONAL -->
+            <!-- 1. TOP BAR EDITORIAL INTEGRADO EN SUPERFICIE -->
             <LinearLayout
                 android:id="@+id/topBar"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@drawable/bg_header_gradient"
+                android:background="@drawable/bg_topbar"
                 android:orientation="horizontal"
                 android:gravity="center_vertical"
-                android:paddingStart="20dp"
+                android:paddingStart="16dp"
                 android:paddingEnd="16dp"
-                android:paddingTop="22dp"
-                android:paddingBottom="46dp">
+                android:paddingTop="14dp"
+                android:paddingBottom="14dp">
 
                 <FrameLayout
-                    android:layout_width="54dp"
-                    android:layout_height="54dp"
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
                     android:background="@drawable/bg_logo_circle"
-                    android:padding="7dp">
+                    android:padding="6dp">
 
                     <ImageView
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
                         android:src="@drawable/ic_votaapp_logo"
-                        android:contentDescription="Logo Sistema de Encuestas UNAMAD" />
+                        android:contentDescription="Logo VotaApp UNAMAD" />
                 </FrameLayout>
 
                 <LinearLayout
@@ -59,8 +59,6 @@
                     android:layout_weight="1"
                     android:layout_marginStart="12dp"
                     android:layout_marginEnd="8dp"
-                    android:paddingStart="4dp"
-                    android:paddingEnd="4dp"
                     android:gravity="center_vertical"
                     android:clickable="true"
                     android:focusable="true"
@@ -70,41 +68,41 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="VotaApp UNAMAD"
-                        android:textSize="19.5sp"
+                        android:text="Consultas UNAMAD"
+                        android:textSize="19sp"
                         android:textStyle="bold"
-                        android:fontFamily="sans-serif-medium"
-                        android:textColor="@color/white" />
+                        android:fontFamily="serif"
+                        android:textColor="@color/text_primary" />
 
                     <TextView
                         android:id="@+id/tvUsuarioActual"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Cargando perfil..."
-                        android:textSize="12.5sp"
+                        android:textSize="12sp"
                         android:maxLines="1"
                         android:ellipsize="end"
-                        android:textColor="#CBD5E1"
-                        android:layout_marginTop="2dp" />
+                        android:textColor="@color/text_secondary"
+                        android:layout_marginTop="1dp" />
                 </LinearLayout>
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnCerrarSesion"
-                    style="@style/Widget.Material3.Button.TextButton"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:minHeight="48dp"
                     android:text="Cuenta"
                     android:textSize="12sp"
                     android:textStyle="bold"
-                    android:textColor="@color/white"
+                    android:textColor="@color/text_primary"
                     app:icon="@drawable/ic_person"
                     app:iconSize="16dp"
-                    app:iconPadding="4dp"
-                    app:iconTint="@color/white"
-                    app:strokeColor="#45FFFFFF"
+                    app:iconPadding="5dp"
+                    app:iconTint="@color/primary"
+                    app:strokeColor="@color/border_light"
                     app:strokeWidth="1dp"
-                    app:cornerRadius="12dp" />
+                    app:cornerRadius="999dp" />
             </LinearLayout>
 
             <!-- CONTENIDO PRINCIPAL -->
@@ -112,20 +110,18 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:clipChildren="false"
-                android:clipToPadding="false"
                 android:paddingStart="16dp"
-                android:paddingEnd="16dp">
+                android:paddingEnd="16dp"
+                android:paddingTop="16dp">
 
-                <!-- 2. TARJETA FLOTANTE DE MÉTRICAS KPI -->
+                <!-- 2. FRANJA ARQUITECTÓNICA DE MÉTRICAS (0dp elevación, tipografía tabular) -->
                 <com.google.android.material.card.MaterialCardView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="-28dp"
-                    android:layout_marginBottom="16dp"
+                    android:layout_marginBottom="14dp"
                     app:cardBackgroundColor="@color/card_background"
-                    app:cardCornerRadius="20dp"
-                    app:cardElevation="6dp"
+                    app:cardCornerRadius="14dp"
+                    app:cardElevation="0dp"
                     app:strokeWidth="1dp"
                     app:strokeColor="@color/border_light">
 
@@ -133,8 +129,8 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="horizontal"
-                        android:paddingTop="16dp"
-                        android:paddingBottom="16dp"
+                        android:paddingTop="14dp"
+                        android:paddingBottom="14dp"
                         android:baselineAligned="false">
 
                         <LinearLayout
@@ -151,21 +147,21 @@
                                 android:text="0"
                                 android:textSize="24sp"
                                 android:textStyle="bold"
+                                android:fontFamily="serif"
                                 android:fontFeatureSettings="tnum"
-                                android:textColor="@color/primary" />
+                                android:textColor="@color/text_primary" />
 
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Encuestas"
+                                android:text="Consultas"
                                 android:textSize="11.5sp"
-                                android:letterSpacing="0.02"
-                                android:textColor="@color/text_secondary" />
+                                android:textColor="@color/text_muted" />
                         </LinearLayout>
 
                         <View
                             android:layout_width="1dp"
-                            android:layout_height="38dp"
+                            android:layout_height="34dp"
                             android:layout_gravity="center_vertical"
                             android:background="@color/border_light" />
 
@@ -183,21 +179,21 @@
                                 android:text="0"
                                 android:textSize="24sp"
                                 android:textStyle="bold"
+                                android:fontFamily="serif"
                                 android:fontFeatureSettings="tnum"
-                                android:textColor="@color/success" />
+                                android:textColor="@color/primary" />
 
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="Activas"
                                 android:textSize="11.5sp"
-                                android:letterSpacing="0.02"
-                                android:textColor="@color/text_secondary" />
+                                android:textColor="@color/text_muted" />
                         </LinearLayout>
 
                         <View
                             android:layout_width="1dp"
-                            android:layout_height="38dp"
+                            android:layout_height="34dp"
                             android:layout_gravity="center_vertical"
                             android:background="@color/border_light" />
 
@@ -215,36 +211,37 @@
                                 android:text="0"
                                 android:textSize="24sp"
                                 android:textStyle="bold"
+                                android:fontFamily="serif"
                                 android:fontFeatureSettings="tnum"
-                                android:textColor="@color/accent" />
+                                android:textColor="@color/text_primary" />
 
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Votantes"
+                                android:text="Participaciones"
                                 android:textSize="11.5sp"
-                                android:letterSpacing="0.02"
-                                android:textColor="@color/text_secondary" />
+                                android:textColor="@color/text_muted" />
                         </LinearLayout>
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
-                <!-- 3. BOTÓN PRINCIPAL PARA CREAR NUEVA ENCUESTA -->
+                <!-- 3. ACCIÓN PRIMARIA: CREAR CONSULTA -->
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnCrearEncuesta"
                     style="@style/Widget.Material3.Button"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:minHeight="52dp"
-                    android:text="Crear Nueva Encuesta"
-                    android:textSize="15sp"
+                    android:minHeight="50dp"
+                    android:text="Nueva consulta o votación"
+                    android:textSize="14.5sp"
                     android:textStyle="bold"
+                    android:textColor="@color/on_primary"
                     app:icon="@drawable/ic_add"
                     app:iconGravity="textStart"
                     app:iconPadding="8dp"
-                    app:iconTint="@color/white"
-                    app:cornerRadius="14dp"
-                    android:backgroundTint="@color/accent"
+                    app:iconTint="@color/on_primary"
+                    app:cornerRadius="12dp"
+                    app:backgroundTint="@color/primary"
                     android:layout_marginBottom="14dp" />
 
                 <!-- 4. BUSCADOR EN TIEMPO REAL -->
@@ -253,15 +250,15 @@
                     style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="Buscar encuesta por título, tema o autor..."
+                    android:hint="Buscar por título, tema o autor..."
                     app:startIconDrawable="@drawable/ic_search"
                     app:startIconTint="@color/primary"
                     app:endIconMode="clear_text"
                     app:boxBackgroundColor="@color/card_background"
-                    app:boxCornerRadiusTopStart="14dp"
-                    app:boxCornerRadiusTopEnd="14dp"
-                    app:boxCornerRadiusBottomStart="14dp"
-                    app:boxCornerRadiusBottomEnd="14dp"
+                    app:boxCornerRadiusTopStart="12dp"
+                    app:boxCornerRadiusTopEnd="12dp"
+                    app:boxCornerRadiusBottomStart="12dp"
+                    app:boxCornerRadiusBottomEnd="12dp"
                     android:layout_marginBottom="10dp">
 
                     <com.google.android.material.textfield.TextInputEditText
@@ -327,7 +324,7 @@
                     </com.google.android.material.chip.ChipGroup>
                 </HorizontalScrollView>
 
-                <!-- 6. FILTRO SEGMENTADO DE ESTADO (48dp touch targets) -->
+                <!-- 6. FILTRO SEGMENTADO TIPO CÁPSULA (48dp touch targets) -->
                 <RadioGroup
                     android:id="@+id/rgFiltro"
                     android:layout_width="match_parent"
@@ -335,7 +332,7 @@
                     android:orientation="horizontal"
                     android:background="@drawable/bg_filter_container"
                     android:padding="4dp"
-                    android:layout_marginBottom="12dp">
+                    android:layout_marginBottom="14dp">
 
                     <RadioButton
                         android:id="@+id/rbFiltroTodas"
@@ -381,7 +378,7 @@
                         android:background="@drawable/bg_filter_chip" />
                 </RadioGroup>
 
-                <!-- BARRA DE RESUMEN DE RESULTADOS Y LIMPIAR FILTROS -->
+                <!-- RESUMEN DE FILTRO ACTIVO -->
                 <LinearLayout
                     android:id="@+id/llResumenFiltro"
                     android:layout_width="match_parent"
@@ -414,11 +411,11 @@
                         app:icon="@drawable/ic_close"
                         app:iconSize="15dp"
                         app:iconPadding="4dp"
-                        app:iconTint="@color/accent"
-                        android:textColor="@color/accent" />
+                        app:iconTint="@color/primary"
+                        android:textColor="@color/primary" />
                 </LinearLayout>
 
-                <!-- TARJETA CUANDO LA LISTA ESTÁ VACÍA -->
+                <!-- ESTADO VACÍO -->
                 <LinearLayout
                     android:id="@+id/llEstadoVacio"
                     android:layout_width="match_parent"
@@ -433,7 +430,7 @@
                         android:id="@+id/tvSinEncuestas"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="No se encontraron encuestas con los filtros actuales."
+                        android:text="No se encontraron consultas con los filtros actuales."
                         android:textAlignment="center"
                         android:textSize="14sp"
                         android:lineSpacingExtra="2dp"
@@ -446,7 +443,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:minHeight="48dp"
-                        android:text="Mostrar todas las encuestas"
+                        android:text="Mostrar todas las consultas"
                         android:textSize="13sp"
                         android:textStyle="bold"
                         app:cornerRadius="12dp"
@@ -458,13 +455,13 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:minHeight="48dp"
-                        android:text="Cargar Encuestas Institucionales Demo"
+                        android:text="Cargar consultas institucionales demo"
                         android:textSize="13sp"
                         android:textStyle="bold"
                         app:cornerRadius="12dp" />
                 </LinearLayout>
 
-                <!-- 7. CONTENEDOR DINÁMICO DE TARJETAS DE ENCUESTAS -->
+                <!-- 7. LISTA DINÁMICA DE TARJETAS -->
                 <LinearLayout
                     android:id="@+id/llContenedorEncuestas"
                     android:layout_width="match_parent"

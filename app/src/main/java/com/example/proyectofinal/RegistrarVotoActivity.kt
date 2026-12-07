@@ -273,8 +273,8 @@ class RegistrarVotoActivity : AppCompatActivity() {
 
             val tvTexto = TextView(this).apply {
                 text = "${index + 1}. ${pregunta.texto}"
-                textSize = 15.5f
-                setTypeface(null, android.graphics.Typeface.BOLD)
+                textSize = 16f
+                typeface = android.graphics.Typeface.create("serif", android.graphics.Typeface.BOLD)
                 setTextColor(ContextCompat.getColor(context, R.color.text_primary))
             }
             contenedorPregunta.addView(tvTexto)

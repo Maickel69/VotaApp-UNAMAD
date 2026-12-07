@@ -16,9 +16,8 @@ import kotlin.math.max
 import kotlin.math.min
 
 /**
- * Gráfico de Dona (DonutChartView) animado nativo en Kotlin Canvas.
- * Renderiza la distribución porcentual de las alternativas de cada pregunta
- * con el total de votos centrado y altura adaptable a la cantidad de opciones.
+ * Gráfico de Dona (DonutChartView) editorial en Kotlin Canvas.
+ * Renderiza la distribución porcentual con estética Swiss Civic y tipografía tabular.
  */
 class DonutChartView @JvmOverloads constructor(
     context: Context,
@@ -39,12 +38,13 @@ class DonutChartView @JvmOverloads constructor(
 
     private val bgTrackPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
-        color = ContextCompat.getColor(context, R.color.border_light)
+        color = ContextCompat.getColor(context, R.color.surface_container_high)
     }
 
     private val centerNumPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         textAlign = Paint.Align.CENTER
-        typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+        typeface = Typeface.create("serif", Typeface.BOLD)
+        fontFeatureSettings = "tnum"
         color = ContextCompat.getColor(context, R.color.text_primary)
     }
 
@@ -58,6 +58,7 @@ class DonutChartView @JvmOverloads constructor(
     }
 
     private val legendTextPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        fontFeatureSettings = "tnum"
         color = ContextCompat.getColor(context, R.color.text_secondary)
     }
 
@@ -65,12 +66,15 @@ class DonutChartView @JvmOverloads constructor(
 
     fun setData(alternatives: List<AlternativaEstadistica>, total: Int) {
         totalVotos = total
+        val winnerColor = ContextCompat.getColor(context, R.color.warning)
+        val primaryEmerald = ContextCompat.getColor(context, R.color.primary)
         slices = alternatives.mapIndexed { idx, alt ->
             val pctStr = String.format(Locale.US, "%.0f", alt.porcentaje)
+            val fallbackColor = if (idx == 0) primaryEmerald else PALETTE[idx % PALETTE.size]
             Slice(
-                label = "${alt.texto.take(20)}${if (alt.texto.length > 20) "…" else ""} ($pctStr%)",
+                label = "${alt.texto.take(22)}${if (alt.texto.length > 22) "…" else ""} · $pctStr%",
                 value = alt.votos.toFloat(),
-                color = if (alt.esGanadora) Color.parseColor("#D97706") else PALETTE[idx % PALETTE.size]
+                color = if (alt.esGanadora) winnerColor else fallbackColor
             )
         }
         contentDescription = "Gráfico de resultados con $total votos: " +
@@ -81,7 +85,7 @@ class DonutChartView @JvmOverloads constructor(
         requestLayout()
         animator?.cancel()
         animator = ValueAnimator.ofFloat(0f, 1f).apply {
-            duration = 600L
+            duration = 520L
             interpolator = DecelerateInterpolator()
             addUpdateListener {
                 animProgress = it.animatedValue as Float
@@ -93,7 +97,7 @@ class DonutChartView @JvmOverloads constructor(
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val d = resources.displayMetrics.density
-        val minHeightPx = (116 * d).toInt()
+        val minHeightPx = (114 * d).toInt()
         val legendHeightPx = ((slices.size * 20 + 24) * d).toInt()
         val desiredHeight = max(minHeightPx, legendHeightPx)
         val resolvedWidth = resolveSize((280 * d).toInt(), widthMeasureSpec)
@@ -110,15 +114,15 @@ class DonutChartView @JvmOverloads constructor(
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         val d = resources.displayMetrics.density
-        val maxDonut = (112f * d)
-        val chartSize = min(min(height.toFloat(), width * 0.40f), maxDonut) - 12f * d
+        val maxDonut = (110f * d)
+        val chartSize = min(min(height.toFloat(), width * 0.38f), maxDonut) - 10f * d
         if (chartSize <= 0f) return
 
-        val strokeW = 14f * d
+        val strokeW = 12.5f * d
         arcPaint.strokeWidth = strokeW
         bgTrackPaint.strokeWidth = strokeW
 
-        val cx = 10f * d + chartSize / 2f
+        val cx = 8f * d + chartSize / 2f
         val cy = height / 2f
         val radius = (chartSize - strokeW) / 2f
         arcRect.set(cx - radius, cy - radius, cx + radius, cy + radius)
@@ -137,36 +141,35 @@ class DonutChartView @JvmOverloads constructor(
             }
         }
 
-        centerNumPaint.textSize = 16f * d
+        centerNumPaint.textSize = 16.5f * d
         centerLabelPaint.textSize = 10f * d
         canvas.drawText(totalVotos.toString(), cx, cy + 2f * d, centerNumPaint)
         canvas.drawText(if (totalVotos == 1) "voto" else "votos", cx, cy + 14f * d, centerLabelPaint)
 
-        // Leyenda lateral derecha
         val legendX = cx + chartSize / 2f + 16f * d
         legendTextPaint.textSize = 11.5f * d
-        val lineH = 19f * d
+        val lineH = 19.5f * d
         val totalLegendH = slices.size * lineH
         var curY = (height - totalLegendH) / 2f + 12f * d
 
         for (slice in slices) {
             legendDotPaint.color = slice.color
-            canvas.drawCircle(legendX + 4f * d, curY - 4f * d, 4.5f * d, legendDotPaint)
-            canvas.drawText(slice.label, legendX + 14f * d, curY, legendTextPaint)
+            canvas.drawCircle(legendX + 4f * d, curY - 4f * d, 4f * d, legendDotPaint)
+            canvas.drawText(slice.label, legendX + 13f * d, curY, legendTextPaint)
             curY += lineH
         }
     }
 
     companion object {
         private val PALETTE = intArrayOf(
+            Color.parseColor("#0B6E4F"),
+            Color.parseColor("#0F5E78"),
+            Color.parseColor("#4D7C0F"),
             Color.parseColor("#2563EB"),
-            Color.parseColor("#0D9488"),
-            Color.parseColor("#7C3AED"),
-            Color.parseColor("#0284C7"),
-            Color.parseColor("#DB2777"),
-            Color.parseColor("#059669"),
-            Color.parseColor("#EA580C"),
-            Color.parseColor("#64748B")
+            Color.parseColor("#B45309"),
+            Color.parseColor("#9F1239"),
+            Color.parseColor("#6D28D9"),
+            Color.parseColor("#57534E")
         )
     }
 }

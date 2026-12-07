@@ -225,8 +225,8 @@ class ResultadosActivity : AppCompatActivity() {
 
             val tvTituloP = TextView(this).apply {
                 text = "${index + 1}. ${pregunta.texto}"
-                textSize = 15.5f
-                setTypeface(null, android.graphics.Typeface.BOLD)
+                textSize = 16f
+                typeface = android.graphics.Typeface.create("serif", android.graphics.Typeface.BOLD)
                 setTextColor(ContextCompat.getColor(context, R.color.text_primary))
             }
             cardPregunta.addView(tvTituloP)
@@ -339,7 +339,7 @@ class ResultadosActivity : AppCompatActivity() {
                     )
                     layoutParams = LinearLayout.LayoutParams(
                         LinearLayout.LayoutParams.MATCH_PARENT,
-                        (10 * densidad).toInt()
+                        (7 * densidad).toInt()
                     ).apply { topMargin = (6 * densidad).toInt() }
                 }
                 ObjectAnimator.ofInt(pb, "progress", 0, progresoObjetivo).apply {

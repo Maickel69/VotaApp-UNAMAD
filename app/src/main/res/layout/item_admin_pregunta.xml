@@ -6,7 +6,7 @@
     android:layout_marginBottom="12dp"
     app:cardBackgroundColor="@color/card_background"
     app:cardCornerRadius="16dp"
-    app:cardElevation="2dp"
+    app:cardElevation="0dp"
     app:strokeWidth="1dp"
     app:strokeColor="@color/border_light">
 
@@ -31,6 +31,7 @@
                 android:text="1. Pregunta"
                 android:textSize="15sp"
                 android:textStyle="bold"
+                android:fontFamily="serif"
                 android:textColor="@color/text_primary" />
 
             <TextView
@@ -41,10 +42,10 @@
                 android:text="Única"
                 android:textSize="11sp"
                 android:textStyle="bold"
-                android:paddingStart="9dp"
-                android:paddingEnd="9dp"
-                android:paddingTop="4dp"
-                android:paddingBottom="4dp"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
+                android:paddingTop="3dp"
+                android:paddingBottom="3dp"
                 android:background="@drawable/bg_badge_type"
                 android:textColor="@color/primary" />
         </LinearLayout>
@@ -56,10 +57,16 @@
             android:text="• Opción 1\n• Opción 2"
             android:textSize="13sp"
             android:textColor="@color/text_secondary"
-            android:background="@drawable/bg_surface_tonal"
-            android:padding="10dp"
+            android:paddingStart="4dp"
+            android:paddingEnd="4dp"
             android:lineSpacingExtra="4dp"
             android:layout_marginBottom="10dp" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@color/border_light"
+            android:layout_marginBottom="6dp" />
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -69,26 +76,30 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnAdminPregEditar"
-                style="@style/Widget.Material3.Button.TonalButton"
+                style="@style/Widget.Material3.Button.TextButton"
                 android:layout_width="wrap_content"
-                android:layout_height="40dp"
+                android:layout_height="48dp"
                 android:text="Editar"
-                android:textSize="12sp"
+                android:textSize="12.5sp"
+                android:textStyle="bold"
+                android:textColor="@color/primary"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
                 app:icon="@drawable/ic_edit"
                 app:iconSize="14dp"
+                app:iconTint="@color/primary"
                 app:iconPadding="4dp"
                 app:cornerRadius="10dp"
-                android:layout_marginEnd="8dp" />
+                android:layout_marginEnd="6dp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnAdminPregEliminar"
-                style="@style/Widget.Material3.Button.OutlinedButton"
+                style="@style/Widget.Material3.Button.TextButton"
                 android:layout_width="wrap_content"
-                android:layout_height="40dp"
+                android:layout_height="48dp"
                 android:text="Quitar"
-                android:textSize="12sp"
+                android:textSize="12.5sp"
+                android:textStyle="bold"
                 android:textColor="@color/danger"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
@@ -96,7 +107,6 @@
                 app:iconSize="14dp"
                 app:iconTint="@color/danger"
                 app:iconPadding="4dp"
-                app:strokeColor="@color/danger_border"
                 app:cornerRadius="10dp" />
         </LinearLayout>
     </LinearLayout>

@@ -14,169 +14,122 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:clipChildren="false"
-        android:clipToPadding="false"
-        android:paddingBottom="28dp">
+        android:focusable="true"
+        android:focusableInTouchMode="true"
+        android:paddingBottom="32dp">
 
-        <!-- HERO HEADER INSTITUCIONAL -->
+        <!-- CABECERA EDITORIAL SWISS CIVIC (Alineada a la izquierda, sin banner pesado) -->
         <LinearLayout
             android:id="@+id/topBar"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@drawable/bg_header_gradient"
             android:orientation="vertical"
-            android:gravity="center_horizontal"
-            android:paddingStart="24dp"
-            android:paddingEnd="24dp"
-            android:paddingTop="18dp"
-            android:paddingBottom="48dp">
+            android:paddingStart="20dp"
+            android:paddingEnd="20dp"
+            android:paddingTop="16dp"
+            android:paddingBottom="20dp">
 
-            <!-- Fila Superior: Badge Institucional y Botón de Tema (48dp touch target) -->
+            <!-- Fila Superior: Marca Institucional Compacta + Selector de Tema (48dp) -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
                 android:gravity="center_vertical"
-                android:layout_marginBottom="10dp">
+                android:layout_marginBottom="20dp">
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="UNAMAD · EPISI"
-                    android:textSize="11sp"
-                    android:textStyle="bold"
-                    android:letterSpacing="0.06"
-                    android:textColor="#E2E8F0"
-                    android:background="@drawable/bg_pill_translucent"
-                    android:paddingStart="12dp"
-                    android:paddingEnd="12dp"
-                    android:paddingTop="6dp"
-                    android:paddingBottom="6dp" />
+                <FrameLayout
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:background="@drawable/bg_logo_circle"
+                    android:padding="6dp">
 
-                <View
+                    <ImageView
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:src="@drawable/ic_votaapp_logo"
+                        android:contentDescription="Escudo VotaApp UNAMAD" />
+                </FrameLayout>
+
+                <LinearLayout
                     android:layout_width="0dp"
-                    android:layout_height="1dp"
-                    android:layout_weight="1" />
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="10dp"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="UNAMAD"
+                        android:textSize="12sp"
+                        android:textStyle="bold"
+                        android:letterSpacing="0.04"
+                        android:textColor="@color/primary" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Padrón electoral universitario"
+                        android:textSize="11.5sp"
+                        android:textColor="@color/text_muted" />
+                </LinearLayout>
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnTemaLogin"
-                    style="@style/Widget.Material3.Button.TextButton"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:minHeight="48dp"
                     android:text="Oscuro"
                     android:textSize="12sp"
                     android:textStyle="bold"
-                    android:textColor="@color/white"
+                    android:textColor="@color/text_primary"
                     app:icon="@drawable/ic_theme_dark"
                     app:iconSize="16dp"
                     app:iconPadding="6dp"
-                    app:iconTint="@color/white"
-                    app:strokeColor="#45FFFFFF"
+                    app:iconTint="@color/text_primary"
+                    app:strokeColor="@color/border_light"
                     app:strokeWidth="1dp"
-                    app:cornerRadius="20dp"
+                    app:backgroundTint="@color/card_background"
+                    app:cornerRadius="999dp"
                     android:paddingStart="14dp"
                     android:paddingEnd="14dp" />
             </LinearLayout>
 
-            <FrameLayout
-                android:layout_width="78dp"
-                android:layout_height="78dp"
-                android:background="@drawable/bg_logo_circle"
-                android:padding="9dp"
-                android:layout_marginBottom="12dp">
-
-                <ImageView
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:src="@drawable/ic_votaapp_logo"
-                    android:contentDescription="Logo VotaApp UNAMAD" />
-            </FrameLayout>
-
             <TextView
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="VotaApp UNAMAD"
-                android:textSize="25sp"
+                android:text="VotaApp"
+                android:textSize="32sp"
                 android:textStyle="bold"
-                android:fontFamily="sans-serif-medium"
-                android:textColor="@color/white" />
+                android:fontFamily="serif"
+                android:textColor="@color/text_primary" />
 
             <TextView
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Consultas académicas y sufragio estudiantil en la nube"
-                android:textSize="13sp"
-                android:textColor="#CBD5E1"
-                android:textAlignment="center"
-                android:layout_marginTop="4dp"
-                android:layout_marginBottom="12dp" />
-
-            <!-- Píldoras de confianza -->
-            <LinearLayout
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Voto Único"
-                    android:textSize="11sp"
-                    android:textColor="#E2E8F0"
-                    android:background="@drawable/bg_pill_translucent"
-                    android:paddingStart="10dp"
-                    android:paddingEnd="10dp"
-                    android:paddingTop="4dp"
-                    android:paddingBottom="4dp"
-                    android:layout_marginEnd="6dp" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Cloud Firestore"
-                    android:textSize="11sp"
-                    android:textColor="#E2E8F0"
-                    android:background="@drawable/bg_pill_translucent"
-                    android:paddingStart="10dp"
-                    android:paddingEnd="10dp"
-                    android:paddingTop="4dp"
-                    android:paddingBottom="4dp"
-                    android:layout_marginEnd="6dp" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Tiempo Real"
-                    android:textSize="11sp"
-                    android:textColor="#E2E8F0"
-                    android:background="@drawable/bg_pill_translucent"
-                    android:paddingStart="10dp"
-                    android:paddingEnd="10dp"
-                    android:paddingTop="4dp"
-                    android:paddingBottom="4dp" />
-            </LinearLayout>
+                android:text="Consultas académicas, sufragio verificado y escrutinio en tiempo real."
+                android:textSize="14sp"
+                android:lineSpacingExtra="2dp"
+                android:textColor="@color/text_secondary"
+                android:layout_marginTop="4dp" />
         </LinearLayout>
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:clipChildren="false"
-            android:clipToPadding="false"
-            android:paddingStart="16dp"
-            android:paddingEnd="16dp">
+            android:paddingStart="20dp"
+            android:paddingEnd="20dp">
 
-            <!-- TARJETA ELEVADA DE AUTENTICACIÓN -->
+            <!-- HOJA CÍVICA DE AUTENTICACIÓN (Sin sombra pesada ni superposición negativa) -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="-28dp"
-                android:layout_marginBottom="14dp"
+                android:layout_marginBottom="16dp"
                 app:cardBackgroundColor="@color/card_background"
-                app:cardCornerRadius="20dp"
-                app:cardElevation="6dp"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="0dp"
                 app:strokeWidth="1dp"
                 app:strokeColor="@color/border_light">
 
@@ -191,18 +144,19 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Bienvenido de nuevo"
-                        android:textSize="19sp"
+                        android:textSize="20sp"
                         android:textStyle="bold"
+                        android:fontFamily="serif"
                         android:textColor="@color/text_primary" />
 
                     <TextView
                         android:id="@+id/tvSubtituloLogin"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Ingresa con tu cuenta para participar o gestionar encuestas."
-                        android:textSize="12.5sp"
+                        android:text="Ingresa con tu cuenta para participar o administrar consultas."
+                        android:textSize="13sp"
                         android:textColor="@color/text_secondary"
-                        android:layout_marginTop="2dp"
+                        android:layout_marginTop="4dp"
                         android:layout_marginBottom="18dp" />
 
                     <!-- Campos de Registro (Verificación Intranet + Nombre + Código + Carrera) -->
@@ -219,7 +173,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:minHeight="48dp"
-                            android:text="Obtener código desde Intranet UNAMAD"
+                            android:text="Validar código en Intranet UNAMAD"
                             android:textSize="13sp"
                             android:textStyle="bold"
                             app:icon="@drawable/ic_badge"
@@ -235,7 +189,7 @@
                             android:orientation="horizontal"
                             android:gravity="center_vertical"
                             android:background="@drawable/bg_banner_success"
-                            android:padding="10dp"
+                            android:padding="12dp"
                             android:layout_marginBottom="12dp"
                             android:visibility="gone">
 
@@ -250,7 +204,7 @@
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
-                                android:text="Código universitario y escuela verificados desde Intranet UNAMAD"
+                                android:text="Código universitario y escuela verificados en Intranet UNAMAD"
                                 android:textSize="12sp"
                                 android:textStyle="bold"
                                 android:textColor="@color/success" />
@@ -286,7 +240,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:hint="Código universitario (automático)"
-                            app:helperText="Se obtiene automáticamente desde tu Intranet UNAMAD y no se edita manualmente"
+                            app:helperText="Vinculado desde Intranet UNAMAD sin edición manual"
                             app:startIconDrawable="@drawable/ic_lock"
                             app:startIconTint="@color/primary"
                             app:boxCornerRadiusTopStart="12dp"
@@ -353,13 +307,13 @@
                             android:textColor="@color/text_primary" />
                     </com.google.android.material.textfield.TextInputLayout>
 
-                    <!-- Contraseña con Toggle de Visibilidad -->
+                    <!-- Contraseña -->
                     <com.google.android.material.textfield.TextInputLayout
                         android:id="@+id/tilAuthPassword"
                         style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:hint="Contraseña (mínimo 6 caracteres)"
+                        android:hint="Contraseña (mín. 6 caracteres)"
                         app:startIconDrawable="@drawable/ic_lock"
                         app:startIconTint="@color/primary"
                         app:endIconMode="password_toggle"
@@ -380,7 +334,7 @@
                             android:textColor="@color/text_primary" />
                     </com.google.android.material.textfield.TextInputLayout>
 
-                    <!-- Fila de enlaces con touch targets de 48dp y feedback táctil -->
+                    <!-- Enlaces secundarios (48dp touch targets) -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -398,7 +352,7 @@
                             android:text="Crear cuenta"
                             android:textSize="13sp"
                             android:textStyle="bold"
-                            android:textColor="@color/accent"
+                            android:textColor="@color/primary"
                             android:paddingStart="4dp"
                             android:paddingEnd="12dp" />
 
@@ -417,7 +371,7 @@
                             android:text="¿Olvidaste tu contraseña?"
                             android:textSize="12.5sp"
                             android:textStyle="bold"
-                            android:textColor="@color/accent"
+                            android:textColor="@color/text_secondary"
                             android:paddingStart="12dp"
                             android:paddingEnd="4dp" />
                     </LinearLayout>
@@ -431,19 +385,20 @@
                         android:layout_marginBottom="12dp"
                         android:visibility="gone" />
 
-                    <!-- Botón Principal -->
+                    <!-- Acción Primaria -->
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnAuthAccion"
                         style="@style/Widget.Material3.Button"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:minHeight="52dp"
-                        android:text="Iniciar Sesión"
+                        android:text="Iniciar sesión"
                         android:textSize="15sp"
                         android:textStyle="bold"
-                        app:cornerRadius="14dp"
-                        android:backgroundTint="@color/accent"
-                        android:layout_marginBottom="14dp" />
+                        android:textColor="@color/on_primary"
+                        app:cornerRadius="12dp"
+                        app:backgroundTint="@color/primary"
+                        android:layout_marginBottom="16dp" />
 
                     <!-- Separador -->
                     <LinearLayout
@@ -451,7 +406,7 @@
                         android:layout_height="wrap_content"
                         android:orientation="horizontal"
                         android:gravity="center_vertical"
-                        android:layout_marginBottom="14dp">
+                        android:layout_marginBottom="16dp">
 
                         <View
                             android:layout_width="0dp"
@@ -462,7 +417,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="o accede con"
+                            android:text="o continúa con"
                             android:textSize="12sp"
                             android:textColor="@color/text_muted"
                             android:paddingStart="12dp"
@@ -475,7 +430,7 @@
                             android:background="@color/border_light" />
                     </LinearLayout>
 
-                    <!-- Botón Oficial Google Sign-In con Logo G Multicolor -->
+                    <!-- Botón Google Sign-In -->
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnGoogleSignIn"
                         style="@style/Widget.Material3.Button.OutlinedButton"
@@ -492,7 +447,7 @@
                         app:iconPadding="10dp"
                         app:iconTint="@null"
                         app:strokeColor="@color/border_input"
-                        app:cornerRadius="14dp" />
+                        app:cornerRadius="12dp" />
 
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
@@ -500,11 +455,10 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Autenticación segura respaldada por Google Firebase • UNAMAD 2026"
+                android:text="Universidad Nacional Amazónica de Madre de Dios · 2026"
                 android:textSize="11.5sp"
                 android:textColor="@color/text_muted"
-                android:textAlignment="center"
-                android:layout_marginTop="4dp" />
+                android:textAlignment="center" />
 
         </LinearLayout>
     </LinearLayout>

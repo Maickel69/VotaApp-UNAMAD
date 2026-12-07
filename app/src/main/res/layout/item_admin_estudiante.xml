@@ -5,8 +5,8 @@
     android:layout_height="wrap_content"
     android:layout_marginBottom="12dp"
     app:cardBackgroundColor="@color/card_background"
-    app:cardCornerRadius="18dp"
-    app:cardElevation="2dp"
+    app:cardCornerRadius="16dp"
+    app:cardElevation="0dp"
     app:strokeWidth="1dp"
     app:strokeColor="@color/border_light">
 
@@ -16,7 +16,6 @@
         android:orientation="vertical"
         android:padding="16dp">
 
-        <!-- Nombre y Código Destacado -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -32,6 +31,7 @@
                 android:text="Nombre del Estudiante"
                 android:textSize="16sp"
                 android:textStyle="bold"
+                android:fontFamily="serif"
                 android:textColor="@color/text_primary"
                 android:maxLines="2"
                 android:ellipsize="end" />
@@ -45,12 +45,12 @@
                 android:textSize="12sp"
                 android:textStyle="bold"
                 android:fontFeatureSettings="tnum"
-                android:textColor="@color/admin_gold"
+                android:textColor="@color/admin_gold_text"
                 android:background="@drawable/bg_badge_admin_gold"
-                android:paddingStart="10dp"
-                android:paddingEnd="10dp"
-                android:paddingTop="4dp"
-                android:paddingBottom="4dp" />
+                android:paddingStart="9dp"
+                android:paddingEnd="9dp"
+                android:paddingTop="3dp"
+                android:paddingBottom="3dp" />
         </LinearLayout>
 
         <TextView
@@ -60,8 +60,8 @@
             android:text="Ingeniería de Sistemas e Informática"
             android:textSize="13sp"
             android:textStyle="bold"
-            android:textColor="@color/info"
-            android:layout_marginBottom="4dp" />
+            android:textColor="@color/primary"
+            android:layout_marginBottom="3dp" />
 
         <TextView
             android:id="@+id/tvEstEmail"
@@ -80,28 +80,30 @@
             android:textSize="11sp"
             android:fontFamily="monospace"
             android:textColor="@color/text_muted"
-            android:background="@drawable/bg_surface_tonal"
-            android:paddingStart="10dp"
-            android:paddingEnd="10dp"
-            android:paddingTop="6dp"
-            android:paddingBottom="6dp"
             android:layout_marginBottom="10dp" />
 
-        <!-- Botones fila 1: Copiar Código, Copiar UID -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@color/border_light"
+            android:layout_marginBottom="8dp" />
+
+        <!-- Botones fila 1 (48dp touch targets) -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
-            android:layout_marginBottom="6dp">
+            android:layout_marginBottom="4dp">
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnEstCopiarCodigo"
                 style="@style/Widget.Material3.Button.TonalButton"
                 android:layout_width="0dp"
-                android:layout_height="42dp"
+                android:layout_height="48dp"
                 android:layout_weight="1"
-                android:text="Copiar Código"
-                android:textSize="11.5sp"
+                android:text="Copiar código"
+                android:textSize="12sp"
+                android:textStyle="bold"
                 android:maxLines="1"
                 android:ellipsize="end"
                 android:insetTop="0dp"
@@ -116,10 +118,11 @@
                 android:id="@+id/btnEstCopiarUid"
                 style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="0dp"
-                android:layout_height="42dp"
+                android:layout_height="48dp"
                 android:layout_weight="1"
                 android:text="Copiar UID"
-                android:textSize="11.5sp"
+                android:textSize="12sp"
+                android:textColor="@color/text_primary"
                 android:maxLines="1"
                 android:ellipsize="end"
                 android:insetTop="0dp"
@@ -127,12 +130,13 @@
                 app:icon="@drawable/ic_copy"
                 app:iconSize="14dp"
                 app:iconPadding="4dp"
+                app:iconTint="@color/primary"
                 app:strokeColor="@color/border_input"
                 app:cornerRadius="10dp"
                 android:layout_marginStart="4dp" />
         </LinearLayout>
 
-        <!-- Botones fila 2: Editar, Eliminar Perfil -->
+        <!-- Botones fila 2 (48dp touch targets) -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -140,29 +144,32 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnEstEditar"
-                style="@style/Widget.Material3.Button.OutlinedButton"
+                style="@style/Widget.Material3.Button.TextButton"
                 android:layout_width="0dp"
-                android:layout_height="42dp"
+                android:layout_height="48dp"
                 android:layout_weight="1"
-                android:text="Editar"
+                android:text="Editar perfil"
                 android:textSize="12sp"
+                android:textStyle="bold"
+                android:textColor="@color/primary"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
                 app:icon="@drawable/ic_edit"
                 app:iconSize="14dp"
+                app:iconTint="@color/primary"
                 app:iconPadding="4dp"
-                app:strokeColor="@color/border_input"
                 app:cornerRadius="10dp"
                 android:layout_marginEnd="4dp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnEstEliminar"
-                style="@style/Widget.Material3.Button.OutlinedButton"
+                style="@style/Widget.Material3.Button.TextButton"
                 android:layout_width="0dp"
-                android:layout_height="42dp"
+                android:layout_height="48dp"
                 android:layout_weight="1"
-                android:text="Eliminar Perfil"
+                android:text="Eliminar perfil"
                 android:textSize="12sp"
+                android:textStyle="bold"
                 android:textColor="@color/danger"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
@@ -170,7 +177,6 @@
                 app:iconSize="14dp"
                 app:iconTint="@color/danger"
                 app:iconPadding="4dp"
-                app:strokeColor="@color/danger_border"
                 app:cornerRadius="10dp"
                 android:layout_marginStart="4dp" />
         </LinearLayout>

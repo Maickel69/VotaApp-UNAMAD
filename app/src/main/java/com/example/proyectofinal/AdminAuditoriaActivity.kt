@@ -164,8 +164,8 @@ class AdminAuditoriaActivity : AppCompatActivity() {
 
         estadisticas.forEachIndexed { idx, stat ->
             val card = MaterialCardView(this).apply {
-                radius = 18f * d
-                cardElevation = 2f * d
+                radius = 16f * d
+                cardElevation = 0f
                 strokeWidth = (1 * d).toInt()
                 strokeColor = ContextCompat.getColor(this@AdminAuditoriaActivity, R.color.border_light)
                 setCardBackgroundColor(ContextCompat.getColor(this@AdminAuditoriaActivity, R.color.card_background))
@@ -185,18 +185,30 @@ class AdminAuditoriaActivity : AppCompatActivity() {
             val tvPreg = TextView(this).apply {
                 text = "${idx + 1}. ${stat.pregunta.texto}"
                 textSize = 15.5f
-                setTypeface(null, Typeface.BOLD)
+                typeface = Typeface.create("serif", Typeface.BOLD)
                 setTextColor(ContextCompat.getColor(this@AdminAuditoriaActivity, R.color.text_primary))
             }
             val tipoTxt = if (stat.pregunta.tipo == "MULTIPLE") "Selección múltiple" else "Selección única"
             val tvSub = TextView(this).apply {
                 text = "$tipoTxt • ${stat.totalVotosPregunta} votos contabilizados"
                 textSize = 12f
+                fontFeatureSettings = "tnum"
                 setTextColor(ContextCompat.getColor(this@AdminAuditoriaActivity, R.color.text_muted))
                 setPadding(0, (4 * d).toInt(), 0, (12 * d).toInt())
             }
             box.addView(tvPreg)
             box.addView(tvSub)
+
+            if (stat.totalVotosPregunta > 0) {
+                val donut = DonutChartView(this).apply {
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                    ).apply { bottomMargin = (10 * d).toInt() }
+                    setData(stat.alternativas, stat.totalVotosPregunta)
+                }
+                box.addView(donut)
+            }
 
             for (alt in stat.alternativas) {
                 val altLayout = LinearLayout(this).apply {
