@@ -42,4 +42,33 @@ class ExampleUnitTest {
         assertNotNull(info)
         assertTrue(info!!.apkUrl.startsWith("https://github.com/Maickel69/VotaApp-UNAMAD/"))
     }
+
+    @Test
+    fun parsearManifestJson_leeMinVersionCodeYCalculaObligatoriedad() {
+        val json = """
+            {
+              "versionCode": 8,
+              "versionName": "3.0",
+              "minVersionCode": 6,
+              "changelog": "Cambio de reglas de seguridad",
+              "apkUrl": "https://github.com/Maickel69/VotaApp-UNAMAD/releases/download/latest-apk/VotaApp-UNAMAD.apk"
+            }
+        """.trimIndent()
+
+        val info = AppUpdateChecker.parsearManifestJson(json)
+        assertNotNull(info)
+        assertEquals(6L, info!!.minVersionCode)
+        assertTrue(AppUpdateChecker.requiereActualizacionObligatoria(5L, info))
+        assertFalse(AppUpdateChecker.requiereActualizacionObligatoria(6L, info))
+    }
+
+    @Test
+    fun parsearManifestJson_sinMinVersionCodeNoObligaAActualizar() {
+        val json = """{ "versionCode": 5, "versionName": "2.3" }"""
+
+        val info = AppUpdateChecker.parsearManifestJson(json)
+        assertNotNull(info)
+        assertEquals(0L, info!!.minVersionCode)
+        assertFalse(AppUpdateChecker.requiereActualizacionObligatoria(0L, info))
+    }
 }

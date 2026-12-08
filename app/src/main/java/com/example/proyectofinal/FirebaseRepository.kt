@@ -2,6 +2,10 @@ package com.example.proyectofinal
 
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
+import com.google.firebase.firestore.AggregateSource
+import com.google.firebase.firestore.DocumentReference
+import com.google.firebase.firestore.DocumentSnapshot
+import com.google.firebase.firestore.FirebaseFirestoreException
 import com.google.firebase.firestore.firestore
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -21,8 +25,10 @@ object FirebaseRepository {
     private val auth get() = Firebase.auth
 
     private const val COL_USERS = "users"
+    private const val COL_CODIGOS = "codigos_registrados"
     private const val COL_ENCUESTAS = "encuestas"
     private const val SUB_VOTOS = "votos"
+    private const val MAX_BATCH_OPS = 450
 
     fun currentUid(): String? = auth.currentUser?.uid
 
@@ -48,10 +54,10 @@ object FirebaseRepository {
         val ref = db.collection(COL_USERS).document(uid)
         val codNormalizado = codigoUniversitario.trim().uppercase()
 
-        val procederGuardado = { snapActual: com.google.firebase.firestore.DocumentSnapshot, codigoFinal: String ->
+        fun construirData(snapActual: DocumentSnapshot, codigoFinal: String): HashMap<String, Any> {
             val fechaReg = snapActual.getLong("fechaRegistro") ?: System.currentTimeMillis()
             val carreraFinal = carrera?.trim()?.ifBlank { null } ?: snapActual.getString("carrera") ?: ""
-            val data = hashMapOf(
+            return hashMapOf(
                 "uid" to uid,
                 "nombre" to nombre.trim().ifEmpty { "Usuario UNAMAD" },
                 "codigoUniversitario" to codigoFinal,
@@ -59,9 +65,54 @@ object FirebaseRepository {
                 "email" to email.trim(),
                 "fechaRegistro" to fechaReg
             )
-            ref.set(data)
+        }
+
+        val procederGuardado = { snapActual: DocumentSnapshot, codigoFinal: String ->
+            ref.set(construirData(snapActual, codigoFinal))
                 .addOnSuccessListener { onComplete(true, null) }
                 .addOnFailureListener { e -> onComplete(false, e.localizedMessage) }
+        }
+
+        // Reserva atómica: users/{uid} y codigos_registrados/{codigo} se escriben juntos.
+        val reservarCodigoYGuardar = { snapActual: DocumentSnapshot, codigoFinal: String ->
+            val data = construirData(snapActual, codigoFinal)
+            val codigoRef = db.collection(COL_CODIGOS).document(codigoFinal)
+            db.runTransaction { tx ->
+                val codSnap = tx.get(codigoRef)
+                val dueno = codSnap.getString("uid")
+                if (codSnap.exists() && dueno != null && dueno != uid) {
+                    "OCUPADO"
+                } else {
+                    tx.set(ref, data)
+                    tx.set(
+                        codigoRef,
+                        hashMapOf(
+                            "uid" to uid,
+                            "fechaRegistro" to (data["fechaRegistro"] ?: System.currentTimeMillis())
+                        )
+                    )
+                    "OK"
+                }
+            }
+                .addOnSuccessListener { resultado ->
+                    if (resultado == "OK") {
+                        onComplete(true, null)
+                    } else {
+                        onComplete(false, "El código universitario $codigoFinal ya está registrado por otro estudiante.")
+                    }
+                }
+                .addOnFailureListener { e ->
+                    val ocupado = e is FirebaseFirestoreException &&
+                        e.code == FirebaseFirestoreException.Code.PERMISSION_DENIED
+                    onComplete(
+                        false,
+                        if (ocupado) {
+                            "El código universitario $codigoFinal ya está registrado por otro estudiante."
+                        } else {
+                            e.localizedMessage
+                        }
+                    )
+                }
         }
 
         ref.get().addOnSuccessListener { snap ->
@@ -83,6 +134,7 @@ object FirebaseRepository {
                     onComplete(false, "Ingresa un código universitario válido (4 a 20 caracteres alfanuméricos, sin espacios).")
                     return@addOnSuccessListener
                 }
+                // Compatibilidad durante la migración: aún puede haber códigos solo en users/.
                 db.collection(COL_USERS)
                     .whereEqualTo("codigoUniversitario", codNormalizado)
                     .get()
@@ -91,7 +143,7 @@ object FirebaseRepository {
                         if (ocupadoPorOtro) {
                             onComplete(false, "El código universitario $codNormalizado ya está registrado por otro estudiante.")
                         } else {
-                            procederGuardado(snap, codNormalizado)
+                            reservarCodigoYGuardar(snap, codNormalizado)
                         }
                     }
                     .addOnFailureListener { e ->
@@ -130,41 +182,6 @@ object FirebaseRepository {
     // ENCUESTAS (encuestas/{encuestaId})
     // ========================================================================
 
-    private fun parsearEncuesta(id: String, data: Map<String, Any?>): Encuesta {
-        val rawPreguntas = (data["preguntas"] as? List<*>) ?: emptyList<Any>()
-        val preguntas = rawPreguntas.mapNotNull { item ->
-            val map = item as? Map<*, *> ?: return@mapNotNull null
-            val rawAlts = (map["alternativas"] as? List<*>) ?: emptyList<Any>()
-            val alts = rawAlts.mapNotNull { aItem ->
-                val aMap = aItem as? Map<*, *> ?: return@mapNotNull null
-                Alternativa(
-                    id = aMap["id"] as? String ?: UUID.randomUUID().toString(),
-                    texto = aMap["texto"] as? String ?: ""
-                )
-            }
-            Pregunta(
-                id = map["id"] as? String ?: UUID.randomUUID().toString(),
-                texto = map["texto"] as? String ?: "",
-                tipo = map["tipo"] as? String ?: "UNICA",
-                alternativas = alts
-            )
-        }
-
-        return Encuesta(
-            id = id,
-            titulo = data["titulo"] as? String ?: "",
-            descripcion = data["descripcion"] as? String ?: "",
-            categoria = data["categoria"] as? String ?: "General",
-            activa = data["activa"] as? Boolean ?: true,
-            fechaCreacion = data["fechaCreacion"] as? String ?: "",
-            creadorUid = data["creadorUid"] as? String ?: "",
-            creadorNombre = data["creadorNombre"] as? String ?: "Usuario",
-            carreraRestringida = data["carreraRestringida"] as? String ?: "TODAS",
-            codigosPermitidos = data["codigosPermitidos"] as? String ?: "",
-            preguntas = preguntas,
-            totalPreguntas = preguntas.size
-        )
-    }
 
     fun listarEncuestas(
         filtro: String,
@@ -181,16 +198,19 @@ object FirebaseRepository {
                     return@addOnSuccessListener
                 }
 
-                // Contar votos de cada encuesta consultando la subcolección votos
+                // Contar votos con AggregateQuery: el servidor cuenta sin descargar los documentos.
+                // Nota: count() respeta las reglas; si votos pasa a ser privado, habrá que leer
+                // el agregado resumen/conteo en su lugar.
                 var pendientes = todas.size
                 var totalVotosGlobal = 0
 
                 for (enc in todas) {
                     db.collection(COL_ENCUESTAS).document(enc.id)
-                        .collection(SUB_VOTOS).get()
-                        .addOnSuccessListener { vSnap ->
-                            enc.totalVotos = vSnap.size()
-                            totalVotosGlobal += vSnap.size()
+                        .collection(SUB_VOTOS).count().get(AggregateSource.SERVER)
+                        .addOnSuccessListener { agg ->
+                            val conteo = agg.count.toInt()
+                            enc.totalVotos = conteo
+                            totalVotosGlobal += conteo
                             pendientes--
                             if (pendientes == 0) {
                                 entregarListaFiltrada(todas, filtro, totalVotosGlobal, onResult)
@@ -232,9 +252,9 @@ object FirebaseRepository {
                 if (doc.exists() && data != null) {
                     val enc = parsearEncuesta(doc.id, data)
                     db.collection(COL_ENCUESTAS).document(encuestaId)
-                        .collection(SUB_VOTOS).get()
-                        .addOnSuccessListener { vSnap ->
-                            enc.totalVotos = vSnap.size()
+                        .collection(SUB_VOTOS).count().get(AggregateSource.SERVER)
+                        .addOnSuccessListener { agg ->
+                            enc.totalVotos = agg.count.toInt()
                             onResult(enc)
                         }
                         .addOnFailureListener { onResult(enc) }
@@ -467,15 +487,33 @@ object FirebaseRepository {
                     onComplete(true, null)
                     return@addOnSuccessListener
                 }
-                val batch = db.batch()
-                for (doc in snap.documents) {
-                    batch.delete(doc.reference)
-                }
-                batch.commit()
-                    .addOnSuccessListener { onComplete(true, null) }
-                    .addOnFailureListener { e -> onComplete(false, e.localizedMessage) }
+                // Firestore limita el WriteBatch a 500 operaciones: borramos en lotes de 450.
+                val lotes = snap.documents.map { it.reference }.chunked(MAX_BATCH_OPS)
+                ejecutarLotesBorradoSecuencial(lotes, 0, onComplete)
             }
             .addOnFailureListener { e -> onComplete(false, e.localizedMessage) }
+    }
+
+    private fun ejecutarLotesBorradoSecuencial(
+        lotes: List<List<DocumentReference>>,
+        indice: Int,
+        onComplete: (Boolean, String?) -> Unit
+    ) {
+        if (indice >= lotes.size) {
+            onComplete(true, null)
+            return
+        }
+        val batch = db.batch()
+        for (ref in lotes[indice]) {
+            batch.delete(ref)
+        }
+        batch.commit()
+            .addOnSuccessListener {
+                ejecutarLotesBorradoSecuencial(lotes, indice + 1, onComplete)
+            }
+            .addOnFailureListener { e ->
+                onComplete(false, e.localizedMessage ?: "Error al ejecutar lote de borrado.")
+            }
     }
 
     fun obtenerResultados(

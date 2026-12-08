@@ -76,6 +76,33 @@ fun AppCompatActivity.esModoOscuroActivo(): Boolean {
     return nightMask == Configuration.UI_MODE_NIGHT_YES
 }
 
+/**
+ * Edge-to-edge para pantallas cuyo contenido vive en un RecyclerView:
+ * los insets laterales e inferiores (incluido el IME) se aplican al propio RecyclerView.
+ */
+fun AppCompatActivity.configurarEdgeToEdgeRecycler(recycler: androidx.recyclerview.widget.RecyclerView) {
+    aplicarTemaGuardado()
+    sincronizarBarrasSistema()
+
+    val baseLeft = recycler.paddingLeft
+    val baseRight = recycler.paddingRight
+    val baseBottom = recycler.paddingBottom
+
+    ViewCompat.setOnApplyWindowInsetsListener(recycler) { v, insets ->
+        val bars = insets.getInsets(
+            WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+        )
+        val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
+        v.setPadding(
+            baseLeft + bars.left,
+            v.paddingTop,
+            baseRight + bars.right,
+            baseBottom + maxOf(bars.bottom, ime.bottom)
+        )
+        insets
+    }
+}
+
 fun AppCompatActivity.alternarModoOscuro() {
     val nuevoOscuro = !esModoOscuroActivo()
     getSharedPreferences(PREFS_THEME, Context.MODE_PRIVATE)

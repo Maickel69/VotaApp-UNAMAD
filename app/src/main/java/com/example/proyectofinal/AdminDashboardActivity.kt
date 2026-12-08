@@ -13,9 +13,13 @@ import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.widget.doAfterTextChanged
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import com.google.android.gms.auth.api.signin.GoogleSignIn
 import com.google.android.gms.auth.api.signin.GoogleSignInOptions
@@ -27,6 +31,7 @@ import com.google.android.material.floatingactionbutton.ExtendedFloatingActionBu
 import com.google.android.material.progressindicator.LinearProgressIndicator
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
+import kotlinx.coroutines.launch
 
 class AdminDashboardActivity : AppCompatActivity() {
 
@@ -59,18 +64,17 @@ class AdminDashboardActivity : AppCompatActivity() {
     private lateinit var bottomNavAdmin: BottomNavigationView
     private lateinit var fabNuevaEncuesta: ExtendedFloatingActionButton
 
-    private var encuestasCargadas: List<Encuesta> = emptyList()
-    private var estudiantesCargados: List<UsuarioPerfil> = emptyList()
-    private var filtroEstadoEncuesta: FiltroEstado = FiltroEstado.TODAS
+    private val viewModel: AdminDashboardViewModel by viewModels()
+    private var ultimoEstado: AdminDashboardUiState = AdminDashboardUiState()
+    private var ultimoErrorMostrado: String? = null
     private var tabActual: Int = R.id.nav_encuestas
-
-    private enum class FiltroEstado { TODAS, ACTIVAS, CERRADAS }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         aplicarTemaGuardado()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_admin_dashboard)
+        configurarBannerConectividad()
 
         configurarEdgeToEdgeDashboard(
             findViewById(R.id.rootAdminDashboard),
@@ -86,6 +90,7 @@ class AdminDashboardActivity : AppCompatActivity() {
 
         vincularVistas()
         configurarEventos()
+        observarEstado()
 
         if (savedInstanceState != null) {
             tabActual = savedInstanceState.getInt(KEY_TAB_ACTUAL, R.id.nav_encuestas)
@@ -107,7 +112,7 @@ class AdminDashboardActivity : AppCompatActivity() {
             volverALogin()
             return
         }
-        cargarDatosDashboard()
+        viewModel.cargar()
     }
 
     private fun vincularVistas() {
@@ -155,7 +160,7 @@ class AdminDashboardActivity : AppCompatActivity() {
     }
 
     private fun configurarEventos() {
-        swipeRefreshAdmin.setOnRefreshListener { cargarDatosDashboard() }
+        swipeRefreshAdmin.setOnRefreshListener { viewModel.cargar() }
 
         btnTemaAdmin.setOnClickListener {
             alternarModoOscuro()
@@ -182,17 +187,18 @@ class AdminDashboardActivity : AppCompatActivity() {
         }
 
         etBuscarAdmin.doAfterTextChanged {
-            renderizarContenidoSegunTab()
+            viewModel.setQuery(it?.toString().orEmpty())
         }
 
         cgFiltroEncuestasAdmin.setOnCheckedStateChangeListener { _, checkedIds ->
             val checkedId = checkedIds.firstOrNull() ?: R.id.chipEncuestasTodas
-            filtroEstadoEncuesta = when (checkedId) {
-                R.id.chipEncuestasActivas -> FiltroEstado.ACTIVAS
-                R.id.chipEncuestasCerradas -> FiltroEstado.CERRADAS
-                else -> FiltroEstado.TODAS
-            }
-            renderizarEncuestas()
+            viewModel.setFiltroEstado(
+                when (checkedId) {
+                    R.id.chipEncuestasActivas -> FiltroEstadoAdmin.ACTIVAS
+                    R.id.chipEncuestasCerradas -> FiltroEstadoAdmin.CERRADAS
+                    else -> FiltroEstadoAdmin.TODAS
+                }
+            )
         }
 
         bottomNavAdmin.setOnItemSelectedListener { item ->
@@ -219,34 +225,32 @@ class AdminDashboardActivity : AppCompatActivity() {
         }
     }
 
-    private fun cargarDatosDashboard() {
-        if (!swipeRefreshAdmin.isRefreshing) {
-            pbCargaDashboard.visibility = View.VISIBLE
-        }
-        AdminRepository.cargarDashboardAdmin { data, error ->
-            if (isFinishing || isDestroyed) return@cargarDashboardAdmin
-            pbCargaDashboard.visibility = View.GONE
-            swipeRefreshAdmin.isRefreshing = false
-
-            if (error != null || data == null) {
-                Toast.makeText(
-                    this,
-                    error ?: "No se pudieron cargar los datos del panel.",
-                    Toast.LENGTH_LONG
-                ).show()
-                return@cargarDashboardAdmin
+    private fun observarEstado() {
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.uiState.collect { state -> renderizarEstado(state) }
             }
-
-            encuestasCargadas = data.encuestas
-            estudiantesCargados = data.estudiantes
-
-            tvKpiEncuestas.text = data.kpis.totalEncuestas.toString()
-            tvKpiActivas.text = data.kpis.encuestasActivas.toString()
-            tvKpiVotos.text = data.kpis.totalVotos.toString()
-            tvKpiEstudiantes.text = data.kpis.totalEstudiantes.toString()
-
-            renderizarContenidoSegunTab()
         }
+    }
+
+    private fun renderizarEstado(state: AdminDashboardUiState) {
+        if (isFinishing || isDestroyed) return
+        ultimoEstado = state
+        pbCargaDashboard.visibility = if (state.cargando) View.VISIBLE else View.GONE
+        if (!state.cargando) swipeRefreshAdmin.isRefreshing = false
+
+        tvKpiEncuestas.text = state.kpis.totalEncuestas.toString()
+        tvKpiActivas.text = state.kpis.encuestasActivas.toString()
+        tvKpiVotos.text = state.kpis.totalVotos.toString()
+        tvKpiEstudiantes.text = state.kpis.totalEstudiantes.toString()
+
+        val error = state.error
+        if (error != null && error != ultimoErrorMostrado) {
+            ultimoErrorMostrado = error
+            Toast.makeText(this, error, Toast.LENGTH_LONG).show()
+        }
+
+        renderizarContenidoSegunTab()
     }
 
     private fun renderizarContenidoSegunTab() {
@@ -258,21 +262,7 @@ class AdminDashboardActivity : AppCompatActivity() {
     }
 
     private fun renderizarEncuestas() {
-        val query = etBuscarAdmin.text?.toString()?.trim()?.lowercase().orEmpty()
-        val filtradas = encuestasCargadas.filter { enc ->
-            val pasaEstado = when (filtroEstadoEncuesta) {
-                FiltroEstado.TODAS -> true
-                FiltroEstado.ACTIVAS -> enc.activa
-                FiltroEstado.CERRADAS -> !enc.activa
-            }
-            val pasaTexto = query.isEmpty() ||
-                enc.titulo.lowercase().contains(query) ||
-                enc.descripcion.lowercase().contains(query) ||
-                enc.categoria.lowercase().contains(query) ||
-                enc.creadorNombre.lowercase().contains(query) ||
-                enc.carreraRestringida.lowercase().contains(query)
-            pasaEstado && pasaTexto
-        }
+        val filtradas = ultimoEstado.encuestasFiltradas
 
         llListaEncuestasAdmin.removeAllViews()
         if (filtradas.isEmpty()) {
@@ -323,15 +313,14 @@ class AdminDashboardActivity : AppCompatActivity() {
             btnToggle.setOnClickListener {
                 val nuevoEstado = !enc.activa
                 pbCargaDashboard.visibility = View.VISIBLE
-                AdminRepository.cambiarEstadoEncuesta(enc.id, nuevoEstado) { ok, err ->
-                    if (isFinishing || isDestroyed) return@cambiarEstadoEncuesta
+                viewModel.cambiarEstado(enc.id, nuevoEstado) { ok, err ->
+                    if (isFinishing || isDestroyed) return@cambiarEstado
                     if (ok) {
                         Toast.makeText(
                             this,
                             if (nuevoEstado) "Encuesta activada." else "Encuesta cerrada.",
                             Toast.LENGTH_SHORT
                         ).show()
-                        cargarDatosDashboard()
                     } else {
                         pbCargaDashboard.visibility = View.GONE
                         Toast.makeText(this, err ?: "No se pudo cambiar estado.", Toast.LENGTH_LONG).show()
@@ -357,11 +346,10 @@ class AdminDashboardActivity : AppCompatActivity() {
                     .setMessage("¿Seguro que deseas eliminar los ${enc.totalVotos} votos de «${enc.titulo}» y poner sus contadores en 0?")
                     .setPositiveButton("Reiniciar") { _, _ ->
                         pbCargaDashboard.visibility = View.VISIBLE
-                        AdminRepository.reiniciarVotosEncuesta(enc.id) { ok, err ->
-                            if (isFinishing || isDestroyed) return@reiniciarVotosEncuesta
+                        viewModel.reiniciarVotos(enc.id) { ok, err ->
+                            if (isFinishing || isDestroyed) return@reiniciarVotos
                             if (ok) {
                                 Toast.makeText(this, "Votos reiniciados en 0.", Toast.LENGTH_SHORT).show()
-                                cargarDatosDashboard()
                             } else {
                                 pbCargaDashboard.visibility = View.GONE
                                 Toast.makeText(this, err ?: "Error al reiniciar votos.", Toast.LENGTH_LONG).show()
@@ -378,11 +366,10 @@ class AdminDashboardActivity : AppCompatActivity() {
                     .setMessage("Esta acción eliminará permanentemente «${enc.titulo}» y toda su subcolección de votos. ¿Continuar?")
                     .setPositiveButton("Eliminar") { _, _ ->
                         pbCargaDashboard.visibility = View.VISIBLE
-                        AdminRepository.eliminarEncuestaCompleta(enc.id) { ok, err ->
-                            if (isFinishing || isDestroyed) return@eliminarEncuestaCompleta
+                        viewModel.eliminarEncuesta(enc.id) { ok, err ->
+                            if (isFinishing || isDestroyed) return@eliminarEncuesta
                             if (ok) {
                                 Toast.makeText(this, "Encuesta eliminada.", Toast.LENGTH_SHORT).show()
-                                cargarDatosDashboard()
                             } else {
                                 pbCargaDashboard.visibility = View.GONE
                                 Toast.makeText(this, err ?: "Error al eliminar encuesta.", Toast.LENGTH_LONG).show()
@@ -398,18 +385,10 @@ class AdminDashboardActivity : AppCompatActivity() {
     }
 
     private fun renderizarEstudiantes() {
-        val query = etBuscarAdmin.text?.toString()?.trim()?.lowercase().orEmpty()
-        val filtrados = estudiantesCargados.filter { est ->
-            query.isEmpty() ||
-                est.nombre.lowercase().contains(query) ||
-                est.codigoUniversitario.lowercase().contains(query) ||
-                est.carrera.lowercase().contains(query) ||
-                est.email.lowercase().contains(query) ||
-                est.uid.lowercase().contains(query)
-        }
+        val filtrados = ultimoEstado.estudiantesFiltrados
 
         tvResumenEstudiantes.text =
-            "Mostrando ${filtrados.size} de ${estudiantesCargados.size} estudiantes en Firestore"
+            "Mostrando ${filtrados.size} de ${ultimoEstado.estudiantes.size} estudiantes en Firestore"
 
         llListaEstudiantesAdmin.removeAllViews()
         if (filtrados.isEmpty()) {
@@ -463,7 +442,7 @@ class AdminDashboardActivity : AppCompatActivity() {
                             if (isFinishing || isDestroyed) return@eliminarPerfilEstudiante
                             if (ok) {
                                 Toast.makeText(this, "Perfil eliminado.", Toast.LENGTH_SHORT).show()
-                                cargarDatosDashboard()
+                                viewModel.cargar()
                             } else {
                                 pbCargaDashboard.visibility = View.GONE
                                 Toast.makeText(this, err ?: "No se pudo eliminar perfil.", Toast.LENGTH_LONG).show()
@@ -532,7 +511,7 @@ class AdminDashboardActivity : AppCompatActivity() {
                     if (ok) {
                         dialog.dismiss()
                         Toast.makeText(this, "Perfil actualizado.", Toast.LENGTH_SHORT).show()
-                        cargarDatosDashboard()
+                        viewModel.cargar()
                     } else {
                         btnGuardar.isEnabled = true
                         btnGuardar.text = "Guardar"
@@ -552,7 +531,7 @@ class AdminDashboardActivity : AppCompatActivity() {
             conteoPorCarrera[carrera] = 0
         }
         var sinCarrera = 0
-        for (est in estudiantesCargados) {
+        for (est in ultimoEstado.estudiantes) {
             val norm = CatalogoUnamad.normalizarCarrera(est.carrera)
             if (conteoPorCarrera.containsKey(norm)) {
                 conteoPorCarrera[norm] = (conteoPorCarrera[norm] ?: 0) + 1
@@ -562,16 +541,16 @@ class AdminDashboardActivity : AppCompatActivity() {
         }
 
         for ((carrera, count) in conteoPorCarrera.entries.sortedByDescending { it.value }) {
-            if (count == 0 && estudiantesCargados.isNotEmpty()) continue
+            if (count == 0 && ultimoEstado.estudiantes.isNotEmpty()) continue
             agregarFilaResumenCarrera(carrera, count)
         }
-        if (sinCarrera > 0 || estudiantesCargados.isEmpty()) {
+        if (sinCarrera > 0 || ultimoEstado.estudiantes.isEmpty()) {
             agregarFilaResumenCarrera("Sin carrera asignada", sinCarrera)
         }
 
         // 2. Acceso directo de auditoría por encuesta
-        val query = etBuscarAdmin.text?.toString()?.trim()?.lowercase().orEmpty()
-        val filtradas = encuestasCargadas.filter { enc ->
+        val query = ultimoEstado.query
+        val filtradas = ultimoEstado.encuestas.filter { enc ->
             query.isEmpty() ||
                 enc.titulo.lowercase().contains(query) ||
                 enc.categoria.lowercase().contains(query) ||

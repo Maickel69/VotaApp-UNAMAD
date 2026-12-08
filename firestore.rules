@@ -106,6 +106,13 @@ service cloud.firestore {
       return exists(encuestaPath) && get(encuestaPath).data.activa == true;
     }
 
+    // Check that the survey's optional voting window (fechaInicio/fechaCierre) is open now
+    function dentroDeVentana(encuestaId) {
+      let e = get(/databases/$(database)/documents/encuestas/$(encuestaId)).data;
+      return (!('fechaInicio' in e) || e.fechaInicio == null || request.time >= e.fechaInicio) &&
+             (!('fechaCierre' in e) || e.fechaCierre == null || request.time <= e.fechaCierre);
+    }
+
     // Check if authenticated user is the creator of the parent encuesta
     function isEncuestaCreator(encuestaId) {
       let encuestaPath = /databases/$(database)/documents/encuestas/$(encuestaId);
@@ -177,6 +184,19 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // Índice de reserva de códigos universitarios (evita enumerar códigos ajenos).
+    // get: permitido si el código está libre o es tuyo. create: solo tu propio código.
+    match /codigos_registrados/{codigo} {
+      allow get: if isAuthenticated() &&
+                     (!exists(/databases/$(database)/documents/codigos_registrados/$(codigo)) ||
+                      resource.data.uid == request.auth.uid);
+      allow list: if isAdmin();
+      allow create: if isAuthenticated() && request.resource.data.uid == request.auth.uid;
+      allow update: if isAdmin() ||
+                        (isAuthenticated() && resource.data.uid == request.auth.uid);
+      allow delete: if isAdmin();
+    }
+
     // Encuestas collection
     match /encuestas/{encuestaId} {
       allow read: if isAuthenticated();
@@ -195,7 +215,8 @@ service cloud.firestore {
         allow read: if isAuthenticated();
         allow create: if isOwner(voterUid) &&
                          isValidVoto(request.resource.data, voterUid) &&
-                         isEncuestaActiva(encuestaId);
+                         isEncuestaActiva(encuestaId) &&
+                         dentroDeVentana(encuestaId);
         allow update: if false;
         allow delete: if isAuthenticated() &&
                          (isEncuestaCreator(encuestaId) || isAdmin());

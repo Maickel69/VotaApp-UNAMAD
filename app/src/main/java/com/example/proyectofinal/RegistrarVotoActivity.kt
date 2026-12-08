@@ -37,6 +37,7 @@ class RegistrarVotoActivity : AppCompatActivity() {
 
     private var idEncuesta: String = ""
     private var encuestaActiva: Boolean = true
+    private var ventanaAbierta: Boolean = true
     private var yaVoto: Boolean = false
     private var participanteIdentificado: String = ""
     private val listaPreguntas = ArrayList<Pregunta>()
@@ -49,6 +50,7 @@ class RegistrarVotoActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_registrar_voto)
+        configurarBannerConectividad()
 
         scrollRegistrarVoto = findViewById(R.id.scrollRegistrarVoto)
         configurarEdgeToEdgeConHeader(scrollRegistrarVoto, findViewById(R.id.topBar))
@@ -129,6 +131,7 @@ class RegistrarVotoActivity : AppCompatActivity() {
             tvVotoCategoria.text = encuesta.categoria
             tvVotoDescripcion.text = encuesta.descripcion
             encuestaActiva = encuesta.activa
+            ventanaAbierta = encuesta.estadoVentana() == EstadoVentana.ABIERTA
 
             if (encuesta.activa) {
                 tvVotoEstado.text = "Activa"
@@ -143,6 +146,14 @@ class RegistrarVotoActivity : AppCompatActivity() {
                     mensaje = "Esta encuesta se encuentra cerrada y ya no admite nuevos votos."
                 )
                 btnEnviarVoto.text = "Encuesta Cerrada para Votaciones"
+            }
+
+            if (!ventanaAbierta) {
+                mostrarBannerEstado(
+                    esExito = false,
+                    mensaje = "La votación no está abierta. ${encuesta.etiquetaVentana() ?: ""}".trim()
+                )
+                btnEnviarVoto.text = "Votación fuera de fecha"
             }
 
             listaPreguntas.clear()
@@ -187,7 +198,7 @@ class RegistrarVotoActivity : AppCompatActivity() {
                         )
                         btnEnviarVoto.isEnabled = false
                         btnEnviarVoto.text = "Ya Emitiste Tu Voto"
-                    } else if (encuestaActiva && listaPreguntas.isNotEmpty()) {
+                    } else if (encuestaActiva && ventanaAbierta && listaPreguntas.isNotEmpty()) {
                         btnEnviarVoto.isEnabled = true
                     }
                     construirCuestionarioDinamico(seleccionesRestauradas)
@@ -248,14 +259,14 @@ class RegistrarVotoActivity : AppCompatActivity() {
             }
             llContenedorPreguntasVoto.addView(tvAviso)
             btnEnviarVoto.isEnabled = false
-            if (encuestaActiva && !yaVoto) {
+            if (encuestaActiva && ventanaAbierta && !yaVoto) {
                 btnEnviarVoto.text = "Encuesta Sin Preguntas"
             }
             actualizarProgresoCuestionario()
             return
         }
 
-        val puedeVotar = encuestaActiva && !yaVoto
+        val puedeVotar = encuestaActiva && ventanaAbierta && !yaVoto
         val paddingTarjeta = (16 * densidad).toInt()
         val margenInferior = (12 * densidad).toInt()
         val minTouchPx = (48 * densidad).toInt()
@@ -386,6 +397,10 @@ class RegistrarVotoActivity : AppCompatActivity() {
     }
 
     private fun procesarVoto() {
+        if (!ventanaAbierta) {
+            Toast.makeText(this, "La votación no está abierta en este momento.", Toast.LENGTH_LONG).show()
+            return
+        }
         val participante = participanteIdentificado.trim()
         if (participante.length < 3) {
             Toast.makeText(this, "Aún estamos verificando tu identidad de estudiante.", Toast.LENGTH_SHORT).show()

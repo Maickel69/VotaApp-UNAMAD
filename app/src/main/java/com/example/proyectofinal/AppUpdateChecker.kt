@@ -48,7 +48,8 @@ object AppUpdateChecker {
         val versionCode: Long,
         val versionName: String,
         val changelog: String,
-        val apkUrl: String
+        val apkUrl: String,
+        val minVersionCode: Long = 0L
     )
 
     @Volatile
@@ -75,6 +76,7 @@ object AppUpdateChecker {
     private val executor = Executors.newSingleThreadExecutor()
 
     private val REGEX_VERSION_CODE = Regex(""""versionCode"\s*:\s*(\d+)""")
+    private val REGEX_MIN_VERSION_CODE = Regex(""""minVersionCode"\s*:\s*(\d+)""")
     private fun regexCampoTexto(clave: String) =
         Regex(""""$clave"\s*:\s*"((?:\\.|[^"\\])*)"""")
 
@@ -88,6 +90,9 @@ object AppUpdateChecker {
         val code = REGEX_VERSION_CODE.find(rawJson)?.groupValues?.getOrNull(1)?.toLongOrNull()
             ?: return null
         if (code <= 0L) return null
+
+        val minCode = REGEX_MIN_VERSION_CODE.find(rawJson)
+            ?.groupValues?.getOrNull(1)?.toLongOrNull() ?: 0L
 
         val name = regexCampoTexto("versionName").find(rawJson)?.groupValues?.getOrNull(1)
             ?.let { desescaparJson(it).trim() }
@@ -113,13 +118,26 @@ object AppUpdateChecker {
             versionCode = code,
             versionName = name,
             changelog = notes,
-            apkUrl = safeUrl
+            apkUrl = safeUrl,
+            minVersionCode = minCode
         )
     }
 
     internal fun requiereActualizacion(localVersionCode: Long, remota: InfoVersionRemota?): Boolean {
         if (remota == null) return false
         return remota.versionCode > localVersionCode
+    }
+
+    /**
+     * Una versión por debajo de `minVersionCode` no puede seguir usando la app:
+     * se muestra el diálogo de actualización sin opción de omitir.
+     */
+    internal fun requiereActualizacionObligatoria(
+        localVersionCode: Long,
+        remota: InfoVersionRemota?
+    ): Boolean {
+        if (remota == null) return false
+        return localVersionCode < remota.minVersionCode
     }
 
     private fun registrarSeguimientoActividad(app: Application) {
@@ -176,19 +194,20 @@ object AppUpdateChecker {
                 limpiarApksAntiguos(appContext, localCode)
 
                 val remota = consultarManifestRemoto() ?: return@execute
-                if (!requiereActualizacion(localCode, remota)) return@execute
-                if (versionOmitidaEnSesion >= remota.versionCode) return@execute
+                val obligatoria = requiereActualizacionObligatoria(localCode, remota)
+                if (!requiereActualizacion(localCode, remota) && !obligatoria) return@execute
+                if (!obligatoria && versionOmitidaEnSesion >= remota.versionCode) return@execute
 
                 // Si el APK de esta versión ya se descargó antes en caché y es válido, no vuelve a consumir datos
                 val archivoApk = prepararODescargarApkSilencioso(appContext, remota) ?: return@execute
 
-                if (versionOmitidaEnSesion >= remota.versionCode) return@execute
+                if (!obligatoria && versionOmitidaEnSesion >= remota.versionCode) return@execute
 
                 val hostActivity = actividadActivaRef?.get() ?: activity
                 hostActivity.runOnUiThread {
                     val target = actividadActivaRef?.get() ?: hostActivity
                     if (target.isFinishing || target.isDestroyed || dialogoMostrandose) return@runOnUiThread
-                    mostrarDialogoListoParaInstalar(target, remota, archivoApk)
+                    mostrarDialogoListoParaInstalar(target, remota, archivoApk, obligatoria)
                 }
             } catch (_: Exception) {
                 // Silencioso en segundo plano para no interrumpir la experiencia del usuario
@@ -367,7 +386,8 @@ object AppUpdateChecker {
     private fun mostrarDialogoListoParaInstalar(
         activity: AppCompatActivity,
         remota: InfoVersionRemota,
-        archivoApk: File
+        archivoApk: File,
+        obligatoria: Boolean
     ) {
         dialogoMostrandose = true
         val tamanoMb = String.format(java.util.Locale.US, "%.1f MB", archivoApk.length() / (1024.0 * 1024.0))
@@ -376,19 +396,24 @@ object AppUpdateChecker {
             append("Novedades:\n")
             append(remota.changelog)
             append("\n\nNo perderás tu sesión ni tus datos.")
+            if (obligatoria) {
+                append("\n\nEsta actualización es obligatoria para seguir usando la aplicación.")
+            }
         }
 
-        val dialog = MaterialAlertDialogBuilder(activity)
-            .setTitle("Actualización lista para instalar")
+        val builder = MaterialAlertDialogBuilder(activity)
+            .setTitle(if (obligatoria) "Actualización obligatoria" else "Actualización lista para instalar")
             .setMessage(mensaje)
-            .setCancelable(true)
+            .setCancelable(!obligatoria)
             .setPositiveButton("Actualizar ahora") { _, _ ->
                 iniciarInstalacionEnApp(activity, remota, archivoApk)
             }
-            .setNegativeButton("Más tarde") { _, _ ->
+        if (!obligatoria) {
+            builder.setNegativeButton("Más tarde") { _, _ ->
                 versionOmitidaEnSesion = remota.versionCode
             }
-            .create()
+        }
+        val dialog = builder.create()
 
         dialog.setOnDismissListener {
             dialogoMostrandose = false

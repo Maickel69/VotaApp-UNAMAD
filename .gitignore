@@ -13,3 +13,10 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# Dependencias y artefactos de las pruebas de reglas
+node_modules/
+.firebase/
+firebase-debug.log
+ui-debug.log
+firestore-debug.log

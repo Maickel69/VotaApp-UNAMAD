@@ -3,6 +3,7 @@ package com.example.proyectofinal
 import android.content.ClipboardManager
 import android.content.Context
 import android.os.Bundle
+import android.app.TimePickerDialog
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.ArrayAdapter
@@ -18,10 +19,16 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.widget.doAfterTextChanged
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.chip.ChipGroup
+import com.google.android.material.datepicker.MaterialDatePicker
 import com.google.android.material.materialswitch.MaterialSwitch
 import com.google.android.material.progressindicator.LinearProgressIndicator
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Date
+import java.util.Locale
+import java.util.TimeZone
 import java.util.UUID
 
 class AdminEditarEncuestaActivity : AppCompatActivity() {
@@ -41,6 +48,10 @@ class AdminEditarEncuestaActivity : AppCompatActivity() {
     private lateinit var btnPegarCodigos: MaterialButton
     private lateinit var btnLimpiarCodigos: MaterialButton
     private lateinit var swEditActiva: MaterialSwitch
+    private lateinit var btnEditFechaInicio: MaterialButton
+    private lateinit var btnEditFechaCierre: MaterialButton
+    private lateinit var tvEditVentanaResumen: TextView
+    private lateinit var btnEditLimpiarVentana: MaterialButton
 
     private lateinit var tvTituloFormPreguntaAdmin: TextView
     private lateinit var tilPreguntaTextoAdmin: TextInputLayout
@@ -59,6 +70,8 @@ class AdminEditarEncuestaActivity : AppCompatActivity() {
     private lateinit var btnGuardarEncuestaCompleta: MaterialButton
 
     private var encuestaId: String? = null
+    private var fechaInicioMs: Long? = null
+    private var fechaCierreMs: Long? = null
     private val preguntasEnEdicion = mutableListOf<Pregunta>()
     private var indicePreguntaEditando: Int = -1
     private var preguntaIdEditando: String? = null
@@ -81,6 +94,7 @@ class AdminEditarEncuestaActivity : AppCompatActivity() {
         vincularVistas()
         configurarEventos()
         inicializarAlternativasVacias()
+        actualizarResumenVentana()
 
         val id = encuestaId
         if (id != null) {
@@ -108,6 +122,10 @@ class AdminEditarEncuestaActivity : AppCompatActivity() {
         btnPegarCodigos = findViewById(R.id.btnPegarCodigos)
         btnLimpiarCodigos = findViewById(R.id.btnLimpiarCodigos)
         swEditActiva = findViewById(R.id.swEditActiva)
+        btnEditFechaInicio = findViewById(R.id.btnEditFechaInicio)
+        btnEditFechaCierre = findViewById(R.id.btnEditFechaCierre)
+        tvEditVentanaResumen = findViewById(R.id.tvEditVentanaResumen)
+        btnEditLimpiarVentana = findViewById(R.id.btnEditLimpiarVentana)
 
         tvTituloFormPreguntaAdmin = findViewById(R.id.tvTituloFormPreguntaAdmin)
         tilPreguntaTextoAdmin = findViewById(R.id.tilPreguntaTextoAdmin)
@@ -175,6 +193,18 @@ class AdminEditarEncuestaActivity : AppCompatActivity() {
         btnGuardarEncuestaCompleta.setOnClickListener {
             guardarEncuestaCompleta()
         }
+
+        btnEditFechaInicio.setOnClickListener {
+            elegirFechaHora(fechaInicioMs) { fechaInicioMs = it; actualizarResumenVentana() }
+        }
+        btnEditFechaCierre.setOnClickListener {
+            elegirFechaHora(fechaCierreMs) { fechaCierreMs = it; actualizarResumenVentana() }
+        }
+        btnEditLimpiarVentana.setOnClickListener {
+            fechaInicioMs = null
+            fechaCierreMs = null
+            actualizarResumenVentana()
+        }
     }
 
     private fun cargarEncuestaExistente(id: String) {
@@ -193,6 +223,9 @@ class AdminEditarEncuestaActivity : AppCompatActivity() {
             etEditDescripcion.setText(enc.descripcion)
             swEditActiva.isChecked = enc.activa
             etEditCodigos.setText(enc.codigosPermitidos)
+            fechaInicioMs = enc.fechaInicio
+            fechaCierreMs = enc.fechaCierre
+            actualizarResumenVentana()
 
             val chipId = when (enc.categoria) {
                 "Académica" -> R.id.chipEditAcademica
@@ -384,6 +417,55 @@ class AdminEditarEncuestaActivity : AppCompatActivity() {
         }
     }
 
+    private fun elegirFechaHora(actual: Long?, onPicked: (Long) -> Unit) {
+        val calendario = Calendar.getInstance().apply {
+            if (actual != null) timeInMillis = actual
+        }
+        val datePicker = MaterialDatePicker.Builder.datePicker()
+            .setTitleText("Selecciona la fecha")
+            .setSelection(calendario.timeInMillis)
+            .build()
+        datePicker.addOnPositiveButtonClickListener { utcMillis ->
+            val utc = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
+                timeInMillis = utcMillis
+            }
+            TimePickerDialog(
+                this,
+                { _, hora, minuto ->
+                    val local = Calendar.getInstance().apply {
+                        set(
+                            utc.get(Calendar.YEAR),
+                            utc.get(Calendar.MONTH),
+                            utc.get(Calendar.DAY_OF_MONTH),
+                            hora,
+                            minuto,
+                            0
+                        )
+                        set(Calendar.MILLISECOND, 0)
+                    }
+                    onPicked(local.timeInMillis)
+                },
+                calendario.get(Calendar.HOUR_OF_DAY),
+                calendario.get(Calendar.MINUTE),
+                true
+            ).show()
+        }
+        datePicker.show(supportFragmentManager, "date_picker_ventana")
+    }
+
+    private fun actualizarResumenVentana() {
+        val formato = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault())
+        val inicio = fechaInicioMs?.let { formato.format(Date(it)) }
+        val cierre = fechaCierreMs?.let { formato.format(Date(it)) }
+        tvEditVentanaResumen.text = if (inicio == null && cierre == null) {
+            "Sin ventana: votación siempre abierta mientras esté activa."
+        } else {
+            "Apertura: ${inicio ?: "inmediata"}  •  Cierre: ${cierre ?: "sin límite"}"
+        }
+        btnEditLimpiarVentana.visibility =
+            if (inicio == null && cierre == null) View.GONE else View.VISIBLE
+    }
+
     private fun guardarEncuestaCompleta() {
         tilEditTitulo.error = null
         tilEditDescripcion.error = null
@@ -405,6 +487,15 @@ class AdminEditarEncuestaActivity : AppCompatActivity() {
             Toast.makeText(
                 this,
                 "Agrega al menos una pregunta con sus alternativas antes de guardar.",
+                Toast.LENGTH_LONG
+            ).show()
+            return
+        }
+
+        if (fechaInicioMs != null && fechaCierreMs != null && fechaCierreMs!! <= fechaInicioMs!!) {
+            Toast.makeText(
+                this,
+                "La fecha de cierre debe ser posterior a la de apertura.",
                 Toast.LENGTH_LONG
             ).show()
             return
@@ -439,6 +530,8 @@ class AdminEditarEncuestaActivity : AppCompatActivity() {
             activa = activa,
             carreraRestringida = carreraRestringida,
             codigosPermitidos = codigosRaw,
+            fechaInicio = fechaInicioMs,
+            fechaCierre = fechaCierreMs,
             preguntas = preguntasEnEdicion.toList()
         ) { idGuardado, error ->
             if (isFinishing || isDestroyed) return@crearOActualizarEncuesta

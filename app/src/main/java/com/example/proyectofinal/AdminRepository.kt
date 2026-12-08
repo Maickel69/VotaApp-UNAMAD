@@ -4,11 +4,14 @@ import com.google.android.gms.tasks.Task
 import com.google.android.gms.tasks.Tasks
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
+import com.google.firebase.firestore.AggregateQuerySnapshot
+import com.google.firebase.firestore.AggregateSource
 import com.google.firebase.firestore.DocumentReference
 import com.google.firebase.firestore.DocumentSnapshot
-import com.google.firebase.firestore.QuerySnapshot
+import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.SetOptions
 import com.google.firebase.firestore.firestore
+import com.google.firebase.Timestamp
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -121,18 +124,19 @@ object AdminRepository {
                     return@addOnSuccessListener
                 }
 
-                val votosTasks: List<Pair<Encuesta, Task<QuerySnapshot>>> = encuestas.map { enc ->
+                val votosTasks: List<Pair<Encuesta, Task<AggregateQuerySnapshot>>> = encuestas.map { enc ->
                     enc to db.collection(COL_ENCUESTAS)
                         .document(enc.id)
                         .collection(SUB_VOTOS)
-                        .get()
+                        .count()
+                        .get(AggregateSource.SERVER)
                 }
 
                 Tasks.whenAllComplete(votosTasks.map { it.second })
                     .addOnSuccessListener {
                         var totalVotosGlobal = 0
                         for ((enc, task) in votosTasks) {
-                            val count = if (task.isSuccessful) task.result.size() else 0
+                            val count = if (task.isSuccessful) task.result.count.toInt() else 0
                             enc.totalVotos = count
                             totalVotosGlobal += count
                         }
@@ -167,9 +171,9 @@ object AdminRepository {
                 }
                 val encuesta = parsearEncuesta(doc.id, data)
                 db.collection(COL_ENCUESTAS).document(encuestaId)
-                    .collection(SUB_VOTOS).get()
-                    .addOnSuccessListener { vSnap ->
-                        encuesta.totalVotos = vSnap.size()
+                    .collection(SUB_VOTOS).count().get(AggregateSource.SERVER)
+                    .addOnSuccessListener { agg ->
+                        encuesta.totalVotos = agg.count.toInt()
                         onResult(encuesta, null)
                     }
                     .addOnFailureListener {
@@ -193,6 +197,8 @@ object AdminRepository {
         activa: Boolean,
         carreraRestringida: String = "TODAS",
         codigosPermitidos: String = "",
+        fechaInicio: Long? = null,
+        fechaCierre: Long? = null,
         preguntas: List<Pregunta>? = null,
         onComplete: (String?, String?) -> Unit
     ) {
@@ -225,6 +231,8 @@ object AdminRepository {
                 "codigosPermitidos" to codigosPermitidos.trim(),
                 "preguntas" to serializarPreguntas(preguntas ?: emptyList())
             )
+            fechaInicio?.let { data["fechaInicio"] = Timestamp(Date(it)) }
+            fechaCierre?.let { data["fechaCierre"] = Timestamp(Date(it)) }
             docRef.set(data)
                 .addOnSuccessListener { onComplete(docRef.id, null) }
                 .addOnFailureListener { e -> onComplete(null, e.localizedMessage) }
@@ -240,6 +248,8 @@ object AdminRepository {
             if (preguntas != null) {
                 updates["preguntas"] = serializarPreguntas(preguntas)
             }
+            updates["fechaInicio"] = fechaInicio?.let { Timestamp(Date(it)) } ?: FieldValue.delete()
+            updates["fechaCierre"] = fechaCierre?.let { Timestamp(Date(it)) } ?: FieldValue.delete()
             db.collection(COL_ENCUESTAS).document(encuestaId).update(updates)
                 .addOnSuccessListener { onComplete(encuestaId, null) }
                 .addOnFailureListener { e -> onComplete(null, e.localizedMessage) }
@@ -499,52 +509,6 @@ object AdminRepository {
     // PARSERS Y SERIALIZADORES COMPATIBLES CON :app
     // ========================================================================
 
-    private fun parsearUsuario(doc: DocumentSnapshot): UsuarioPerfil {
-        return UsuarioPerfil(
-            uid = doc.getString("uid")?.takeIf { it.isNotBlank() } ?: doc.id,
-            nombre = doc.getString("nombre") ?: "",
-            codigoUniversitario = doc.getString("codigoUniversitario") ?: "",
-            carrera = doc.getString("carrera") ?: "",
-            email = doc.getString("email") ?: "",
-            fechaRegistro = doc.getLong("fechaRegistro") ?: 0L
-        )
-    }
-
-    private fun parsearEncuesta(id: String, data: Map<String, Any?>): Encuesta {
-        val rawPreguntas = (data["preguntas"] as? List<*>) ?: emptyList<Any>()
-        val preguntas = rawPreguntas.mapNotNull { item ->
-            val map = item as? Map<*, *> ?: return@mapNotNull null
-            val rawAlts = (map["alternativas"] as? List<*>) ?: emptyList<Any>()
-            val alts = rawAlts.mapNotNull { aItem ->
-                val aMap = aItem as? Map<*, *> ?: return@mapNotNull null
-                Alternativa(
-                    id = aMap["id"] as? String ?: UUID.randomUUID().toString(),
-                    texto = aMap["texto"] as? String ?: ""
-                )
-            }
-            Pregunta(
-                id = map["id"] as? String ?: UUID.randomUUID().toString(),
-                texto = map["texto"] as? String ?: "",
-                tipo = map["tipo"] as? String ?: "UNICA",
-                alternativas = alts
-            )
-        }
-
-        return Encuesta(
-            id = id,
-            titulo = data["titulo"] as? String ?: "",
-            descripcion = data["descripcion"] as? String ?: "",
-            categoria = data["categoria"] as? String ?: "General",
-            activa = data["activa"] as? Boolean ?: true,
-            fechaCreacion = data["fechaCreacion"] as? String ?: "",
-            creadorUid = data["creadorUid"] as? String ?: "",
-            creadorNombre = data["creadorNombre"] as? String ?: "Usuario",
-            carreraRestringida = data["carreraRestringida"] as? String ?: "TODAS",
-            codigosPermitidos = data["codigosPermitidos"] as? String ?: "",
-            preguntas = preguntas,
-            totalPreguntas = preguntas.size
-        )
-    }
 
     private fun parsearVoto(doc: DocumentSnapshot): VotoAuditoria {
         val uid = doc.getString("uid")?.takeIf { it.isNotBlank() } ?: doc.id
