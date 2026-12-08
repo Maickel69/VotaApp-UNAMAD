@@ -1,0 +1,15 @@
+{
+  "enabledPlugins": {
+    "firebase@claude-plugins-official": true
+  },
+  "permissions": {
+    "deny": [
+      "Read(./app/build/**)",
+      "Read(./build/**)",
+      "Read(./.gradle/**)",
+      "Read(./firebase-tests/node_modules/**)",
+      "Read(./**/__pycache__/**)",
+      "Read(./releases/**/*.apk)"
+    ]
+  }
+}
