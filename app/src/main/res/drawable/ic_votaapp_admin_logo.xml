@@ -1,33 +1,153 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Logotipo Vectorial VotaApp Admin UNAMAD (Escudo Bosque + Estrella Ámbar + Escrutinio) -->
+<!-- Emblema Ejecutivo VotaApp Admin UNAMAD diseñado en VectorCraft (Viewport 512x512) -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="96dp"
     android:height="96dp"
-    android:viewportWidth="96"
-    android:viewportHeight="96">
+    android:viewportWidth="512"
+    android:viewportHeight="512">
 
     <path
-        android:fillColor="#052117"
-        android:strokeColor="#F59E0B"
-        android:strokeWidth="3.0"
+        android:fillAlpha="0.30"
+        android:fillColor="#010B07"
+        android:pathData="M256,50 L424,112 L424,252 C424,358 352,434 256,470 C160,434 88,358 88,252 L88,112 Z" />
+
+    <!-- Marco Heráldico Oro Metálico -->
+    <path android:pathData="M256,38 L424,102 L424,246 C424,354 352,428 256,464 C160,428 88,354 88,246 L88,102 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:startX="104" android:startY="42" android:endX="408" android:endY="460" android:type="linear">
+                <item android:color="#FEF9C3" android:offset="0.0" />
+                <item android:color="#FCD34D" android:offset="0.30" />
+                <item android:color="#D97706" android:offset="0.68" />
+                <item android:color="#92400E" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Cámara Interior Bosque Nocturno Ejecutivo -->
+    <path android:pathData="M256,57 L405,115 L405,244 C405,341 340,410 256,444 C172,410 107,341 107,244 L107,115 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:centerX="256" android:centerY="168" android:gradientRadius="276" android:type="radial">
+                <item android:color="#0E523B" android:offset="0.0" />
+                <item android:color="#05271C" android:offset="0.54" />
+                <item android:color="#02120C" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Brillo Superior -->
+    <path
+        android:fillAlpha="0.20"
+        android:pathData="M256,57 L405,115 L405,188 C335,150 177,150 107,188 L107,115 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:startX="256" android:startY="57" android:endX="256" android:endY="190" android:type="linear">
+                <item android:color="#A7F3D0" android:offset="0.0" />
+                <item android:color="#0B6E4F" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Filete Interior Dorado -->
+    <path
+        android:strokeAlpha="0.34"
+        android:strokeColor="#FDE68A"
+        android:strokeWidth="2.4"
         android:strokeLineJoin="round"
-        android:pathData="M48,6 L82,20 L82,48 C82,69.5 67.5,84.5 48,91 C28.5,84.5 14,69.5 14,48 L14,20 Z" />
+        android:pathData="M256,72 L390,124 L390,242 C390,330 332,395 256,427 C180,395 122,330 122,242 L122,124 Z" />
 
+    <!-- Frondas de Laurel Amazónico -->
     <path
-        android:fillColor="#083D2B"
-        android:pathData="M48,11 L77,23.5 L77,47.5 C77,66 64.5,79.5 48,85.5 C31.5,79.5 19,66 19,47.5 L19,23.5 Z" />
+        android:fillAlpha="0.88"
+        android:pathData="M136,296 C140,352 184,398 242,416 C206,386 182,350 170,312 C158,304 147,299 136,296 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:startX="256" android:startY="240" android:endX="256" android:endY="416" android:type="linear">
+                <item android:color="#FFFBEB" android:offset="0.0" />
+                <item android:color="#FDE047" android:offset="0.45" />
+                <item android:color="#D97706" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path
+        android:fillAlpha="0.72"
+        android:pathData="M132,242 C128,286 152,328 192,354 C174,320 164,286 162,256 C152,249 142,245 132,242 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:startX="256" android:startY="240" android:endX="256" android:endY="416" android:type="linear">
+                <item android:color="#FFFBEB" android:offset="0.0" />
+                <item android:color="#FDE047" android:offset="0.45" />
+                <item android:color="#D97706" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path
+        android:fillAlpha="0.88"
+        android:pathData="M376,296 C372,352 328,398 270,416 C306,386 330,350 342,312 C354,304 365,299 376,296 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:startX="256" android:startY="240" android:endX="256" android:endY="416" android:type="linear">
+                <item android:color="#FFFBEB" android:offset="0.0" />
+                <item android:color="#FDE047" android:offset="0.45" />
+                <item android:color="#D97706" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path
+        android:fillAlpha="0.72"
+        android:pathData="M380,242 C384,286 360,328 320,354 C338,320 348,286 350,256 C360,249 370,245 380,242 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:startX="256" android:startY="240" android:endX="256" android:endY="416" android:type="linear">
+                <item android:color="#FFFBEB" android:offset="0.0" />
+                <item android:color="#FDE047" android:offset="0.45" />
+                <item android:color="#D97706" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
 
-    <path
-        android:fillColor="#FBBF24"
-        android:pathData="M48,19 L51,25 L57.6,26 L52.8,30.6 L54,37.2 L48,34 L42,37.2 L43.2,30.6 L38.4,26 L45,25 Z" />
+    <!-- Estrella Institucional Dorada de 5 Puntas -->
+    <path android:pathData="M256,92 L266.9,121 L297.8,122.4 L273.6,141.7 L281.9,171.6 L256,154.5 L230.1,171.6 L238.4,141.7 L214.2,122.4 L245.1,121 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:startX="256" android:startY="92" android:endX="256" android:endY="176" android:type="linear">
+                <item android:color="#FFFBEB" android:offset="0.0" />
+                <item android:color="#FDE047" android:offset="0.45" />
+                <item android:color="#D97706" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
 
-    <path
-        android:fillColor="#34D399"
-        android:pathData="M31,52 L39,52 L39,69 L31,69 Z" />
-    <path
-        android:fillColor="#6EE7B7"
-        android:pathData="M44,43 L52,43 L52,69 L44,69 Z" />
-    <path
-        android:fillColor="#FBBF24"
-        android:pathData="M57,48 L65,48 L65,69 L57,69 Z" />
+    <!-- Tres Columnas Ejecutivas de Auditoría -->
+    <path android:pathData="M189,256 L207,256 C212,256 216,260 216,265 L216,355 C216,360 212,364 207,364 L189,364 C184,364 180,360 180,355 L180,265 C180,260 184,256 189,256 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:startX="198" android:startY="256" android:endX="198" android:endY="364" android:type="linear">
+                <item android:color="#34D399" android:offset="0.0" />
+                <item android:color="#059669" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:pathData="M247,204 L265,204 C270,204 274,208 274,213 L274,355 C274,360 270,364 265,364 L247,364 C242,364 238,360 238,355 L238,213 C238,208 242,204 247,204 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:startX="256" android:startY="204" android:endX="256" android:endY="364" android:type="linear">
+                <item android:color="#A7F3D0" android:offset="0.0" />
+                <item android:color="#10B981" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:pathData="M305,228 L323,228 C328,228 332,232 332,237 L332,355 C332,360 328,364 323,364 L305,364 C300,364 296,360 296,355 L296,237 C296,232 300,228 305,228 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:startX="314" android:startY="228" android:endX="314" android:endY="364" android:type="linear">
+                <item android:color="#FFFBEB" android:offset="0.0" />
+                <item android:color="#FDE047" android:offset="0.45" />
+                <item android:color="#D97706" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Base Arquitectónica Dorada -->
+    <path android:pathData="M173,374 L339,374 C341.8,374 344,376.2 344,379 C344,381.8 341.8,384 339,384 L173,384 C170.2,384 168,381.8 168,379 C168,376.2 170.2,374 173,374 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:startX="168" android:startY="379" android:endX="344" android:endY="379" android:type="linear">
+                <item android:color="#FEF9C3" android:offset="0.0" />
+                <item android:color="#FCD34D" android:offset="0.35" />
+                <item android:color="#D97706" android:offset="0.75" />
+                <item android:color="#92400E" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
 </vector>

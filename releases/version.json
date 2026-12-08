@@ -1,6 +1,6 @@
 {
-  "versionCode": 3,
-  "versionName": "2.1",
-  "changelog": "Validación de Intranet UNAMAD 100 % nativa (solo usuario y contraseña, sin página web ni anuncios emergentes) y diseño Swiss Civic Amazónico.",
+  "versionCode": 4,
+  "versionName": "2.2",
+  "changelog": "Nuevo logotipo e ícono adaptativo oficial diseñado profesionalmente en VectorCraft (Escudo Heráldico Amazónico, Frondas Doradas y Urna de Escrutinio).",
   "apkUrl": "https://github.com/Maickel69/VotaApp-UNAMAD/releases/download/latest-apk/VotaApp-UNAMAD.apk"
 }
