@@ -1,6 +1,9 @@
 package com.example.proyectofinal
 
 import java.text.Normalizer
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 /**
  * ============================================================================
@@ -8,6 +11,8 @@ import java.text.Normalizer
  * ============================================================================
  * Modelos sincronizados con Cloud Firestore y Firebase Authentication.
  */
+
+enum class EstadoVentana { PROGRAMADA, ABIERTA, CERRADA }
 
 data class UsuarioPerfil(
     val uid: String = "",
@@ -117,10 +122,31 @@ data class Encuesta(
     val creadorNombre: String = "",
     val carreraRestringida: String = "TODAS",
     val codigosPermitidos: String = "",
+    val fechaInicio: Long? = null,
+    val fechaCierre: Long? = null,
     val preguntas: List<Pregunta> = emptyList(),
     var totalPreguntas: Int = 0,
     var totalVotos: Int = 0
 ) {
+    fun estadoVentana(ahora: Long = System.currentTimeMillis()): EstadoVentana {
+        val inicio = fechaInicio
+        val cierre = fechaCierre
+        return when {
+            inicio != null && ahora < inicio -> EstadoVentana.PROGRAMADA
+            cierre != null && ahora > cierre -> EstadoVentana.CERRADA
+            else -> EstadoVentana.ABIERTA
+        }
+    }
+
+    fun etiquetaVentana(ahora: Long = System.currentTimeMillis()): String? {
+        val formato = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault())
+        return when (estadoVentana(ahora)) {
+            EstadoVentana.PROGRAMADA -> "Abre ${formato.format(Date(fechaInicio!!))}"
+            EstadoVentana.CERRADA -> "Cerrada ${formato.format(Date(fechaCierre!!))}"
+            EstadoVentana.ABIERTA -> fechaCierre?.let { "Cierra ${formato.format(Date(it))}" }
+        }
+    }
+
     fun listaCodigosAutorizados(): List<String> =
         CatalogoUnamad.extraerCodigosDesdeTexto(codigosPermitidos)
 

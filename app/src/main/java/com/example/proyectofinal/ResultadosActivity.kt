@@ -50,6 +50,7 @@ class ResultadosActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_resultados)
+        configurarBannerConectividad()
 
         configurarEdgeToEdgeConHeader(findViewById(R.id.scrollResultados), findViewById(R.id.topBar))
 

@@ -157,6 +157,9 @@ class LoginActivity : AppCompatActivity() {
         tilAuthPassword = findViewById(R.id.tilAuthPassword)
         etAuthNombre = findViewById(R.id.etAuthNombre)
         etAuthCodigo = findViewById(R.id.etAuthCodigo)
+        // El código solo puede venir de la verificación con Intranet.
+        etAuthCodigo.isFocusable = false
+        etAuthCodigo.isCursorVisible = false
         spCarreraRegistro = findViewById(R.id.spCarreraRegistro)
         spCarreraRegistro.adapter = ArrayAdapter(
             this,
@@ -345,8 +348,7 @@ class LoginActivity : AppCompatActivity() {
 
     private fun registrarConCorreo() {
         val nombre = etAuthNombre.text.toString().trim()
-        val codigo = codigoVerificadoIntranet.ifBlank { etAuthCodigo.text.toString() }
-            .trim().uppercase()
+        val codigo = codigoVerificadoIntranet.trim().uppercase()
         val carrera = carreraVerificadaIntranet.ifBlank {
             spCarreraRegistro.selectedItem?.toString() ?: ""
         }
