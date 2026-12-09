@@ -6,6 +6,7 @@ import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
 import com.google.firebase.firestore.AggregateQuerySnapshot
 import com.google.firebase.firestore.AggregateSource
+import com.google.firebase.firestore.CollectionReference
 import com.google.firebase.firestore.DocumentReference
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
@@ -24,7 +25,8 @@ import java.util.UUID
  * Opera sobre las colecciones compartidas de Cloud Firestore:
  * - `admins/{uid}`: lista blanca de administradores autorizados
  * - `users/{uid}`: padrón de estudiantes registrados
- * - `encuestas/{encuestaId}` y subcolección `encuestas/{encuestaId}/votos/{uid}`
+ * - `encuestas/{encuestaId}`, subcolección `encuestas/{encuestaId}/votos/{uid}` (quién votó)
+ *   y subcolección `encuestas/{encuestaId}/papeletas/{n}` (qué se votó, anónimo)
  */
 object AdminRepository {
 
@@ -35,6 +37,7 @@ object AdminRepository {
     private const val COL_USERS = "users"
     private const val COL_ENCUESTAS = "encuestas"
     private const val SUB_VOTOS = "votos"
+    private const val SUB_PAPELETAS = "papeletas"
     private const val MAX_BATCH_OPS = 450
 
     fun currentUid(): String? = auth.currentUser?.uid
@@ -229,6 +232,8 @@ object AdminRepository {
                 "creadorNombre" to currentDisplayName(),
                 "carreraRestringida" to carreraFinal,
                 "codigosPermitidos" to codigosPermitidos.trim(),
+                "codigosPermitidosLista" to CatalogoUnamad.extraerCodigosDesdeTexto(codigosPermitidos),
+                "totalVotos" to 0L,
                 "preguntas" to serializarPreguntas(preguntas ?: emptyList())
             )
             fechaInicio?.let { data["fechaInicio"] = Timestamp(Date(it)) }
@@ -243,7 +248,8 @@ object AdminRepository {
                 "categoria" to categoriaFinal,
                 "activa" to activa,
                 "carreraRestringida" to carreraFinal,
-                "codigosPermitidos" to codigosPermitidos.trim()
+                "codigosPermitidos" to codigosPermitidos.trim(),
+                "codigosPermitidosLista" to CatalogoUnamad.extraerCodigosDesdeTexto(codigosPermitidos)
             )
             if (preguntas != null) {
                 updates["preguntas"] = serializarPreguntas(preguntas)
@@ -272,9 +278,26 @@ object AdminRepository {
         preguntas: List<Pregunta>,
         onComplete: (Boolean, String?) -> Unit
     ) {
-        db.collection(COL_ENCUESTAS).document(encuestaId)
-            .update("preguntas", serializarPreguntas(preguntas))
-            .addOnSuccessListener { onComplete(true, null) }
+        val docRef = db.collection(COL_ENCUESTAS).document(encuestaId)
+        docRef.get()
+            .addOnSuccessListener { doc ->
+                if (!doc.exists()) {
+                    onComplete(false, "Encuesta no encontrada.")
+                    return@addOnSuccessListener
+                }
+                // Las reglas de Firestore impiden modificar preguntas si ya existen votos.
+                val totalVotos = doc.getLong("totalVotos") ?: 0L
+                if (totalVotos > 0L) {
+                    onComplete(
+                        false,
+                        "No se pueden modificar las preguntas: la encuesta ya tiene votos. Reinicia los votos primero."
+                    )
+                    return@addOnSuccessListener
+                }
+                docRef.update("preguntas", serializarPreguntas(preguntas))
+                    .addOnSuccessListener { onComplete(true, null) }
+                    .addOnFailureListener { e -> onComplete(false, e.localizedMessage) }
+            }
             .addOnFailureListener { e -> onComplete(false, e.localizedMessage) }
     }
 
@@ -286,40 +309,57 @@ object AdminRepository {
         encuestaId: String,
         onComplete: (Boolean, String?) -> Unit
     ) {
-        db.collection(COL_ENCUESTAS).document(encuestaId)
-            .collection(SUB_VOTOS).get()
-            .addOnSuccessListener { snap ->
-                val refs = snap.documents.map { it.reference }
-                eliminarReferenciasEnLotes(refs, onComplete)
-            }
-            .addOnFailureListener { e -> onComplete(false, e.localizedMessage) }
+        // El reinicio borra votos, papeletas y deja totalVotos = 0 restaurando `activa`.
+        FirebaseRepository.reiniciarVotosEncuesta(encuestaId, onComplete)
     }
 
     /**
-     * Elimina primero todos los documentos de la subcolección `votos` en lotes de
-     * máximo 450 operaciones y, al terminar, borra el documento padre de `encuestas`.
+     * Elimina una encuesta completa respetando las reglas de Firestore:
+     * 1) pone `totalVotos = 0` y `activa = false`;
+     * 2) borra `votos` y `papeletas` en lotes de máximo 450 operaciones;
+     * 3) borra el documento padre de `encuestas`.
      */
     fun eliminarEncuestaCompleta(
         encuestaId: String,
         onComplete: (Boolean, String?) -> Unit
     ) {
         val encuestaRef = db.collection(COL_ENCUESTAS).document(encuestaId)
-        encuestaRef.collection(SUB_VOTOS).get()
-            .addOnSuccessListener { snap ->
-                val votoRefs = snap.documents.map { it.reference }
-                eliminarReferenciasEnLotes(votoRefs) { ok, err ->
-                    if (!ok) {
-                        onComplete(false, err)
-                        return@eliminarReferenciasEnLotes
+        val resetContador = hashMapOf<String, Any>(
+            "totalVotos" to 0L,
+            "activa" to false
+        )
+        encuestaRef.update(resetContador)
+            .addOnSuccessListener {
+                borrarColeccionEnLotes(encuestaRef.collection(SUB_VOTOS)) { okVotos, errVotos ->
+                    if (!okVotos) {
+                        onComplete(false, errVotos)
+                    } else {
+                        borrarColeccionEnLotes(encuestaRef.collection(SUB_PAPELETAS)) { okPapeletas, errPapeletas ->
+                            if (!okPapeletas) {
+                                onComplete(false, errPapeletas)
+                            } else {
+                                encuestaRef.delete()
+                                    .addOnSuccessListener { onComplete(true, null) }
+                                    .addOnFailureListener { e -> onComplete(false, e.localizedMessage) }
+                            }
+                        }
                     }
-                    val batchFinal = db.batch()
-                    batchFinal.delete(encuestaRef)
-                    batchFinal.commit()
-                        .addOnSuccessListener { onComplete(true, null) }
-                        .addOnFailureListener { e -> onComplete(false, e.localizedMessage) }
                 }
             }
             .addOnFailureListener { e -> onComplete(false, e.localizedMessage) }
+    }
+
+    private fun borrarColeccionEnLotes(
+        coleccion: CollectionReference,
+        onComplete: (Boolean, String?) -> Unit
+    ) {
+        coleccion.get()
+            .addOnSuccessListener { snap ->
+                eliminarReferenciasEnLotes(snap.documents.map { it.reference }, onComplete)
+            }
+            .addOnFailureListener { e ->
+                onComplete(false, e.localizedMessage ?: "Error al leer la colección a borrar.")
+            }
     }
 
     private fun eliminarReferenciasEnLotes(
@@ -357,7 +397,7 @@ object AdminRepository {
     }
 
     // ========================================================================
-    // AUDITORÍA DE VOTOS Y MODERACIÓN INDIVIDUAL
+    // AUDITORÍA DE VOTOS (QUIÉN VOTÓ) Y RESULTADOS AGREGADOS (QUÉ SE VOTÓ)
     // ========================================================================
 
     fun listarVotosEncuesta(
@@ -367,9 +407,10 @@ object AdminRepository {
         db.collection(COL_ENCUESTAS).document(encuestaId)
             .collection(SUB_VOTOS).get()
             .addOnSuccessListener { vSnap ->
+                // Los votos nuevos no guardan `fechaVoto`: se ordena por participante.
                 val votos = vSnap.documents
                     .map { parsearVoto(it) }
-                    .sortedByDescending { it.fechaVoto }
+                    .sortedBy { it.participante.lowercase(Locale.getDefault()) }
                 onResult(votos, null)
             }
             .addOnFailureListener { e ->
@@ -394,31 +435,30 @@ object AdminRepository {
                         onResult(null, err)
                         return@listarVotosEncuesta
                     }
-                    val conteo = HashMap<String, Int>()
-                    for (voto in votos) {
-                        for (listaIds in voto.respuestas.values) {
-                            for (altId in listaIds) {
-                                conteo[altId] = (conteo[altId] ?: 0) + 1
+                    // Los conteos salen SOLO de las papeletas anónimas, nunca de `votos`.
+                    contarAlternativasEnPapeletas(encuestaId) { conteo, errPapeletas ->
+                        if (errPapeletas != null || conteo == null) {
+                            onResult(null, errPapeletas ?: "Error al leer las papeletas.")
+                            return@contarAlternativasEnPapeletas
+                        }
+
+                        encuesta.totalVotos = votos.size
+                        val estadisticas = encuesta.preguntas.map { pregunta ->
+                            val altsConVotos = pregunta.alternativas.map { alt ->
+                                alt.copy(votos = conteo[alt.id] ?: 0)
                             }
+                            val totalVotosP = altsConVotos.sumOf { it.votos }
+                            val maxVotos = if (totalVotosP > 0) altsConVotos.maxOf { it.votos } else 0
+                            val altsEst = altsConVotos.map { alt ->
+                                val pct = if (totalVotosP > 0) (alt.votos.toFloat() / totalVotosP) * 100f else 0f
+                                val ganadora = totalVotosP > 0 && alt.votos == maxVotos && alt.votos > 0
+                                AlternativaEstadistica(alt.id, alt.texto, alt.votos, pct, ganadora)
+                            }
+                            PreguntaEstadistica(pregunta, totalVotosP, altsEst)
                         }
-                    }
 
-                    encuesta.totalVotos = votos.size
-                    val estadisticas = encuesta.preguntas.map { pregunta ->
-                        val altsConVotos = pregunta.alternativas.map { alt ->
-                            alt.copy(votos = conteo[alt.id] ?: 0)
-                        }
-                        val totalVotosP = altsConVotos.sumOf { it.votos }
-                        val maxVotos = if (totalVotosP > 0) altsConVotos.maxOf { it.votos } else 0
-                        val altsEst = altsConVotos.map { alt ->
-                            val pct = if (totalVotosP > 0) (alt.votos.toFloat() / totalVotosP) * 100f else 0f
-                            val ganadora = totalVotosP > 0 && alt.votos == maxVotos && alt.votos > 0
-                            AlternativaEstadistica(alt.id, alt.texto, alt.votos, pct, ganadora)
-                        }
-                        PreguntaEstadistica(pregunta, totalVotosP, altsEst)
+                        onResult(AuditoriaEncuestaData(encuesta, estadisticas, votos), null)
                     }
-
-                    onResult(AuditoriaEncuestaData(encuesta, estadisticas, votos), null)
                 }
             }
             .addOnFailureListener { e ->
@@ -426,16 +466,32 @@ object AdminRepository {
             }
     }
 
-    fun eliminarVotoIndividual(
+    /**
+     * Recorre `encuestas/{id}/papeletas` y cuenta cuántas papeletas eligieron
+     * cada alternativa. No vincula el voto con ningún estudiante.
+     */
+    private fun contarAlternativasEnPapeletas(
         encuestaId: String,
-        voterUid: String,
-        onComplete: (Boolean, String?) -> Unit
+        onResult: (Map<String, Int>?, String?) -> Unit
     ) {
         db.collection(COL_ENCUESTAS).document(encuestaId)
-            .collection(SUB_VOTOS).document(voterUid)
-            .delete()
-            .addOnSuccessListener { onComplete(true, null) }
-            .addOnFailureListener { e -> onComplete(false, e.localizedMessage) }
+            .collection(SUB_PAPELETAS).get()
+            .addOnSuccessListener { snap ->
+                val conteo = HashMap<String, Int>()
+                for (papeleta in snap.documents) {
+                    val respuestas = papeleta.get("respuestas") as? Map<*, *> ?: continue
+                    for (valor in respuestas.values) {
+                        val listaIds = (valor as? List<*>)?.mapNotNull { it as? String } ?: emptyList()
+                        for (altId in listaIds) {
+                            conteo[altId] = (conteo[altId] ?: 0) + 1
+                        }
+                    }
+                }
+                onResult(conteo, null)
+            }
+            .addOnFailureListener { e ->
+                onResult(null, e.localizedMessage ?: "Error al leer las papeletas.")
+            }
     }
 
     // ========================================================================

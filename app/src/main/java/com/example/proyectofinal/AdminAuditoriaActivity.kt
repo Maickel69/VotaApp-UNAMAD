@@ -145,7 +145,7 @@ class AdminAuditoriaActivity : AppCompatActivity() {
         tvAuditoriaMeta.text = "${enc.etiquetaRestriccion()} • $creador • $fecha"
 
         renderizarResultadosPorPregunta(data.estadisticas)
-        renderizarListaVotantes(enc, data.votos)
+        renderizarListaVotantes(data.votos)
     }
 
     private fun renderizarResultadosPorPregunta(estadisticas: List<PreguntaEstadistica>) {
@@ -286,7 +286,7 @@ class AdminAuditoriaActivity : AppCompatActivity() {
         }
     }
 
-    private fun renderizarListaVotantes(encuesta: Encuesta, votos: List<VotoAuditoria>) {
+    private fun renderizarListaVotantes(votos: List<VotoAuditoria>) {
         tvBadgeCantidadVotantes.text = votos.size.toString()
         llListaVotantes.removeAllViews()
 
@@ -296,8 +296,6 @@ class AdminAuditoriaActivity : AppCompatActivity() {
         }
         tvSinVotantes.visibility = View.GONE
 
-        // Mapa rápido para traducir IDs de pregunta/alternativa a texto legible
-        val mapaPreguntas = encuesta.preguntas.associateBy { it.id }
         val inflater = LayoutInflater.from(this)
 
         for (voto in votos) {
@@ -305,54 +303,18 @@ class AdminAuditoriaActivity : AppCompatActivity() {
             val tvNombre = row.findViewById<TextView>(R.id.tvVotanteNombre)
             val tvFecha = row.findViewById<TextView>(R.id.tvVotanteFecha)
             val tvUid = row.findViewById<TextView>(R.id.tvVotanteUid)
-            val tvDetalle = row.findViewById<TextView>(R.id.tvVotanteDetalleRespuestas)
-            val btnEliminar = row.findViewById<MaterialButton>(R.id.btnEliminarVoto)
 
             tvNombre.text = voto.participante.ifBlank { "Participante sin nombre" }
-            tvFecha.text = "Fecha de voto: ${voto.fechaVoto.ifBlank { "No registrada" }}"
-            tvUid.text = "UID: ${voto.uid}"
-
-            if (voto.respuestas.isNotEmpty()) {
-                val resumen = voto.respuestas.entries.mapIndexed { i, entry ->
-                    val preg = mapaPreguntas[entry.key]
-                    val textosAlts = entry.value.map { altId ->
-                        preg?.alternativas?.firstOrNull { it.id == altId }?.texto ?: altId
-                    }
-                    "P${i + 1}: ${textosAlts.joinToString(", ")}"
-                }.joinToString(" • ")
-                tvDetalle.text = resumen
-                tvDetalle.visibility = View.VISIBLE
+            if (voto.fechaVoto.isBlank()) {
+                tvFecha.visibility = View.GONE
             } else {
-                tvDetalle.visibility = View.GONE
+                tvFecha.visibility = View.VISIBLE
+                tvFecha.text = "Fecha de voto: ${voto.fechaVoto}"
             }
-
-            btnEliminar.setOnClickListener {
-                confirmarEliminarVoto(voto)
-            }
+            tvUid.text = "UID: ${voto.uid}"
 
             llListaVotantes.addView(row)
         }
-    }
-
-    private fun confirmarEliminarVoto(voto: VotoAuditoria) {
-        MaterialAlertDialogBuilder(this)
-            .setTitle("Eliminar Voto Individual")
-            .setMessage("¿Anular el voto emitido por ${voto.participante.ifBlank { voto.uid }}?\nSe descontará automáticamente de los resultados.")
-            .setPositiveButton("Anular Voto") { _, _ ->
-                pbCargaAuditoria.visibility = View.VISIBLE
-                AdminRepository.eliminarVotoIndividual(encuestaId, voto.uid) { ok, err ->
-                    if (isFinishing || isDestroyed) return@eliminarVotoIndividual
-                    if (ok) {
-                        Toast.makeText(this, "Voto eliminado correctamente.", Toast.LENGTH_SHORT).show()
-                        cargarAuditoria()
-                    } else {
-                        pbCargaAuditoria.visibility = View.GONE
-                        Toast.makeText(this, err ?: "No se pudo eliminar el voto.", Toast.LENGTH_LONG).show()
-                    }
-                }
-            }
-            .setNegativeButton("Cancelar", null)
-            .show()
     }
 
     private fun confirmarReinicioGlobal() {
@@ -400,7 +362,11 @@ class AdminAuditoriaActivity : AppCompatActivity() {
             }
             appendLine("--- REGISTRO NOMINAL DE VOTANTES (${data.votos.size}) ---")
             data.votos.forEachIndexed { i, v ->
-                appendLine("${i + 1}. ${v.participante} | ${v.fechaVoto} | UID: ${v.uid}")
+                val linea = StringBuilder("${i + 1}. ${v.participante} | UID: ${v.uid}")
+                if (v.fechaVoto.isNotBlank()) {
+                    linea.append(" | Fecha: ${v.fechaVoto}")
+                }
+                appendLine(linea)
             }
         }.toString()
 

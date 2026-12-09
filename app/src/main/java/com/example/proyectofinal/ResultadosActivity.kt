@@ -13,6 +13,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+import com.google.android.material.card.MaterialCardView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.progressindicator.LinearProgressIndicator
 import java.util.Locale
@@ -36,6 +37,7 @@ class ResultadosActivity : AppCompatActivity() {
     private lateinit var tvTotalPreguntasRes: TextView
     private lateinit var tvFechaCreacion: TextView
     private lateinit var llResultadosPreguntas: LinearLayout
+    private lateinit var cardParticipantes: MaterialCardView
     private lateinit var tvSinParticipantes: TextView
     private lateinit var llListaParticipantes: LinearLayout
     private lateinit var btnCompartirResultados: Button
@@ -46,7 +48,6 @@ class ResultadosActivity : AppCompatActivity() {
     private var idEncuesta: String = ""
     private var encuestaActual: Encuesta? = null
     private var estadisticasActuales: List<PreguntaEstadistica> = emptyList()
-    private var participantesActuales: List<ParticipanteRegistro> = emptyList()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -84,6 +85,7 @@ class ResultadosActivity : AppCompatActivity() {
         tvTotalPreguntasRes = findViewById(R.id.tvTotalPreguntasRes)
         tvFechaCreacion = findViewById(R.id.tvFechaCreacion)
         llResultadosPreguntas = findViewById(R.id.llResultadosPreguntas)
+        cardParticipantes = findViewById(R.id.cardParticipantes)
         tvSinParticipantes = findViewById(R.id.tvSinParticipantes)
         llListaParticipantes = findViewById(R.id.llListaParticipantes)
         btnCompartirResultados = findViewById(R.id.btnCompartirResultados)
@@ -126,7 +128,7 @@ class ResultadosActivity : AppCompatActivity() {
             append("Encuesta: ${enc.titulo}\n")
             append("Categoría: ${enc.categoria} | Estado: ${if (enc.activa) "Activa" else "Cerrada"}\n")
             append("Organizador: ${enc.creadorNombre}\n")
-            append("Total de participantes: ${participantesActuales.size}\n\n")
+            append("Total de participantes: ${enc.totalVotos}\n\n")
             for ((idx, pe) in estadisticasActuales.withIndex()) {
                 append("${idx + 1}. ${pe.pregunta.texto} (${pe.totalVotosPregunta} votos)\n")
                 for (alt in pe.alternativas) {
@@ -161,7 +163,6 @@ class ResultadosActivity : AppCompatActivity() {
             if (encuesta == null) return@obtenerResultados
             encuestaActual = encuesta
             estadisticasActuales = estadisticas
-            participantesActuales = participantes
 
             tvResultadosTitulo.text = encuesta.titulo
             tvResultadosCategoria.text = encuesta.categoria
@@ -179,7 +180,7 @@ class ResultadosActivity : AppCompatActivity() {
                 btnIrAVotar.visibility = View.GONE
             }
 
-            val totalParticipantes = participantes.size
+            val totalParticipantes = encuesta.totalVotos
             tvTotalParticipantes.text = totalParticipantes.toString()
             tvTotalPreguntasRes.text = estadisticas.size.toString()
 
@@ -189,7 +190,7 @@ class ResultadosActivity : AppCompatActivity() {
             btnReiniciarConteo.alpha = if (totalParticipantes > 0) 1.0f else 0.5f
 
             renderizarGraficasPreguntas(estadisticas)
-            renderizarListaVotantes(participantes)
+            renderizarListaVotantes(participantes, totalParticipantes)
         }
     }
 
@@ -361,20 +362,31 @@ class ResultadosActivity : AppCompatActivity() {
         }
     }
 
-    private fun renderizarListaVotantes(listaParticipantes: List<ParticipanteRegistro>) {
+    private fun renderizarListaVotantes(
+        listaParticipantes: List<ParticipanteRegistro>,
+        totalVotos: Int
+    ) {
         llListaParticipantes.removeAllViews()
         if (listaParticipantes.isEmpty()) {
+            if (totalVotos > 0) {
+                // El usuario no tiene permiso para ver quién votó: ocultamos toda la sección.
+                cardParticipantes.visibility = View.GONE
+                return
+            }
+            cardParticipantes.visibility = View.VISIBLE
             tvSinParticipantes.visibility = View.VISIBLE
             return
         }
+        cardParticipantes.visibility = View.VISIBLE
         tvSinParticipantes.visibility = View.GONE
 
         val densidad = resources.displayMetrics.density
         val paddingV = (8 * densidad).toInt()
 
         for ((index, item) in listaParticipantes.withIndex()) {
+            val sufijoFecha = if (item.fechaVoto.isBlank()) "" else "  •  ${item.fechaVoto}"
             val tvFila = TextView(this).apply {
-                text = "${index + 1}. ${item.nombre}  •  ${item.fechaVoto}"
+                text = "${index + 1}. ${item.nombre}$sufijoFecha"
                 setTextSize(TypedValue.COMPLEX_UNIT_PX, resources.getDimension(R.dimen.texto_body_small))
                 setTextColor(ContextCompat.getColor(context, R.color.text_primary))
                 setPadding(0, paddingV, 0, paddingV)

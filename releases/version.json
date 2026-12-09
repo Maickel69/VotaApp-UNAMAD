@@ -1,7 +1,7 @@
 {
-  "versionCode": 5,
-  "versionName": "2.3",
-  "minVersionCode": 0,
-  "changelog": "MainActivity migrada a RecyclerView con ViewModel, reserva atómica de códigos universitarios, ventana de votación con fechas de apertura/cierre, banner de conectividad, minVersionCode para actualizaciones obligatorias y correcciones de accesibilidad e insets.",
+  "versionCode": 6,
+  "versionName": "2.4",
+  "minVersionCode": 6,
+  "changelog": "Voto secreto: tu elección se guarda en una papeleta anónima, separada del registro de quién votó; nadie, ni los administradores, puede ver qué votaste. Las restricciones por carrera y por código se validan en el servidor, las preguntas quedan bloqueadas cuando ya hay votos y tu perfil deja de ser visible para otros estudiantes. Corrige la creación de encuestas con fechas de apertura y cierre y con las categorías Estudiantil e Institucional. Esta actualización es obligatoria.",
   "apkUrl": "https://github.com/Maickel69/VotaApp-UNAMAD/releases/download/latest-apk/VotaApp-UNAMAD.apk"
 }

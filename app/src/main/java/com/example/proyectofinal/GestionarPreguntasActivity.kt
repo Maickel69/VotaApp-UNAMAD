@@ -44,6 +44,7 @@ class GestionarPreguntasActivity : AppCompatActivity() {
 
     private var idEncuesta: String = ""
     private var idPreguntaEnEdicion: String? = null
+    private var totalVotosEncuesta: Int = 0
     private val preguntasActuales = ArrayList<Pregunta>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -176,6 +177,7 @@ class GestionarPreguntasActivity : AppCompatActivity() {
                 return@obtenerEncuestaPorId
             }
             tvEncuestaTitulo.text = encuesta.titulo
+            totalVotosEncuesta = encuesta.totalVotos
             preguntasActuales.clear()
             preguntasActuales.addAll(encuesta.preguntas)
             renderizarListaPreguntas()
@@ -213,7 +215,20 @@ class GestionarPreguntasActivity : AppCompatActivity() {
         }
     }
 
+    private fun bloqueadaPorVotos(): Boolean {
+        if (totalVotosEncuesta > 0) {
+            Toast.makeText(
+                this,
+                "No se pueden modificar las preguntas: la encuesta ya tiene votos. Reinicia los votos primero.",
+                Toast.LENGTH_LONG
+            ).show()
+            return true
+        }
+        return false
+    }
+
     private fun guardarPregunta() {
+        if (bloqueadaPorVotos()) return
         tilTextoPregunta.error = null
         val textoPregunta = etTextoPregunta.text.toString().trim()
         if (textoPregunta.isEmpty()) {
@@ -355,6 +370,7 @@ class GestionarPreguntasActivity : AppCompatActivity() {
     }
 
     private fun mostrarDialogoEliminarPregunta(pregunta: Pregunta) {
+        if (bloqueadaPorVotos()) return
         MaterialAlertDialogBuilder(this)
             .setTitle("Confirmar Eliminación")
             .setMessage("¿Desea eliminar la pregunta:\n\"${pregunta.texto}\"?")
