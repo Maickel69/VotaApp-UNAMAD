@@ -37,13 +37,21 @@
 <div align="center">
 <table>
   <tr>
-    <td align="center" width="25%"><img src="Documentacion/capturas/v2/panel_admin_claro.png" alt="Panel de administración en modo claro" width="200"/></td>
-    <td align="center" width="25%"><img src="Documentacion/capturas/v2/panel_admin_oscuro.png" alt="Panel de administración en modo oscuro" width="200"/></td>
-    <td align="center" width="25%"><img src="Documentacion/capturas/v2/editar_encuesta.png" alt="Edición de una encuesta" width="200"/></td>
-    <td align="center" width="25%"><img src="Documentacion/capturas/v2/auditoria_resultados.png" alt="Auditoría con resultados por pregunta" width="200"/></td>
+    <td align="center" width="33%"><img src="Documentacion/capturas/v2/acceso_claro.png" alt="Pantalla de acceso en modo claro" width="230"/></td>
+    <td align="center" width="33%"><img src="Documentacion/capturas/v2/acceso_oscuro.png" alt="Pantalla de acceso en modo oscuro" width="230"/></td>
+    <td align="center" width="33%"><img src="Documentacion/capturas/v2/panel_admin_claro.png" alt="Panel de administración en modo claro" width="230"/></td>
   </tr>
   <tr>
-    <td align="center"><sub><b>Panel admin</b> · modo claro</sub></td>
+    <td align="center"><sub><b>Acceso</b> · correo o Google</sub></td>
+    <td align="center"><sub><b>Acceso</b> · modo oscuro</sub></td>
+    <td align="center"><sub><b>Panel admin</b> · indicadores y control</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="33%"><img src="Documentacion/capturas/v2/panel_admin_oscuro.png" alt="Panel de administración en modo oscuro" width="230"/></td>
+    <td align="center" width="33%"><img src="Documentacion/capturas/v2/editar_encuesta.png" alt="Edición de una encuesta" width="230"/></td>
+    <td align="center" width="33%"><img src="Documentacion/capturas/v2/auditoria_resultados.png" alt="Auditoría con resultados por pregunta" width="230"/></td>
+  </tr>
+  <tr>
     <td align="center"><sub><b>Panel admin</b> · modo oscuro</sub></td>
     <td align="center"><sub><b>Edición</b> · carrera, padrón y fechas</sub></td>
     <td align="center"><sub><b>Auditoría</b> · resultados por pregunta</sub></td>
