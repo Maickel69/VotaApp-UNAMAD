@@ -6,7 +6,7 @@ import {
   assertSucceeds,
   initializeTestEnvironment,
 } from '@firebase/rules-unit-testing';
-import { doc, getDoc, setDoc, Timestamp } from 'firebase/firestore';
+import { deleteField, doc, getDoc, setDoc, Timestamp, updateDoc } from 'firebase/firestore';
 
 let testEnv;
 
@@ -149,6 +149,89 @@ describe('ventana de votación', () => {
         doc(dbFor('uid-b'), 'encuestas', 'enc-sin-ventana', 'votos', 'uid-b'),
         votoValido('uid-b'),
       ),
+    );
+  });
+});
+
+// A diferencia de los tests de arriba, aquí la encuesta se escribe pasando por las
+// reglas, igual que AdminRepository.crearEncuesta / actualizarEncuesta.
+function encuestaNueva(creadorUid, extra = {}) {
+  return {
+    titulo: 'Encuesta con ventana',
+    descripcion: 'x',
+    categoria: 'General',
+    activa: true,
+    fechaCreacion: '2026-01-01 10:00',
+    creadorUid,
+    creadorNombre: 'Creador',
+    preguntas: [],
+    carreraRestringida: 'TODAS',
+    codigosPermitidos: '',
+    ...extra,
+  };
+}
+
+describe('escritura de la ventana de votación', () => {
+  const ahora = Date.now();
+  const inicio = Timestamp.fromMillis(ahora + 3_600_000);
+  const cierre = Timestamp.fromMillis(ahora + 7_200_000);
+
+  it('el creador puede crear una encuesta con apertura y cierre', async () => {
+    await assertSucceeds(
+      setDoc(
+        doc(dbFor('uid-a'), 'encuestas', 'enc-v1'),
+        encuestaNueva('uid-a', { fechaInicio: inicio, fechaCierre: cierre }),
+      ),
+    );
+  });
+
+  it('acepta solo la fecha de cierre', async () => {
+    await assertSucceeds(
+      setDoc(
+        doc(dbFor('uid-a'), 'encuestas', 'enc-v2'),
+        encuestaNueva('uid-a', { fechaCierre: cierre }),
+      ),
+    );
+  });
+
+  it('rechaza un cierre anterior o igual a la apertura', async () => {
+    await assertFails(
+      setDoc(
+        doc(dbFor('uid-a'), 'encuestas', 'enc-v3'),
+        encuestaNueva('uid-a', { fechaInicio: cierre, fechaCierre: inicio }),
+      ),
+    );
+    await assertFails(
+      setDoc(
+        doc(dbFor('uid-a'), 'encuestas', 'enc-v4'),
+        encuestaNueva('uid-a', { fechaInicio: inicio, fechaCierre: inicio }),
+      ),
+    );
+  });
+
+  it('rechaza fechas que no son timestamp', async () => {
+    await assertFails(
+      setDoc(
+        doc(dbFor('uid-a'), 'encuestas', 'enc-v5'),
+        encuestaNueva('uid-a', { fechaInicio: '2026-01-01 10:00' }),
+      ),
+    );
+  });
+
+  it('el creador puede añadir y luego quitar la ventana al editar', async () => {
+    const db = dbFor('uid-a');
+    const ref = doc(db, 'encuestas', 'enc-v6');
+    await assertSucceeds(setDoc(ref, encuestaNueva('uid-a')));
+    await assertSucceeds(updateDoc(ref, { fechaInicio: inicio, fechaCierre: cierre }));
+    await assertSucceeds(updateDoc(ref, { fechaInicio: deleteField(), fechaCierre: deleteField() }));
+  });
+
+  it('otro estudiante no puede cambiar la ventana', async () => {
+    await assertSucceeds(
+      setDoc(doc(dbFor('uid-a'), 'encuestas', 'enc-v7'), encuestaNueva('uid-a')),
+    );
+    await assertFails(
+      updateDoc(doc(dbFor('uid-b'), 'encuestas', 'enc-v7'), { fechaCierre: cierre }),
     );
   });
 });

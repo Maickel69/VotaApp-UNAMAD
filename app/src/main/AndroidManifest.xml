@@ -52,7 +52,7 @@
         <activity
             android:name=".CrearEncuestaActivity"
             android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
+            android:windowSoftInputMode="stateHidden|adjustResize" />
 
         <!-- 3. Pantalla: Gestión de Preguntas y Alternativas (CRUD Preguntas) -->
         <activity
@@ -83,7 +83,7 @@
         <activity
             android:name=".AdminEditarEncuestaActivity"
             android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
+            android:windowSoftInputMode="stateHidden|adjustResize" />
 
     </application>
 

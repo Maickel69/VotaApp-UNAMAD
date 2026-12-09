@@ -3,6 +3,7 @@ package com.example.proyectofinal
 import android.content.Intent
 import android.graphics.Typeface
 import android.os.Bundle
+import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.ImageButton
@@ -13,6 +14,7 @@ import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.content.res.ResourcesCompat
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
@@ -153,7 +155,7 @@ class AdminAuditoriaActivity : AppCompatActivity() {
         if (estadisticas.isEmpty()) {
             val tvVacio = TextView(this).apply {
                 text = "Esta encuesta aún no tiene preguntas configuradas."
-                textSize = 13.5f
+                setTextSize(TypedValue.COMPLEX_UNIT_PX, resources.getDimension(R.dimen.texto_body))
                 setTextColor(ContextCompat.getColor(this@AdminAuditoriaActivity, R.color.text_muted))
                 setBackgroundResource(R.drawable.bg_surface_tonal)
                 setPadding((16 * d).toInt(), (18 * d).toInt(), (16 * d).toInt(), (18 * d).toInt())
@@ -184,14 +186,17 @@ class AdminAuditoriaActivity : AppCompatActivity() {
 
             val tvPreg = TextView(this).apply {
                 text = "${idx + 1}. ${stat.pregunta.texto}"
-                textSize = 15.5f
-                typeface = Typeface.create("serif", Typeface.BOLD)
+                setTextSize(TypedValue.COMPLEX_UNIT_PX, resources.getDimension(R.dimen.texto_title_small))
+                typeface = Typeface.create(
+                    ResourcesCompat.getFont(context, R.font.votaapp_serif),
+                    Typeface.BOLD
+                )
                 setTextColor(ContextCompat.getColor(this@AdminAuditoriaActivity, R.color.text_primary))
             }
             val tipoTxt = if (stat.pregunta.tipo == "MULTIPLE") "Selección múltiple" else "Selección única"
             val tvSub = TextView(this).apply {
                 text = "$tipoTxt • ${stat.totalVotosPregunta} votos contabilizados"
-                textSize = 12f
+                setTextSize(TypedValue.COMPLEX_UNIT_PX, resources.getDimension(R.dimen.texto_label))
                 fontFeatureSettings = "tnum"
                 setTextColor(ContextCompat.getColor(this@AdminAuditoriaActivity, R.color.text_muted))
                 setPadding(0, (4 * d).toInt(), 0, (12 * d).toInt())
@@ -232,7 +237,7 @@ class AdminAuditoriaActivity : AppCompatActivity() {
                 }
                 val tvAltTexto = TextView(this).apply {
                     text = if (alt.esGanadora) "★ ${alt.texto}" else alt.texto
-                    textSize = 13.5f
+                    setTextSize(TypedValue.COMPLEX_UNIT_PX, resources.getDimension(R.dimen.texto_body))
                     setTypeface(null, if (alt.esGanadora) Typeface.BOLD else Typeface.NORMAL)
                     setTextColor(
                         ContextCompat.getColor(
@@ -245,7 +250,7 @@ class AdminAuditoriaActivity : AppCompatActivity() {
                 val pctStr = String.format(Locale.US, "%.1f%%", alt.porcentaje)
                 val tvAltVotos = TextView(this).apply {
                     text = "${alt.votos} ($pctStr)"
-                    textSize = 12.5f
+                    setTextSize(TypedValue.COMPLEX_UNIT_PX, resources.getDimension(R.dimen.texto_body_small))
                     setTypeface(null, Typeface.BOLD)
                     setTextColor(ContextCompat.getColor(this@AdminAuditoriaActivity, R.color.text_secondary))
                 }

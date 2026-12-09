@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="14dp"
@@ -14,22 +15,22 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:padding="@dimen/espacio_4">
 
-        <!-- Fila 1: Categoría, Restricción, Estado -->
+        <!-- Fila 1: Categoría y Estado -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:gravity="center_vertical"
-            android:layout_marginBottom="8dp">
+            android:layout_marginBottom="@dimen/espacio_2">
 
             <TextView
                 android:id="@+id/tvEncuestaCategoria"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Académica"
-                android:textSize="11sp"
+                tools:text="Académica"
+                android:textSize="@dimen/texto_caption"
                 android:textStyle="bold"
                 android:paddingStart="9dp"
                 android:paddingEnd="9dp"
@@ -37,24 +38,6 @@
                 android:paddingBottom="3dp"
                 android:background="@drawable/bg_badge_category"
                 android:textColor="@color/info" />
-
-            <TextView
-                android:id="@+id/tvEncuestaRestriccion"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:maxWidth="185dp"
-                android:text="Abierta a toda la UNAMAD"
-                android:textSize="11sp"
-                android:textStyle="bold"
-                android:maxLines="1"
-                android:ellipsize="end"
-                android:paddingStart="8dp"
-                android:paddingEnd="8dp"
-                android:paddingTop="3dp"
-                android:paddingBottom="3dp"
-                android:background="@drawable/bg_badge_restricted"
-                android:textColor="@color/purple_badge"
-                android:layout_marginStart="6dp" />
 
             <View
                 android:layout_width="0dp"
@@ -65,8 +48,8 @@
                 android:id="@+id/tvEncuestaEstado"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Activa"
-                android:textSize="11sp"
+                tools:text="Activa"
+                android:textSize="@dimen/texto_caption"
                 android:textStyle="bold"
                 android:paddingStart="9dp"
                 android:paddingEnd="9dp"
@@ -77,23 +60,42 @@
                 android:layout_marginStart="6dp" />
         </LinearLayout>
 
+        <!-- Fila 2: Restricción (ancho completo, sin cortar) -->
+        <TextView
+            android:id="@+id/tvEncuestaRestriccion"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            tools:text="Abierta a toda la UNAMAD"
+            android:textSize="@dimen/texto_caption"
+            android:textStyle="bold"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:paddingStart="@dimen/espacio_2"
+            android:paddingEnd="@dimen/espacio_2"
+            android:paddingTop="3dp"
+            android:paddingBottom="3dp"
+            android:background="@drawable/bg_badge_restricted"
+            android:textColor="@color/purple_badge"
+            android:layout_marginTop="@dimen/espacio_1"
+            android:layout_marginBottom="@dimen/espacio_2" />
+
         <TextView
             android:id="@+id/tvEncuestaTitulo"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Título de consulta"
-            android:textSize="18sp"
+            tools:text="Título de consulta"
+            android:textSize="@dimen/texto_title"
             android:textStyle="bold"
-            android:fontFamily="serif"
+            android:fontFamily="@font/votaapp_serif"
             android:textColor="@color/text_primary"
-            android:layout_marginBottom="4dp" />
+            android:layout_marginBottom="@dimen/espacio_1" />
 
         <TextView
             android:id="@+id/tvEncuestaDescripcion"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Descripción de la consulta"
-            android:textSize="13sp"
+            tools:text="Descripción de la consulta"
+            android:textSize="@dimen/texto_body_small"
             android:textColor="@color/text_secondary"
             android:maxLines="2"
             android:ellipsize="end"
@@ -103,14 +105,14 @@
             android:layout_width="match_parent"
             android:layout_height="1dp"
             android:background="@color/border_light"
-            android:layout_marginBottom="8dp" />
+            android:layout_marginBottom="@dimen/espacio_2" />
 
         <TextView
             android:id="@+id/tvEncuestaMetrics"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="0 preguntas • 0 votos"
-            android:textSize="12.5sp"
+            tools:text="0 preguntas • 0 votos"
+            android:textSize="@dimen/texto_body_small"
             android:textStyle="bold"
             android:fontFeatureSettings="tnum"
             android:textColor="@color/primary"
@@ -120,33 +122,17 @@
             android:id="@+id/tvEncuestaCreador"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Creador: Admin • 2026-12-06"
-            android:textSize="11.5sp"
+            tools:text="Creador: Admin • 2026-12-06"
+            android:textSize="@dimen/texto_label"
             android:textColor="@color/text_muted"
-            android:layout_marginBottom="12dp" />
+            android:layout_marginBottom="@dimen/espacio_3" />
 
-        <!-- Fila 1 de acciones (48dp touch targets) -->
+        <!-- Fila de acciones (48dp touch targets) -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
-            android:layout_marginBottom="6dp">
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnEncuestaToggle"
-                style="@style/Widget.Material3.Button.TonalButton"
-                android:layout_width="0dp"
-                android:layout_height="48dp"
-                android:layout_weight="1"
-                android:text="Cerrar"
-                android:textSize="12sp"
-                android:textStyle="bold"
-                android:maxLines="1"
-                android:ellipsize="end"
-                android:insetTop="0dp"
-                android:insetBottom="0dp"
-                app:cornerRadius="10dp"
-                android:layout_marginEnd="4dp" />
+            android:gravity="center_vertical">
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnEncuestaEditar"
@@ -154,8 +140,8 @@
                 android:layout_width="0dp"
                 android:layout_height="48dp"
                 android:layout_weight="1"
-                android:text="Editar"
-                android:textSize="12sp"
+                android:text="@string/admin_btn_editar"
+                android:textSize="@dimen/texto_label"
                 android:textColor="@color/text_primary"
                 android:maxLines="1"
                 android:ellipsize="end"
@@ -167,8 +153,7 @@
                 app:iconTint="@color/primary"
                 app:strokeColor="@color/border_input"
                 app:cornerRadius="10dp"
-                android:layout_marginStart="4dp"
-                android:layout_marginEnd="4dp" />
+                android:layout_marginEnd="@dimen/espacio_1" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnEncuestaAuditoria"
@@ -176,8 +161,8 @@
                 android:layout_width="0dp"
                 android:layout_height="48dp"
                 android:layout_weight="1"
-                android:text="Auditoría"
-                android:textSize="12sp"
+                android:text="@string/admin_auditoria"
+                android:textSize="@dimen/texto_label"
                 android:textStyle="bold"
                 android:textColor="@color/on_primary"
                 android:maxLines="1"
@@ -186,58 +171,16 @@
                 android:insetBottom="0dp"
                 app:backgroundTint="@color/primary"
                 app:cornerRadius="10dp"
-                android:layout_marginStart="4dp" />
-        </LinearLayout>
-
-        <!-- Fila 2 de acciones (48dp touch targets) -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal">
+                android:layout_marginStart="@dimen/espacio_1"
+                android:layout_marginEnd="@dimen/espacio_1" />
 
             <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnEncuestaReiniciar"
-                style="@style/Widget.Material3.Button.TextButton"
-                android:layout_width="0dp"
+                android:id="@+id/btnEncuestaMas"
+                style="@style/Widget.Material3.Button.IconButton"
+                android:layout_width="48dp"
                 android:layout_height="48dp"
-                android:layout_weight="1"
-                android:text="Reiniciar votos"
-                android:textSize="12sp"
-                android:textStyle="bold"
-                android:textColor="@color/warning"
-                android:maxLines="1"
-                android:ellipsize="end"
-                android:insetTop="0dp"
-                android:insetBottom="0dp"
-                app:icon="@drawable/ic_refresh"
-                app:iconSize="14dp"
-                app:iconGravity="textStart"
-                app:iconTint="@color/warning"
-                app:iconPadding="5dp"
-                app:cornerRadius="10dp"
-                android:layout_marginEnd="4dp" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnEncuestaEliminar"
-                style="@style/Widget.Material3.Button.TextButton"
-                android:layout_width="0dp"
-                android:layout_height="48dp"
-                android:layout_weight="1"
-                android:text="Eliminar"
-                android:textSize="12sp"
-                android:textStyle="bold"
-                android:textColor="@color/danger"
-                android:maxLines="1"
-                android:ellipsize="end"
-                android:insetTop="0dp"
-                android:insetBottom="0dp"
-                app:icon="@drawable/ic_delete"
-                app:iconSize="14dp"
-                app:iconGravity="textStart"
-                app:iconTint="@color/danger"
-                app:iconPadding="5dp"
-                app:cornerRadius="10dp"
-                android:layout_marginStart="4dp" />
+                android:contentDescription="@string/admin_desc_mas_acciones"
+                app:icon="@drawable/ic_more_vert" />
         </LinearLayout>
 
     </LinearLayout>

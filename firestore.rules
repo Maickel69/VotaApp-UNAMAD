@@ -35,6 +35,8 @@ service cloud.firestore {
     //   - preguntas: list (required, 0..50 items)
     //   - carreraRestringida: string (optional, 0..120 chars)
     //   - codigosPermitidos: string (optional, 0..10000 chars)
+    //   - fechaInicio: timestamp (optional, voting opens; null = no limit)
+    //   - fechaCierre: timestamp (optional, voting closes; must be after fechaInicio)
     //
     // Subcollection: encuestas/{encuestaId}/votos
     // Document ID: {voterUid} (must equal voter's Firebase Auth UID to enforce 1 vote per user)
@@ -136,7 +138,7 @@ service cloud.firestore {
 
     function isValidEncuesta(data) {
       let validCategorias = ['Académica', 'Satisfacción', 'Votación', 'Votación Estudiantil', 'General'];
-      return hasOnlyAllowedFields(['titulo', 'descripcion', 'categoria', 'activa', 'fechaCreacion', 'creadorUid', 'creadorNombre', 'preguntas', 'carreraRestringida', 'codigosPermitidos']) &&
+      return hasOnlyAllowedFields(['titulo', 'descripcion', 'categoria', 'activa', 'fechaCreacion', 'creadorUid', 'creadorNombre', 'preguntas', 'carreraRestringida', 'codigosPermitidos', 'fechaInicio', 'fechaCierre']) &&
              hasRequiredFields(['titulo', 'descripcion', 'categoria', 'activa', 'fechaCreacion', 'creadorUid', 'creadorNombre', 'preguntas']) &&
              validStringLength(data.titulo, 5, 160) &&
              validStringLength(data.descripcion, 1, 1000) &&
@@ -147,7 +149,17 @@ service cloud.firestore {
              validStringLength(data.creadorNombre, 1, 120) &&
              data.preguntas is list && data.preguntas.size() >= 0 && data.preguntas.size() <= 50 &&
              (!('carreraRestringida' in data) || validStringLength(data.carreraRestringida, 0, 120)) &&
-             (!('codigosPermitidos' in data) || validStringLength(data.codigosPermitidos, 0, 10000));
+             (!('codigosPermitidos' in data) || validStringLength(data.codigosPermitidos, 0, 10000)) &&
+             isValidVentana(data);
+    }
+
+    // Optional voting window: timestamps (or null); when both are set, cierre must be after inicio
+    function isValidVentana(data) {
+      let inicio = data.get('fechaInicio', null);
+      let cierre = data.get('fechaCierre', null);
+      return (inicio == null || inicio is timestamp) &&
+             (cierre == null || cierre is timestamp) &&
+             (inicio == null || cierre == null || cierre > inicio);
     }
 
     function isValidVoto(data, voterUid) {

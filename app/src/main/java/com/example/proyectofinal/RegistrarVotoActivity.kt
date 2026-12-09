@@ -2,11 +2,13 @@ package com.example.proyectofinal
 
 import android.content.Intent
 import android.os.Bundle
+import android.util.TypedValue
 import android.view.View
 import android.widget.*
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.content.res.ResourcesCompat
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.progressindicator.LinearProgressIndicator
 
@@ -254,7 +256,7 @@ class RegistrarVotoActivity : AppCompatActivity() {
                 setBackgroundResource(R.drawable.bg_card)
                 val pad = (16 * densidad).toInt()
                 setPadding(pad, pad, pad, pad)
-                textSize = 14f
+                setTextSize(TypedValue.COMPLEX_UNIT_PX, resources.getDimension(R.dimen.texto_body))
                 setTextColor(ContextCompat.getColor(context, R.color.text_secondary))
             }
             llContenedorPreguntasVoto.addView(tvAviso)
@@ -284,15 +286,18 @@ class RegistrarVotoActivity : AppCompatActivity() {
 
             val tvTexto = TextView(this).apply {
                 text = "${index + 1}. ${pregunta.texto}"
-                textSize = 16f
-                typeface = android.graphics.Typeface.create("serif", android.graphics.Typeface.BOLD)
+                setTextSize(TypedValue.COMPLEX_UNIT_PX, resources.getDimension(R.dimen.texto_title_small))
+                typeface = android.graphics.Typeface.create(
+                    ResourcesCompat.getFont(context, R.font.votaapp_serif),
+                    android.graphics.Typeface.BOLD
+                )
                 setTextColor(ContextCompat.getColor(context, R.color.text_primary))
             }
             contenedorPregunta.addView(tvTexto)
 
             val tvInstruccion = TextView(this).apply {
                 text = if (pregunta.tipo == "MULTIPLE") "Selecciona una o varias opciones" else "Selecciona una sola opción"
-                textSize = 12f
+                setTextSize(TypedValue.COMPLEX_UNIT_PX, resources.getDimension(R.dimen.texto_label))
                 setTextColor(ContextCompat.getColor(context, R.color.text_secondary))
                 setPadding(0, (3 * densidad).toInt(), 0, (10 * densidad).toInt())
             }
@@ -311,7 +316,7 @@ class RegistrarVotoActivity : AppCompatActivity() {
                     val rb = RadioButton(this).apply {
                         text = alt.texto
                         tag = alt.id
-                        textSize = 14f
+                        setTextSize(TypedValue.COMPLEX_UNIT_PX, resources.getDimension(R.dimen.texto_body))
                         minHeight = minTouchPx
                         isEnabled = puedeVotar
                         setTextColor(ContextCompat.getColor(context, R.color.text_primary))
@@ -346,7 +351,7 @@ class RegistrarVotoActivity : AppCompatActivity() {
                     val cb = CheckBox(this).apply {
                         text = alt.texto
                         tag = alt.id
-                        textSize = 14f
+                        setTextSize(TypedValue.COMPLEX_UNIT_PX, resources.getDimension(R.dimen.texto_body))
                         minHeight = minTouchPx
                         isEnabled = puedeVotar
                         isChecked = marcadoInicial
