@@ -101,4 +101,9 @@
     <string name="admin_txt_btn_guardar_encuesta_completa">Guardar consulta completa</string>
     <string name="admin_txt_tv_auditoria_titulo">Cargando auditoría...</string>
     <string name="admin_txt_tv_auditoria_meta">Desliza hacia abajo para actualizar auditoría</string>
+    <string name="admin_config_solo_admins_titulo">Solo administradores crean encuestas</string>
+    <string name="admin_config_solo_admins_subtitulo">Los estudiantes solo podrán votar en encuestas habilitadas</string>
+    <string name="admin_config_solo_admins_on">Solo administradores pueden crear encuestas.</string>
+    <string name="admin_config_solo_admins_off">Cualquier estudiante autenticado puede crear encuestas.</string>
+    <string name="admin_config_error_guardar">Error al guardar configuración: %1$s</string>
 </resources>

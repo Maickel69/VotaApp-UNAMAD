@@ -1,0 +1,213 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingStart="@dimen/espacio_6"
+    android:paddingTop="@dimen/espacio_6"
+    android:paddingEnd="@dimen/espacio_6"
+    android:paddingBottom="@dimen/espacio_4">
+
+    <!-- Cabecera: icono + título -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <FrameLayout
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:background="@drawable/bg_surface_tonal">
+
+            <ImageView
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:layout_gravity="center"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_download"
+                app:tint="@color/primary" />
+        </FrameLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/espacio_4"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tvUpdTitulo"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/upd_titulo_lista"
+                android:textColor="@color/text_primary"
+                android:textSize="@dimen/texto_headline"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvUpdSubtitulo"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:textColor="@color/text_secondary"
+                android:textSize="@dimen/texto_body_small"
+                tools:text="Ya se descargó en segundo plano (9.8 MB)" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Versión actual → nueva -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/espacio_5"
+        android:gravity="center"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/upd_etiqueta_actual"
+                android:textColor="@color/text_secondary"
+                android:textSize="@dimen/texto_label" />
+
+            <TextView
+                android:id="@+id/tvUpdVersionActual"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/espacio_1"
+                android:background="@drawable/bg_badge_type"
+                android:paddingStart="@dimen/espacio_3"
+                android:paddingTop="6dp"
+                android:paddingEnd="@dimen/espacio_3"
+                android:paddingBottom="6dp"
+                android:textColor="@color/text_primary"
+                android:textSize="@dimen/texto_body"
+                tools:text="v2.4" />
+        </LinearLayout>
+
+        <ImageView
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_marginStart="@dimen/espacio_5"
+            android:layout_marginTop="@dimen/espacio_4"
+            android:layout_marginEnd="@dimen/espacio_5"
+            android:contentDescription="@null"
+            android:rotation="180"
+            android:src="@drawable/ic_back"
+            app:tint="@color/text_secondary" />
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/upd_etiqueta_nueva"
+                android:textColor="@color/text_secondary"
+                android:textSize="@dimen/texto_label" />
+
+            <TextView
+                android:id="@+id/tvUpdVersionNueva"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/espacio_1"
+                android:background="@drawable/bg_badge_active"
+                android:paddingStart="@dimen/espacio_3"
+                android:paddingTop="6dp"
+                android:paddingEnd="@dimen/espacio_3"
+                android:paddingBottom="6dp"
+                android:textColor="@color/primary_dark"
+                android:textSize="@dimen/texto_body"
+                android:textStyle="bold"
+                tools:text="v2.5" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Novedades -->
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/espacio_5"
+        android:text="@string/upd_novedades"
+        android:textColor="@color/text_primary"
+        android:textSize="@dimen/texto_body_small"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/tvUpdNovedades"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/espacio_1"
+        android:maxLines="6"
+        android:ellipsize="end"
+        android:textColor="@color/text_secondary"
+        android:textSize="@dimen/texto_body_small"
+        tools:text="Exporta el acta de resultados en PDF o CSV." />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/espacio_3"
+        android:text="@string/upd_aviso_reinicio"
+        android:textColor="@color/text_secondary"
+        android:textSize="@dimen/texto_caption" />
+
+    <!-- Progreso de la instalación (oculto hasta pulsar Instalar) -->
+    <LinearLayout
+        android:id="@+id/llUpdProgreso"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/espacio_4"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/tvUpdEstado"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/upd_estado_preparando"
+            android:textColor="@color/text_primary"
+            android:textSize="@dimen/texto_body_small"
+            android:textStyle="bold" />
+
+        <com.google.android.material.progressindicator.LinearProgressIndicator
+            android:id="@+id/pbUpdProgreso"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/espacio_2"
+            android:indeterminate="true"
+            app:indicatorColor="@color/primary"
+            app:trackColor="@color/surface_container_high"
+            app:trackCornerRadius="4dp"
+            app:trackThickness="6dp" />
+    </LinearLayout>
+
+    <!-- Acciones -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnUpdInstalar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/espacio_5"
+        android:minHeight="@dimen/tactil_minimo"
+        android:text="@string/upd_btn_instalar" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnUpdMasTarde"
+        style="@style/Widget.Material3.Button.TextButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="@dimen/tactil_minimo"
+        android:text="@string/upd_btn_mas_tarde" />
+</LinearLayout>
