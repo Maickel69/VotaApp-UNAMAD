@@ -87,4 +87,11 @@
     <string name="acc_txt_tv_contador_resultados">Mostrando 0 de 0 encuestas</string>
     <string name="acc_txt_tv_usuario_actual">Cargando perfil...</string>
     <string name="acc_txt_tv_sin_encuestas">No se encontraron consultas con los filtros actuales.</string>
+    <!-- Código ocupado y reporte de suplantación -->
+    <string name="acc_codigo_ocupado_titulo">Este código ya está registrado</string>
+    <string name="acc_codigo_ocupado_mensaje">Otra cuenta registró el código %1$s. Si es tuyo, alguien pudo usar tus credenciales de la Intranet.\n\nReporta el caso: un administrador lo revisará y, si corresponde, te devolverá el código. Mientras tanto, cambia tu contraseña de la Intranet.</string>
+    <string name="acc_btn_reportar_suplantacion">Reportar suplantación</string>
+    <string name="acc_btn_cerrar">Cerrar</string>
+    <string name="acc_reporte_enviado">Reporte enviado. Cuando un administrador lo resuelva, vuelve a abrir la app.</string>
+    <string name="acc_reporte_error">No se pudo enviar el reporte: %1$s</string>
 </resources>

@@ -106,4 +106,20 @@
     <string name="admin_config_solo_admins_on">Solo administradores pueden crear encuestas.</string>
     <string name="admin_config_solo_admins_off">Cualquier estudiante autenticado puede crear encuestas.</string>
     <string name="admin_config_error_guardar">Error al guardar configuración: %1$s</string>
+    <!-- Reportes de suplantación -->
+    <string name="admin_reportes_titulo">Reportes de suplantación</string>
+    <plurals name="admin_reportes_banner">
+        <item quantity="one">%d reporte pendiente: un estudiante dice que otra cuenta tiene su código</item>
+        <item quantity="other">%d reportes pendientes: estudiantes que dicen que otra cuenta tiene su código</item>
+    </plurals>
+    <string name="admin_reporte_item">%1$s · %2$s</string>
+    <string name="admin_reporte_detalle">Código: %1$s\n\nLo reclama: %2$s\n%3$s\nCarrera según su Intranet: %4$s\n\nLo tiene ahora: %5$s\n%6$s\n\nAl transferirlo, la cuenta actual pierde el código y la carrera, y el reclamante los recibe. Los votos que ya emitió la cuenta anterior no se pueden anular (voto secreto): si afectan a una votación, reinicia su conteo.</string>
+    <string name="admin_reporte_sin_titular">Nadie (el código está libre)</string>
+    <string name="admin_reporte_sin_dato">—</string>
+    <string name="admin_reporte_btn_transferir">Transferir código</string>
+    <string name="admin_reporte_btn_descartar">Descartar</string>
+    <string name="admin_reporte_btn_cerrar">Cerrar</string>
+    <string name="admin_reporte_transferido">Código %1$s transferido a %2$s.</string>
+    <string name="admin_reporte_descartado">Reporte descartado.</string>
+    <string name="admin_reporte_error">No se pudo completar: %1$s</string>
 </resources>

@@ -26,6 +26,18 @@ service cloud.firestore {
     // Document ID: {codigo} (codigoUniversitario in upper case)
     // Fields:
     //   - uid: string (owner of the code)
+    //   - fechaRegistro: number
+    // A student reserves a code in the same write that sets it on their profile, and only
+    // while their profile has no code. A profile code must always be reserved by its owner.
+    //
+    // Collection: reportes_suplantacion  (a student says someone else took their code)
+    // Document ID: {codigo}_{uidReclamante} (one report per code and claimant)
+    // Fields:
+    //   - codigo: string (a code reserved by another account)
+    //   - uidReclamante: string (must equal request.auth.uid)
+    //   - nombre: string (2..120), email: string (0..254), carrera: string (optional, 0..120)
+    //   - fecha: timestamp (server time on create)
+    //   - estado: 'pendiente' on create; admins set 'resuelto' or 'descartado'
     //
     // Document: config/app  (readable by any signed-in user, writable only by admins)
     // Fields:
@@ -237,6 +249,48 @@ service cloud.firestore {
              (carreraPermitida(e) && codigoPermitido(e));
     }
 
+    // ---- University codes ------------------------------------------
+
+    function codigoPath(codigo) {
+      return /databases/$(database)/documents/codigos_registrados/$(codigo);
+    }
+
+    function userPath(uid) {
+      return /databases/$(database)/documents/users/$(uid);
+    }
+
+    // The profile's code is empty or reserved by the caller once this write is applied
+    function codigoReservadoPorMi(data) {
+      let codigo = data.get('codigoUniversitario', '');
+      return codigo == '' ||
+             (existsAfter(codigoPath(codigo)) &&
+              getAfter(codigoPath(codigo)).data.uid == request.auth.uid);
+    }
+
+    // A student reserves a code together with their profile, and only while they had none
+    function puedeReservarCodigo(codigo) {
+      let uid = request.auth.uid;
+      return request.resource.data.uid == uid &&
+             existsAfter(userPath(uid)) &&
+             getAfter(userPath(uid)).data.get('codigoUniversitario', '') == codigo &&
+             (!exists(userPath(uid)) || get(userPath(uid)).data.get('codigoUniversitario', '') == '');
+    }
+
+    function isValidReporte(data, reporteId) {
+      return hasOnlyAllowedFields(['codigo', 'uidReclamante', 'nombre', 'email', 'carrera', 'fecha', 'estado']) &&
+             hasRequiredFields(['codigo', 'uidReclamante', 'nombre', 'email', 'fecha', 'estado']) &&
+             data.uidReclamante == request.auth.uid &&
+             data.codigo is string && data.codigo.matches('^[0-9A-Z-]{4,20}$') &&
+             reporteId == data.codigo + '_' + request.auth.uid &&
+             exists(codigoPath(data.codigo)) &&
+             get(codigoPath(data.codigo)).data.uid != request.auth.uid &&
+             validStringLength(data.nombre, 2, 120) &&
+             validStringLength(data.email, 0, 254) &&
+             (!('carrera' in data) || validStringLength(data.carrera, 0, 120)) &&
+             data.fecha == request.time &&
+             data.estado == 'pendiente';
+    }
+
     // ===============================================================
     // Domain Validators
     // ===============================================================
@@ -326,27 +380,41 @@ service cloud.firestore {
     // Users collection: private profile. Code uniqueness is checked through codigos_registrados.
     match /users/{uid} {
       allow read: if isOwner(uid) || isAdmin();
-      allow create: if isOwner(uid) && isValidUser(request.resource.data, uid);
+      allow create: if isAdmin() ||
+                       (isOwner(uid) &&
+                        isValidUser(request.resource.data, uid) &&
+                        codigoReservadoPorMi(request.resource.data));
       allow update: if isAdmin() ||
                        (isOwner(uid) &&
                         isValidUser(request.resource.data, uid) &&
                         areImmutableFieldsUnchanged(['uid', 'fechaRegistro']) &&
                         isLockedOnceSet('codigoUniversitario') &&
-                        isLockedOnceSet('carrera'));
+                        isLockedOnceSet('carrera') &&
+                        (!changes('codigoUniversitario') || codigoReservadoPorMi(request.resource.data)));
       allow delete: if isAdmin();
     }
 
     // Índice de reserva de códigos universitarios (evita enumerar códigos ajenos).
-    // get: permitido si el código está libre o es tuyo. create: solo tu propio código.
+    // get: permitido si el código está libre o es tuyo (los admins, siempre).
+    // create: tu propio código, junto con tu perfil y solo si aún no tenías uno.
     match /codigos_registrados/{codigo} {
-      allow get: if isAuthenticated() &&
-                     (!exists(/databases/$(database)/documents/codigos_registrados/$(codigo)) ||
-                      resource.data.uid == request.auth.uid);
+      allow get: if isAdmin() ||
+                    (isAuthenticated() &&
+                     (!exists(codigoPath(codigo)) || resource.data.uid == request.auth.uid));
       allow list: if isAdmin();
-      allow create: if isAuthenticated() && request.resource.data.uid == request.auth.uid;
+      allow create: if isAdmin() || (isAuthenticated() && puedeReservarCodigo(codigo));
       allow update: if isAdmin() ||
                         (isAuthenticated() && resource.data.uid == request.auth.uid);
       allow delete: if isAdmin();
+    }
+
+    // Reports of a stolen code. The claimant can read only their own report.
+    match /reportes_suplantacion/{reporteId} {
+      allow get: if isAdmin() ||
+                    (isAuthenticated() && reporteId.matches('^[0-9A-Z-]{4,20}_' + request.auth.uid + '$'));
+      allow list: if isAdmin();
+      allow create: if isAuthenticated() && isValidReporte(request.resource.data, reporteId);
+      allow update, delete: if isAdmin();
     }
 
     // Global app configuration (readable by authenticated users, writable only by admins)

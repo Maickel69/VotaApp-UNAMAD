@@ -502,6 +502,27 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    /** El código verificado en la Intranet ya lo tiene otra cuenta: se puede reportar. */
+    private fun ofrecerReporteSuplantacion(codigo: String, nombre: String, carrera: String) {
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.acc_codigo_ocupado_titulo)
+            .setMessage(getString(R.string.acc_codigo_ocupado_mensaje, codigo))
+            .setPositiveButton(R.string.acc_btn_reportar_suplantacion) { _, _ ->
+                FirebaseRepository.reportarSuplantacion(codigo, nombre, carrera) { ok, err ->
+                    if (isFinishing || isDestroyed) return@reportarSuplantacion
+                    val texto = if (ok) {
+                        getString(R.string.acc_reporte_enviado)
+                    } else {
+                        err?.takeIf { it.startsWith("Ya reportaste") }
+                            ?: getString(R.string.acc_reporte_error, err ?: "")
+                    }
+                    Toast.makeText(this, texto, Toast.LENGTH_LONG).show()
+                }
+            }
+            .setNegativeButton(R.string.acc_btn_cerrar, null)
+            .show()
+    }
+
     private fun mostrarDialogoRegistroCodigoObligatorio(perfil: UsuarioPerfil?) {
         if (dialogoCodigoObligatorio?.isShowing == true) return
         val user = Firebase.auth.currentUser ?: return
@@ -623,6 +644,9 @@ class MainActivity : AppCompatActivity() {
                         btnPos.isEnabled = true
                         btnPos.text = "Confirmar Código"
                         tilCodigo.error = err ?: "No se pudo registrar el código"
+                        if (FirebaseRepository.esErrorCodigoOcupado(err)) {
+                            ofrecerReporteSuplantacion(codigo, nombre, carrera)
+                        }
                     }
                 }
             }

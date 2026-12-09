@@ -5,6 +5,7 @@ import com.google.firebase.auth.auth
 import com.google.firebase.firestore.CollectionReference
 import com.google.firebase.firestore.DocumentReference
 import com.google.firebase.firestore.DocumentSnapshot
+import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestoreException
 import com.google.firebase.firestore.firestore
 import java.text.SimpleDateFormat
@@ -26,6 +27,8 @@ object FirebaseRepository {
 
     private const val COL_USERS = "users"
     private const val COL_CODIGOS = "codigos_registrados"
+    private const val COL_REPORTES = "reportes_suplantacion"
+    private const val SUFIJO_CODIGO_OCUPADO = " ya está registrado por otro estudiante."
     private const val COL_CONFIG = "config"
     private const val DOC_APP_CONFIG = "app"
     private const val COL_ENCUESTAS = "encuestas"
@@ -107,7 +110,7 @@ object FirebaseRepository {
                     if (resultado == "OK") {
                         onComplete(true, null)
                     } else {
-                        onComplete(false, "El código universitario $codigoFinal ya está registrado por otro estudiante.")
+                        onComplete(false, mensajeCodigoOcupado(codigoFinal))
                     }
                 }
                 .addOnFailureListener { e ->
@@ -116,7 +119,7 @@ object FirebaseRepository {
                     onComplete(
                         false,
                         if (ocupado) {
-                            "El código universitario $codigoFinal ya está registrado por otro estudiante."
+                            mensajeCodigoOcupado(codigoFinal)
                         } else {
                             e.localizedMessage
                         }
@@ -151,6 +154,53 @@ object FirebaseRepository {
         }.addOnFailureListener { e ->
             onComplete(false, e.localizedMessage)
         }
+    }
+
+    private fun mensajeCodigoOcupado(codigo: String) =
+        "El código universitario $codigo$SUFIJO_CODIGO_OCUPADO"
+
+    /** El error de [guardarPerfilUsuario] dice que otra cuenta ya tiene ese código. */
+    fun esErrorCodigoOcupado(error: String?): Boolean =
+        error?.endsWith(SUFIJO_CODIGO_OCUPADO) == true
+
+    /**
+     * El estudiante verificó su código con la Intranet, pero otra cuenta ya lo tiene:
+     * deja un reporte para que un admin lo revise. Uno por código y por cuenta.
+     */
+    fun reportarSuplantacion(
+        codigo: String,
+        nombre: String,
+        carrera: String,
+        onComplete: (Boolean, String?) -> Unit
+    ) {
+        val user = auth.currentUser
+        if (user == null) {
+            onComplete(false, "Inicia sesión para enviar el reporte.")
+            return
+        }
+        val codigoNormalizado = codigo.trim().uppercase()
+        val datos = hashMapOf<String, Any>(
+            "codigo" to codigoNormalizado,
+            "uidReclamante" to user.uid,
+            "nombre" to nombre.trim().ifBlank { user.displayName ?: "Usuario UNAMAD" }.take(120),
+            "email" to (user.email ?: ""),
+            "fecha" to FieldValue.serverTimestamp(),
+            "estado" to "pendiente"
+        )
+        if (carrera.isNotBlank()) datos["carrera"] = carrera.trim().take(120)
+
+        val ref = db.collection(COL_REPORTES).document("${codigoNormalizado}_${user.uid}")
+        ref.get()
+            .addOnSuccessListener { previo ->
+                if (previo.exists()) {
+                    onComplete(false, "Ya reportaste este código. Un administrador lo está revisando.")
+                    return@addOnSuccessListener
+                }
+                ref.set(datos)
+                    .addOnSuccessListener { onComplete(true, null) }
+                    .addOnFailureListener { e -> onComplete(false, e.localizedMessage) }
+            }
+            .addOnFailureListener { e -> onComplete(false, e.localizedMessage) }
     }
 
     fun obtenerPerfilUsuario(uid: String, onResult: (UsuarioPerfil?) -> Unit) {

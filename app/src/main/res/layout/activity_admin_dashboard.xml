@@ -356,6 +356,65 @@
                             </LinearLayout>
                         </com.google.android.material.card.MaterialCardView>
 
+                        <!-- REPORTES DE SUPLANTACIÓN PENDIENTES (solo visible si hay alguno) -->
+                        <com.google.android.material.card.MaterialCardView
+                            android:id="@+id/cardReportesSuplantacion"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="@dimen/espacio_3"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:visibility="gone"
+                            app:cardBackgroundColor="@color/warning_light"
+                            app:cardCornerRadius="12dp"
+                            app:cardElevation="0dp"
+                            app:strokeColor="@color/warning_border"
+                            app:strokeWidth="1dp"
+                            tools:visibility="visible">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal"
+                                android:paddingStart="@dimen/espacio_3"
+                                android:paddingTop="10dp"
+                                android:paddingEnd="@dimen/espacio_3"
+                                android:paddingBottom="10dp">
+
+                                <ImageView
+                                    android:layout_width="22dp"
+                                    android:layout_height="22dp"
+                                    android:contentDescription="@null"
+                                    android:src="@drawable/ic_shield_admin"
+                                    app:tint="@color/warning" />
+
+                                <LinearLayout
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="@dimen/espacio_3"
+                                    android:layout_weight="1"
+                                    android:orientation="vertical">
+
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="@string/admin_reportes_titulo"
+                                        android:textColor="@color/text_primary"
+                                        android:textSize="@dimen/texto_body_small"
+                                        android:textStyle="bold" />
+
+                                    <TextView
+                                        android:id="@+id/tvReportesSuplantacion"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:textColor="@color/text_secondary"
+                                        android:textSize="@dimen/texto_caption"
+                                        tools:text="1 reporte pendiente: un estudiante dice que otra cuenta tiene su código" />
+                                </LinearLayout>
+                            </LinearLayout>
+                        </com.google.android.material.card.MaterialCardView>
+
                         <com.google.android.material.progressindicator.LinearProgressIndicator
                             android:id="@+id/pbCargaDashboard"
                             android:layout_width="match_parent"

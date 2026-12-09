@@ -20,6 +20,7 @@ data class AdminDashboardUiState(
     val filtroEstado: FiltroEstadoAdmin = FiltroEstadoAdmin.TODAS,
     val query: String = "",
     val soloAdminsCreanEncuestas: Boolean = false,
+    val reportesPendientes: List<ReporteSuplantacion> = emptyList(),
     val cargando: Boolean = false,
     val error: String? = null
 )
@@ -37,6 +38,9 @@ class AdminDashboardViewModel : ViewModel() {
         _uiState.update { it.copy(cargando = true, error = null) }
         AdminRepository.obtenerSoloAdminsCreanEncuestas { soloAdmins, _ ->
             _uiState.update { it.copy(soloAdminsCreanEncuestas = soloAdmins) }
+        }
+        AdminRepository.listarReportesPendientes { reportes, _ ->
+            _uiState.update { it.copy(reportesPendientes = reportes) }
         }
         AdminRepository.cargarDashboardAdmin { data, error ->
             if (data == null) {

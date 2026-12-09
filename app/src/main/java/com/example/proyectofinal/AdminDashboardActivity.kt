@@ -54,6 +54,8 @@ class AdminDashboardActivity : AppCompatActivity() {
     private lateinit var tvKpiVotos: TextView
     private lateinit var tvKpiEstudiantes: TextView
     private lateinit var switchSoloAdminsCrean: MaterialSwitch
+    private lateinit var cardReportesSuplantacion: View
+    private lateinit var tvReportesSuplantacion: TextView
     private lateinit var pbCargaDashboard: LinearProgressIndicator
     private lateinit var etBuscarAdmin: TextInputEditText
     private lateinit var tilBuscarAdmin: TextInputLayout
@@ -140,6 +142,8 @@ class AdminDashboardActivity : AppCompatActivity() {
         tvKpiVotos = findViewById(R.id.tvKpiVotos)
         tvKpiEstudiantes = findViewById(R.id.tvKpiEstudiantes)
         switchSoloAdminsCrean = findViewById(R.id.switchSoloAdminsCrean)
+        cardReportesSuplantacion = findViewById(R.id.cardReportesSuplantacion)
+        tvReportesSuplantacion = findViewById(R.id.tvReportesSuplantacion)
         pbCargaDashboard = findViewById(R.id.pbCargaDashboard)
         etBuscarAdmin = findViewById(R.id.etBuscarAdmin)
         tilBuscarAdmin = findViewById(R.id.tilBuscarAdmin)
@@ -183,6 +187,8 @@ class AdminDashboardActivity : AppCompatActivity() {
         btnTemaAdmin.setOnClickListener {
             alternarModoOscuro()
         }
+
+        cardReportesSuplantacion.setOnClickListener { mostrarListaReportes() }
 
         switchSoloAdminsCrean.setOnCheckedChangeListener { _, isChecked ->
             if (actualizandoSwitchConfig) return@setOnCheckedChangeListener
@@ -296,6 +302,11 @@ class AdminDashboardActivity : AppCompatActivity() {
             switchSoloAdminsCrean.isChecked = state.soloAdminsCreanEncuestas
             actualizandoSwitchConfig = false
         }
+
+        val pendientes = state.reportesPendientes.size
+        cardReportesSuplantacion.visibility = if (pendientes > 0) View.VISIBLE else View.GONE
+        tvReportesSuplantacion.text =
+            resources.getQuantityString(R.plurals.admin_reportes_banner, pendientes, pendientes)
 
         val error = state.error
         if (error != null && error != ultimoErrorMostrado) {
@@ -634,6 +645,76 @@ class AdminDashboardActivity : AppCompatActivity() {
             }
         }
         dialog.show()
+    }
+
+    // ------------------------------------------------------------------
+    // Reportes de suplantación
+    // ------------------------------------------------------------------
+
+    private fun mostrarListaReportes() {
+        val reportes = ultimoEstado.reportesPendientes
+        if (reportes.isEmpty()) return
+        if (reportes.size == 1) {
+            mostrarDetalleReporte(reportes.first())
+            return
+        }
+        val items = reportes.map {
+            getString(R.string.admin_reporte_item, it.codigo, it.nombre.ifBlank { it.email })
+        }.toTypedArray()
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.admin_reportes_titulo)
+            .setItems(items) { _, which -> mostrarDetalleReporte(reportes[which]) }
+            .setNegativeButton(R.string.admin_reporte_btn_cerrar, null)
+            .show()
+    }
+
+    private fun mostrarDetalleReporte(reporte: ReporteSuplantacion) {
+        pbCargaDashboard.visibility = View.VISIBLE
+        AdminRepository.obtenerTitularCodigo(reporte.codigo) { titular, _ ->
+            if (isFinishing || isDestroyed) return@obtenerTitularCodigo
+            pbCargaDashboard.visibility = View.GONE
+            val sinDato = getString(R.string.admin_reporte_sin_dato)
+            val mensaje = getString(
+                R.string.admin_reporte_detalle,
+                reporte.codigo,
+                reporte.nombre.ifBlank { sinDato },
+                reporte.email.ifBlank { sinDato },
+                reporte.carrera.ifBlank { sinDato },
+                titular?.let { it.nombre.ifBlank { it.uid } } ?: getString(R.string.admin_reporte_sin_titular),
+                titular?.email?.ifBlank { sinDato } ?: ""
+            )
+            MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.admin_reportes_titulo)
+                .setMessage(mensaje)
+                .setPositiveButton(R.string.admin_reporte_btn_transferir) { _, _ -> transferirCodigo(reporte) }
+                .setNegativeButton(R.string.admin_reporte_btn_descartar) { _, _ -> descartarReporte(reporte) }
+                .setNeutralButton(R.string.admin_reporte_btn_cerrar, null)
+                .show()
+        }
+    }
+
+    private fun transferirCodigo(reporte: ReporteSuplantacion) {
+        pbCargaDashboard.visibility = View.VISIBLE
+        AdminRepository.transferirCodigo(reporte) { ok, err ->
+            if (isFinishing || isDestroyed) return@transferirCodigo
+            pbCargaDashboard.visibility = View.GONE
+            val texto = if (ok) {
+                getString(R.string.admin_reporte_transferido, reporte.codigo, reporte.nombre.ifBlank { reporte.email })
+            } else {
+                getString(R.string.admin_reporte_error, err ?: "")
+            }
+            Toast.makeText(this, texto, Toast.LENGTH_LONG).show()
+            if (ok) viewModel.cargar()
+        }
+    }
+
+    private fun descartarReporte(reporte: ReporteSuplantacion) {
+        AdminRepository.descartarReporte(reporte) { ok, err ->
+            if (isFinishing || isDestroyed) return@descartarReporte
+            val texto = if (ok) getString(R.string.admin_reporte_descartado) else getString(R.string.admin_reporte_error, err ?: "")
+            Toast.makeText(this, texto, Toast.LENGTH_SHORT).show()
+            if (ok) viewModel.cargar()
+        }
     }
 
     private fun renderizarAuditoriaGlobal() {
