@@ -1,7 +1,7 @@
 {
-  "versionCode": 6,
-  "versionName": "2.4",
+  "versionCode": 7,
+  "versionName": "2.5",
   "minVersionCode": 6,
-  "changelog": "Voto secreto: tu elección se guarda en una papeleta anónima, separada del registro de quién votó; nadie, ni los administradores, puede ver qué votaste. Las restricciones por carrera y por código se validan en el servidor, las preguntas quedan bloqueadas cuando ya hay votos y tu perfil deja de ser visible para otros estudiantes. Corrige la creación de encuestas con fechas de apertura y cierre y con las categorías Estudiantil e Institucional. Esta actualización es obligatoria.",
+  "changelog": "Exporta el acta de resultados en PDF o CSV, además del resumen en texto. Los administradores pueden decidir que solo ellos creen encuestas. Incluye las mejoras de la 2.4: voto secreto con papeleta anónima y restricciones validadas en el servidor.",
   "apkUrl": "https://github.com/Maickel69/VotaApp-UNAMAD/releases/download/latest-apk/VotaApp-UNAMAD.apk"
 }

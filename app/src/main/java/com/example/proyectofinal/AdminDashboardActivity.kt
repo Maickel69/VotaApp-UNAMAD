@@ -190,13 +190,13 @@ class AdminDashboardActivity : AppCompatActivity() {
                 if (isFinishing || isDestroyed) return@actualizarSoloAdminsCreanEncuestas
                 if (ok) {
                     val msg = if (isChecked) {
-                        "Solo administradores pueden crear encuestas."
+                        getString(R.string.admin_config_solo_admins_on)
                     } else {
-                        "Cualquier estudiante autenticado puede crear encuestas."
+                        getString(R.string.admin_config_solo_admins_off)
                     }
                     Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
                 } else {
-                    Toast.makeText(this, "Error al guardar configuración: $err", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this, getString(R.string.admin_config_error_guardar, err ?: ""), Toast.LENGTH_LONG).show()
                 }
             }
         }

@@ -77,4 +77,13 @@
     <string name="vot_txt_tv_progreso_voto">0 / 0 respondidas</string>
     <string name="vot_txt_tv_resultados_titulo">Cargando resultados...</string>
     <string name="vot_txt_tv_fecha_creacion">Desliza hacia abajo para actualizar el conteo</string>
+    <string name="vot_exportar_titulo">Exportar o compartir acta</string>
+    <string name="vot_exportar_pdf">Exportar acta oficial (PDF)</string>
+    <string name="vot_exportar_csv">Exportar datos (CSV)</string>
+    <string name="vot_exportar_texto">Compartir resumen (texto)</string>
+    <string name="vot_exportar_cancelar">Cancelar</string>
+    <string name="vot_exportar_asunto">Acta de escrutinio: %1$s</string>
+    <string name="vot_exportar_chooser_pdf">Exportar acta PDF</string>
+    <string name="vot_exportar_chooser_csv">Exportar datos CSV</string>
+    <string name="vot_exportar_error">No se pudo generar el archivo: %1$s</string>
 </resources>
