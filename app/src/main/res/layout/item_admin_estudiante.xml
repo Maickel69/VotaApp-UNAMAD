@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="12dp"
+    android:layout_marginBottom="@dimen/espacio_3"
     app:cardBackgroundColor="@color/card_background"
     app:cardCornerRadius="16dp"
     app:cardElevation="0dp"
@@ -14,7 +15,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:padding="@dimen/espacio_4">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -28,10 +29,10 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="Nombre del Estudiante"
-                android:textSize="16sp"
+                tools:text="Nombre del Estudiante"
+                android:textSize="@dimen/texto_title_small"
                 android:textStyle="bold"
-                android:fontFamily="serif"
+                android:fontFamily="@font/votaapp_serif"
                 android:textColor="@color/text_primary"
                 android:maxLines="2"
                 android:ellipsize="end" />
@@ -40,9 +41,9 @@
                 android:id="@+id/tvEstCodigo"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:text="SIN CÓDIGO"
-                android:textSize="12sp"
+                android:layout_marginStart="@dimen/espacio_2"
+                tools:text="SIN CÓDIGO"
+                android:textSize="@dimen/texto_label"
                 android:textStyle="bold"
                 android:fontFeatureSettings="tnum"
                 android:textColor="@color/admin_gold_text"
@@ -57,8 +58,8 @@
             android:id="@+id/tvEstCarrera"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Ingeniería de Sistemas e Informática"
-            android:textSize="13sp"
+            tools:text="Ingeniería de Sistemas e Informática"
+            android:textSize="@dimen/texto_body_small"
             android:textStyle="bold"
             android:textColor="@color/primary"
             android:layout_marginBottom="3dp" />
@@ -67,17 +68,18 @@
             android:id="@+id/tvEstEmail"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="correo@unamad.edu.pe"
-            android:textSize="12.5sp"
+            tools:text="correo@unamad.edu.pe"
+            android:textSize="@dimen/texto_body_small"
             android:textColor="@color/text_secondary"
-            android:layout_marginBottom="4dp" />
+            android:layout_marginBottom="@dimen/espacio_1" />
 
         <TextView
             android:id="@+id/tvEstUid"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="UID: abc123..."
-            android:textSize="11sp"
+            android:visibility="gone"
+            tools:text="UID: abc123..."
+            android:textSize="@dimen/texto_caption"
             android:fontFamily="monospace"
             android:textColor="@color/text_muted"
             android:layout_marginBottom="10dp" />
@@ -86,14 +88,14 @@
             android:layout_width="match_parent"
             android:layout_height="1dp"
             android:background="@color/border_light"
-            android:layout_marginBottom="8dp" />
+            android:layout_marginBottom="@dimen/espacio_2" />
 
         <!-- Botones fila 1 (48dp touch targets) -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
-            android:layout_marginBottom="4dp">
+            android:layout_marginBottom="@dimen/espacio_1">
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnEstCopiarCodigo"
@@ -101,8 +103,8 @@
                 android:layout_width="0dp"
                 android:layout_height="48dp"
                 android:layout_weight="1"
-                android:text="Copiar código"
-                android:textSize="12sp"
+                android:text="@string/admin_btn_copiar_codigo"
+                android:textSize="@dimen/texto_label"
                 android:textStyle="bold"
                 android:maxLines="1"
                 android:ellipsize="end"
@@ -112,7 +114,7 @@
                 app:iconSize="14dp"
                 app:iconPadding="4dp"
                 app:cornerRadius="10dp"
-                android:layout_marginEnd="4dp" />
+                android:layout_marginEnd="@dimen/espacio_1" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnEstCopiarUid"
@@ -120,8 +122,8 @@
                 android:layout_width="0dp"
                 android:layout_height="48dp"
                 android:layout_weight="1"
-                android:text="Copiar UID"
-                android:textSize="12sp"
+                android:text="@string/admin_btn_copiar_uid"
+                android:textSize="@dimen/texto_label"
                 android:textColor="@color/text_primary"
                 android:maxLines="1"
                 android:ellipsize="end"
@@ -133,7 +135,7 @@
                 app:iconTint="@color/primary"
                 app:strokeColor="@color/border_input"
                 app:cornerRadius="10dp"
-                android:layout_marginStart="4dp" />
+                android:layout_marginStart="@dimen/espacio_1" />
         </LinearLayout>
 
         <!-- Botones fila 2 (48dp touch targets) -->
@@ -148,8 +150,8 @@
                 android:layout_width="0dp"
                 android:layout_height="48dp"
                 android:layout_weight="1"
-                android:text="Editar perfil"
-                android:textSize="12sp"
+                android:text="@string/admin_btn_editar_perfil"
+                android:textSize="@dimen/texto_label"
                 android:textStyle="bold"
                 android:textColor="@color/primary"
                 android:insetTop="0dp"
@@ -159,7 +161,7 @@
                 app:iconTint="@color/primary"
                 app:iconPadding="4dp"
                 app:cornerRadius="10dp"
-                android:layout_marginEnd="4dp" />
+                android:layout_marginEnd="@dimen/espacio_1" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnEstEliminar"
@@ -167,8 +169,8 @@
                 android:layout_width="0dp"
                 android:layout_height="48dp"
                 android:layout_weight="1"
-                android:text="Eliminar perfil"
-                android:textSize="12sp"
+                android:text="@string/admin_btn_eliminar_perfil"
+                android:textSize="@dimen/texto_label"
                 android:textStyle="bold"
                 android:textColor="@color/danger"
                 android:insetTop="0dp"
@@ -178,7 +180,7 @@
                 app:iconTint="@color/danger"
                 app:iconPadding="4dp"
                 app:cornerRadius="10dp"
-                android:layout_marginStart="4dp" />
+                android:layout_marginStart="@dimen/espacio_1" />
         </LinearLayout>
 
     </LinearLayout>

@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- activity_admin_auditoria.xml -->
+    <string name="admin_desc_volver">Volver</string>
+    <string name="admin_auditoria">Auditoría</string>
+    <string name="admin_desc_compartir_acta">Compartir Acta Oficial</string>
+    <string name="admin_label_votos_reales">Votos reales</string>
+    <string name="admin_label_preguntas">Preguntas</string>
+    <string name="admin_resultados_por_pregunta">Resultados agregados por pregunta</string>
+    <string name="admin_registro_nominal_votantes">Registro nominal de votantes</string>
+    <string name="admin_sin_votantes">Aún no se registran votos en esta consulta.</string>
+    <string name="admin_btn_compartir_acta">Compartir acta oficial</string>
+    <string name="admin_btn_reiniciar_votos">Reiniciar todos los votos</string>
+
+    <!-- activity_admin_dashboard.xml -->
+    <string name="admin_desc_escudo">Escudo VotaApp Admin</string>
+    <string name="admin_consola">Consola</string>
+    <string name="admin_badge_admin">Admin</string>
+    <string name="admin_desc_cambiar_tema">Cambiar tema</string>
+    <string name="admin_desc_cerrar_sesion">Cerrar sesión</string>
+    <string name="admin_label_consultas">Consultas</string>
+    <string name="admin_activas">Activas</string>
+    <string name="admin_label_votos">Votos</string>
+    <string name="admin_label_padron">Padrón</string>
+    <string name="admin_hint_buscar">Buscar consulta, código, estudiante o escuela...</string>
+    <string name="admin_filtro_todas">Todas</string>
+    <string name="admin_filtro_cerradas">Cerradas</string>
+    <string name="admin_empty_encuestas">No hay consultas registradas para este filtro.</string>
+    <string name="admin_empty_estudiantes">No se encontraron estudiantes en el padrón.</string>
+    <string name="admin_estudiantes_por_escuela">Estudiantes por Escuela Profesional</string>
+    <string name="admin_actas_por_consulta">Actas de auditoría por consulta</string>
+    <string name="admin_empty_auditoria">No hay consultas disponibles para auditar.</string>
+    <string name="admin_fab_nueva_consulta">Nueva consulta</string>
+
+    <!-- activity_admin_editar_encuesta.xml -->
+    <string name="admin_subtitulo_editor">Configuración integral de padrón y preguntas</string>
+    <string name="admin_seccion_datos_generales">1. Datos generales y acceso</string>
+    <string name="admin_hint_titulo">Título de la consulta (*)</string>
+    <string name="admin_hint_descripcion">Descripción u objetivo (*)</string>
+    <string name="admin_label_categoria">Categoría (*)</string>
+    <string name="admin_categoria_academica">Académica</string>
+    <string name="admin_categoria_satisfaccion">Satisfacción</string>
+    <string name="admin_categoria_votacion">Votación</string>
+    <string name="admin_categoria_general">General</string>
+    <string name="admin_label_escuela_carreras">Escuela Profesional UNAMAD (12 carreras)</string>
+    <string name="admin_label_padron_codigos">Padrón de códigos (opcional)</string>
+    <string name="admin_hint_codigos">Pega códigos separados por coma o salto de línea</string>
+    <string name="admin_btn_pegar_portapapeles">Pegar portapapeles</string>
+    <string name="admin_btn_limpiar">Limpiar</string>
+    <string name="admin_label_consulta_sufragio">Consulta abierta a sufragio</string>
+    <string name="admin_desc_consulta_sufragio">Desactiva para cerrar o pausar la recepción de votos.</string>
+    <string name="admin_label_ventana_votacion">Ventana de votación (opcional)</string>
+    <string name="admin_desc_ventana_votacion">Si defines fechas, solo se podrá votar dentro del rango.</string>
+    <string name="admin_btn_apertura">Apertura</string>
+    <string name="admin_btn_cierre">Cierre</string>
+    <string name="admin_btn_limpiar_ventana">Limpiar ventana</string>
+    <string name="admin_hint_enunciado">Enunciado de la pregunta (*)</string>
+    <string name="admin_tipo_unica">Selección única</string>
+    <string name="admin_tipo_multiple">Opción múltiple</string>
+    <string name="admin_label_alternativas">Alternativas (mínimo 2)</string>
+    <string name="admin_btn_anadir_alternativa">Añadir otra alternativa</string>
+    <string name="admin_btn_cancelar">Cancelar</string>
+    <string name="admin_sin_preguntas">Aún no has agregado preguntas. Añade al menos una antes de guardar.</string>
+
+    <!-- dialog_editar_estudiante.xml -->
+    <string name="admin_hint_nombre_completo">Nombre completo (*)</string>
+    <string name="admin_hint_codigo_universitario">Código universitario</string>
+    <string name="admin_label_escuela">Escuela Profesional UNAMAD</string>
+
+    <!-- item_admin_alternativa_input.xml -->
+    <string name="admin_hint_alternativa">Alternativa</string>
+    <string name="admin_desc_eliminar_alternativa">Eliminar alternativa</string>
+
+    <!-- item_admin_encuesta.xml -->
+    <string name="admin_btn_editar">Editar</string>
+    <string name="admin_desc_mas_acciones">Más acciones</string>
+
+    <!-- item_admin_estudiante.xml -->
+    <string name="admin_btn_copiar_codigo">Copiar código</string>
+    <string name="admin_btn_copiar_uid">Copiar UID</string>
+    <string name="admin_btn_editar_perfil">Editar perfil</string>
+    <string name="admin_btn_eliminar_perfil">Eliminar perfil</string>
+
+    <!-- item_admin_pregunta.xml -->
+    <string name="admin_btn_quitar">Quitar</string>
+
+    <!-- item_admin_votante.xml -->
+    <string name="admin_btn_anular">Anular</string>
+
+    <!-- menu_admin_bottom.xml -->
+    <string name="admin_nav_encuestas">Encuestas</string>
+    <string name="admin_nav_estudiantes">Estudiantes</string>
+    <!-- Textos de interfaz que el código solo sustituye en algunos casos -->
+    <string name="admin_txt_tv_titulo_editor">Nueva consulta</string>
+    <string name="admin_txt_tv_edit_contador_codigos">Abierta a todos</string>
+    <string name="admin_txt_tv_edit_ventana_resumen">Sin ventana: votación siempre abierta mientras esté activa.</string>
+    <string name="admin_txt_tv_titulo_form_pregunta_admin">2. Agregar pregunta y alternativas</string>
+    <string name="admin_txt_btn_guardar_pregunta_en_lista">Agregar pregunta</string>
+    <string name="admin_txt_tv_resumen_preguntas_admin">Preguntas configuradas (0)</string>
+    <string name="admin_txt_btn_guardar_encuesta_completa">Guardar consulta completa</string>
+    <string name="admin_txt_tv_auditoria_titulo">Cargando auditoría...</string>
+    <string name="admin_txt_tv_auditoria_meta">Desliza hacia abajo para actualizar auditoría</string>
+</resources>

@@ -4,10 +4,15 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.graphics.Typeface
 import android.os.Bundle
+import android.text.SpannableString
+import android.text.style.ForegroundColorSpan
+import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.ArrayAdapter
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.Spinner
 import android.widget.TextView
@@ -15,7 +20,10 @@ import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.widget.PopupMenu
 import androidx.core.content.ContextCompat
+import androidx.core.content.res.ResourcesCompat
+import androidx.core.widget.NestedScrollView
 import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -31,6 +39,7 @@ import com.google.android.material.floatingactionbutton.ExtendedFloatingActionBu
 import com.google.android.material.progressindicator.LinearProgressIndicator
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
+import java.util.Locale
 import kotlinx.coroutines.launch
 
 class AdminDashboardActivity : AppCompatActivity() {
@@ -45,6 +54,7 @@ class AdminDashboardActivity : AppCompatActivity() {
     private lateinit var tvKpiEstudiantes: TextView
     private lateinit var pbCargaDashboard: LinearProgressIndicator
     private lateinit var etBuscarAdmin: TextInputEditText
+    private lateinit var tilBuscarAdmin: TextInputLayout
 
     private lateinit var llTabEncuestas: LinearLayout
     private lateinit var cgFiltroEncuestasAdmin: ChipGroup
@@ -63,6 +73,7 @@ class AdminDashboardActivity : AppCompatActivity() {
 
     private lateinit var bottomNavAdmin: BottomNavigationView
     private lateinit var fabNuevaEncuesta: ExtendedFloatingActionButton
+    private lateinit var scrollAdminDashboard: NestedScrollView
 
     private val viewModel: AdminDashboardViewModel by viewModels()
     private var ultimoEstado: AdminDashboardUiState = AdminDashboardUiState()
@@ -127,6 +138,7 @@ class AdminDashboardActivity : AppCompatActivity() {
         tvKpiEstudiantes = findViewById(R.id.tvKpiEstudiantes)
         pbCargaDashboard = findViewById(R.id.pbCargaDashboard)
         etBuscarAdmin = findViewById(R.id.etBuscarAdmin)
+        tilBuscarAdmin = findViewById(R.id.tilBuscarAdmin)
 
         llTabEncuestas = findViewById(R.id.llTabEncuestas)
         cgFiltroEncuestasAdmin = findViewById(R.id.cgFiltroEncuestasAdmin)
@@ -145,12 +157,14 @@ class AdminDashboardActivity : AppCompatActivity() {
 
         bottomNavAdmin = findViewById(R.id.bottomNavAdmin)
         fabNuevaEncuesta = findViewById(R.id.fabNuevaEncuesta)
+        scrollAdminDashboard = findViewById(R.id.scrollAdminDashboard)
 
         swipeRefreshAdmin.setColorSchemeResources(R.color.accent, R.color.admin_gold)
 
         val nombre = AdminRepository.currentDisplayName()
         val email = AdminRepository.currentEmail()
-        tvAdminSesion.text = if (email.isNotBlank()) "$nombre • $email" else nombre
+        // Una sola línea legible: el correo identifica la sesión; el nombre solo si no hay correo.
+        tvAdminSesion.text = email.ifBlank { nombre }
 
         val oscuro = esModoOscuroActivo()
         btnTemaAdmin.icon = ContextCompat.getDrawable(
@@ -211,14 +225,26 @@ class AdminDashboardActivity : AppCompatActivity() {
         fabNuevaEncuesta.setOnClickListener {
             startActivity(Intent(this, AdminEditarEncuestaActivity::class.java))
         }
+
+        scrollAdminDashboard.setOnScrollChangeListener(NestedScrollView.OnScrollChangeListener { _, _, scrollY, _, oldScrollY ->
+            if (scrollY > oldScrollY + 8) fabNuevaEncuesta.shrink()
+            else if (scrollY < oldScrollY - 8) fabNuevaEncuesta.extend()
+        })
     }
 
     private fun actualizarTabVisible(itemId: Int) {
+        tilBuscarAdmin.hint = when (itemId) {
+            R.id.nav_estudiantes -> "Buscar por nombre, código, escuela o correo"
+            R.id.nav_auditoria -> "Buscar consulta a auditar"
+            else -> "Buscar consulta, categoría o creador"
+        }
+
         llTabEncuestas.visibility = if (itemId == R.id.nav_encuestas) View.VISIBLE else View.GONE
         llTabEstudiantes.visibility = if (itemId == R.id.nav_estudiantes) View.VISIBLE else View.GONE
         llTabAuditoria.visibility = if (itemId == R.id.nav_auditoria) View.VISIBLE else View.GONE
 
         if (itemId == R.id.nav_encuestas) {
+            fabNuevaEncuesta.extend()
             fabNuevaEncuesta.show()
         } else {
             fabNuevaEncuesta.hide()
@@ -283,11 +309,9 @@ class AdminDashboardActivity : AppCompatActivity() {
             val tvCreador = card.findViewById<TextView>(R.id.tvEncuestaCreador)
             val tvMetrics = card.findViewById<TextView>(R.id.tvEncuestaMetrics)
 
-            val btnToggle = card.findViewById<MaterialButton>(R.id.btnEncuestaToggle)
             val btnEditar = card.findViewById<MaterialButton>(R.id.btnEncuestaEditar)
             val btnAuditoria = card.findViewById<MaterialButton>(R.id.btnEncuestaAuditoria)
-            val btnReiniciar = card.findViewById<MaterialButton>(R.id.btnEncuestaReiniciar)
-            val btnEliminar = card.findViewById<MaterialButton>(R.id.btnEncuestaEliminar)
+            val btnMas = card.findViewById<MaterialButton>(R.id.btnEncuestaMas)
 
             tvCategoria.text = enc.categoria.ifBlank { "General" }
             tvRestriccion.text = enc.etiquetaRestriccion()
@@ -296,36 +320,18 @@ class AdminDashboardActivity : AppCompatActivity() {
             val creador = enc.creadorNombre.ifBlank { "Administrador" }
             val fecha = enc.fechaCreacion.ifBlank { "Sin fecha" }
             tvCreador.text = "Creador: $creador • $fecha"
-            tvMetrics.text = "${enc.totalPreguntas} Preguntas  •  ${enc.totalVotos} Votos reales"
+            val textoPreguntas = if (enc.totalPreguntas == 1) "1 pregunta" else "${enc.totalPreguntas} preguntas"
+            val textoVotos = if (enc.totalVotos == 1) "1 voto" else "${enc.totalVotos} votos"
+            tvMetrics.text = "$textoPreguntas · $textoVotos"
 
             if (enc.activa) {
                 tvEstado.text = "Activa"
                 tvEstado.setBackgroundResource(R.drawable.bg_badge_active)
                 tvEstado.setTextColor(ContextCompat.getColor(this, R.color.success))
-                btnToggle.text = "Cerrar"
             } else {
                 tvEstado.text = "Cerrada"
                 tvEstado.setBackgroundResource(R.drawable.bg_badge_closed)
                 tvEstado.setTextColor(ContextCompat.getColor(this, R.color.danger))
-                btnToggle.text = "Activar"
-            }
-
-            btnToggle.setOnClickListener {
-                val nuevoEstado = !enc.activa
-                pbCargaDashboard.visibility = View.VISIBLE
-                viewModel.cambiarEstado(enc.id, nuevoEstado) { ok, err ->
-                    if (isFinishing || isDestroyed) return@cambiarEstado
-                    if (ok) {
-                        Toast.makeText(
-                            this,
-                            if (nuevoEstado) "Encuesta activada." else "Encuesta cerrada.",
-                            Toast.LENGTH_SHORT
-                        ).show()
-                    } else {
-                        pbCargaDashboard.visibility = View.GONE
-                        Toast.makeText(this, err ?: "No se pudo cambiar estado.", Toast.LENGTH_LONG).show()
-                    }
-                }
             }
 
             btnEditar.setOnClickListener {
@@ -340,55 +346,119 @@ class AdminDashboardActivity : AppCompatActivity() {
                 abrirAuditoria(enc.id)
             }
 
-            btnReiniciar.setOnClickListener {
-                MaterialAlertDialogBuilder(this)
-                    .setTitle("Reiniciar Votos")
-                    .setMessage("¿Seguro que deseas eliminar los ${enc.totalVotos} votos de «${enc.titulo}» y poner sus contadores en 0?")
-                    .setPositiveButton("Reiniciar") { _, _ ->
-                        pbCargaDashboard.visibility = View.VISIBLE
-                        viewModel.reiniciarVotos(enc.id) { ok, err ->
-                            if (isFinishing || isDestroyed) return@reiniciarVotos
-                            if (ok) {
-                                Toast.makeText(this, "Votos reiniciados en 0.", Toast.LENGTH_SHORT).show()
-                            } else {
-                                pbCargaDashboard.visibility = View.GONE
-                                Toast.makeText(this, err ?: "Error al reiniciar votos.", Toast.LENGTH_LONG).show()
-                            }
-                        }
+            btnMas.setOnClickListener { v ->
+                val popup = PopupMenu(this, v)
+                popup.menu.add(
+                    0,
+                    MENU_ENCUESTA_CAMBIAR_ESTADO,
+                    1,
+                    if (enc.activa) "Cerrar consulta" else "Activar consulta"
+                )
+                popup.menu.add(0, MENU_ENCUESTA_REINICIAR_VOTOS, 2, "Reiniciar votos")
+                val tituloEliminar = SpannableString("Eliminar consulta").apply {
+                    setSpan(
+                        ForegroundColorSpan(ContextCompat.getColor(this@AdminDashboardActivity, R.color.danger)),
+                        0,
+                        length,
+                        0
+                    )
+                }
+                popup.menu.add(0, MENU_ENCUESTA_ELIMINAR, 3, tituloEliminar)
+                popup.setOnMenuItemClickListener { item ->
+                    when (item.itemId) {
+                        MENU_ENCUESTA_CAMBIAR_ESTADO -> cambiarEstadoEncuesta(enc)
+                        MENU_ENCUESTA_REINICIAR_VOTOS -> confirmarReiniciarVotos(enc)
+                        MENU_ENCUESTA_ELIMINAR -> confirmarEliminarEncuesta(enc)
                     }
-                    .setNegativeButton("Cancelar", null)
-                    .show()
-            }
-
-            btnEliminar.setOnClickListener {
-                MaterialAlertDialogBuilder(this)
-                    .setTitle("Eliminar Encuesta")
-                    .setMessage("Esta acción eliminará permanentemente «${enc.titulo}» y toda su subcolección de votos. ¿Continuar?")
-                    .setPositiveButton("Eliminar") { _, _ ->
-                        pbCargaDashboard.visibility = View.VISIBLE
-                        viewModel.eliminarEncuesta(enc.id) { ok, err ->
-                            if (isFinishing || isDestroyed) return@eliminarEncuesta
-                            if (ok) {
-                                Toast.makeText(this, "Encuesta eliminada.", Toast.LENGTH_SHORT).show()
-                            } else {
-                                pbCargaDashboard.visibility = View.GONE
-                                Toast.makeText(this, err ?: "Error al eliminar encuesta.", Toast.LENGTH_LONG).show()
-                            }
-                        }
-                    }
-                    .setNegativeButton("Cancelar", null)
-                    .show()
+                    true
+                }
+                popup.show()
             }
 
             llListaEncuestasAdmin.addView(card)
         }
     }
 
+    private fun cambiarEstadoEncuesta(enc: Encuesta) {
+        if (enc.activa) {
+            MaterialAlertDialogBuilder(this)
+                .setTitle("Cerrar consulta")
+                .setMessage("«${enc.titulo}» dejará de recibir votos. Podrás reactivarla cuando quieras.")
+                .setPositiveButton("Cerrar") { _, _ -> ejecutarCambioEstadoEncuesta(enc) }
+                .setNegativeButton("Cancelar", null)
+                .show()
+        } else {
+            ejecutarCambioEstadoEncuesta(enc)
+        }
+    }
+
+    private fun ejecutarCambioEstadoEncuesta(enc: Encuesta) {
+        val nuevoEstado = !enc.activa
+        pbCargaDashboard.visibility = View.VISIBLE
+        viewModel.cambiarEstado(enc.id, nuevoEstado) { ok, err ->
+            if (isFinishing || isDestroyed) return@cambiarEstado
+            if (ok) {
+                Toast.makeText(
+                    this,
+                    if (nuevoEstado) "Encuesta activada." else "Encuesta cerrada.",
+                    Toast.LENGTH_SHORT
+                ).show()
+            } else {
+                pbCargaDashboard.visibility = View.GONE
+                Toast.makeText(this, err ?: "No se pudo cambiar estado.", Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+
+    private fun confirmarReiniciarVotos(enc: Encuesta) {
+        MaterialAlertDialogBuilder(this)
+            .setTitle("Reiniciar Votos")
+            .setMessage("¿Seguro que deseas eliminar los ${enc.totalVotos} votos de «${enc.titulo}» y poner sus contadores en 0?")
+            .setPositiveButton("Reiniciar") { _, _ ->
+                pbCargaDashboard.visibility = View.VISIBLE
+                viewModel.reiniciarVotos(enc.id) { ok, err ->
+                    if (isFinishing || isDestroyed) return@reiniciarVotos
+                    if (ok) {
+                        Toast.makeText(this, "Votos reiniciados en 0.", Toast.LENGTH_SHORT).show()
+                    } else {
+                        pbCargaDashboard.visibility = View.GONE
+                        Toast.makeText(this, err ?: "Error al reiniciar votos.", Toast.LENGTH_LONG).show()
+                    }
+                }
+            }
+            .setNegativeButton("Cancelar", null)
+            .show()
+    }
+
+    private fun confirmarEliminarEncuesta(enc: Encuesta) {
+        MaterialAlertDialogBuilder(this)
+            .setTitle("Eliminar Encuesta")
+            .setMessage("Esta acción eliminará permanentemente «${enc.titulo}» y toda su subcolección de votos. ¿Continuar?")
+            .setPositiveButton("Eliminar") { _, _ ->
+                pbCargaDashboard.visibility = View.VISIBLE
+                viewModel.eliminarEncuesta(enc.id) { ok, err ->
+                    if (isFinishing || isDestroyed) return@eliminarEncuesta
+                    if (ok) {
+                        Toast.makeText(this, "Encuesta eliminada.", Toast.LENGTH_SHORT).show()
+                    } else {
+                        pbCargaDashboard.visibility = View.GONE
+                        Toast.makeText(this, err ?: "Error al eliminar encuesta.", Toast.LENGTH_LONG).show()
+                    }
+                }
+            }
+            .setNegativeButton("Cancelar", null)
+            .show()
+    }
+
     private fun renderizarEstudiantes() {
         val filtrados = ultimoEstado.estudiantesFiltrados
+        val total = ultimoEstado.estudiantes.size
 
-        tvResumenEstudiantes.text =
-            "Mostrando ${filtrados.size} de ${ultimoEstado.estudiantes.size} estudiantes en Firestore"
+        tvResumenEstudiantes.text = if (filtrados.size == total) {
+            if (total == 1) "1 estudiante registrado" else "$total estudiantes registrados"
+        } else {
+            "${filtrados.size} de $total estudiantes"
+        }
 
         llListaEstudiantesAdmin.removeAllViews()
         if (filtrados.isEmpty()) {
@@ -412,7 +482,7 @@ class AdminDashboardActivity : AppCompatActivity() {
             val btnEditar = card.findViewById<MaterialButton>(R.id.btnEstEditar)
             val btnEliminar = card.findViewById<MaterialButton>(R.id.btnEstEliminar)
 
-            tvNombre.text = est.nombre.ifBlank { "Sin nombre registrado" }
+            tvNombre.text = if (est.nombre.isBlank()) "Sin nombre registrado" else formatoTitulo(est.nombre)
             val codigo = est.codigoUniversitario.trim()
             tvCodigo.text = codigo.ifBlank { "SIN CÓDIGO" }
             tvCarrera.text = est.carrera.ifBlank { "Escuela Profesional no especificada" }
@@ -455,6 +525,22 @@ class AdminDashboardActivity : AppCompatActivity() {
 
             llListaEstudiantesAdmin.addView(card)
         }
+    }
+
+    private fun formatoTitulo(s: String): String {
+        val conectores = setOf("de", "del", "la", "las", "los", "y")
+        return s.lowercase(Locale("es"))
+            .split(" ")
+            .mapIndexed { index, palabra ->
+                when {
+                    palabra.isEmpty() -> palabra
+                    index > 0 && palabra in conectores -> palabra
+                    else -> palabra.replaceFirstChar { caracter ->
+                        if (caracter.isLowerCase()) caracter.titlecase(Locale("es")) else caracter.toString()
+                    }
+                }
+            }
+            .joinToString(" ")
     }
 
     private fun mostrarDialogoEditarEstudiante(est: UsuarioPerfil) {
@@ -582,6 +668,17 @@ class AdminDashboardActivity : AppCompatActivity() {
                 }
                 isClickable = true
                 isFocusable = true
+
+                val atributoRipple = TypedValue()
+                this@AdminDashboardActivity.theme.resolveAttribute(
+                    android.R.attr.selectableItemBackground,
+                    atributoRipple,
+                    true
+                )
+                foreground = ContextCompat.getDrawable(
+                    this@AdminDashboardActivity,
+                    atributoRipple.resourceId
+                )
             }
 
             val textos = LinearLayout(this).apply {
@@ -595,37 +692,45 @@ class AdminDashboardActivity : AppCompatActivity() {
                 }
             }
 
+            val fuenteSerif = ResourcesCompat.getFont(this@AdminDashboardActivity, R.font.votaapp_serif)
             val tvTit = TextView(this).apply {
                 text = enc.titulo
-                textSize = 15f
-                typeface = android.graphics.Typeface.create("serif", android.graphics.Typeface.BOLD)
+                setTypeface(fuenteSerif, Typeface.BOLD)
+                setTextSize(
+                    TypedValue.COMPLEX_UNIT_PX,
+                    resources.getDimension(R.dimen.texto_title_small)
+                )
                 setTextColor(ContextCompat.getColor(this@AdminDashboardActivity, R.color.text_primary))
             }
             val estadoStr = if (enc.activa) "Activa" else "Cerrada"
             val tvSub = TextView(this).apply {
                 text = "$estadoStr • ${enc.etiquetaRestriccion()} • ${enc.totalVotos} votos"
-                textSize = 12f
+                setTextSize(
+                    TypedValue.COMPLEX_UNIT_PX,
+                    resources.getDimension(R.dimen.texto_label)
+                )
                 fontFeatureSettings = "tnum"
                 setTextColor(ContextCompat.getColor(this@AdminDashboardActivity, R.color.text_secondary))
             }
             textos.addView(tvTit)
             textos.addView(tvSub)
 
-            val btnIr = MaterialButton(this).apply {
-                text = "Auditar"
-                textSize = 12f
-                minHeight = (48 * resources.displayMetrics.density).toInt()
-                cornerRadius = (10 * resources.displayMetrics.density).toInt()
-                backgroundTintList = android.content.res.ColorStateList.valueOf(
-                    ContextCompat.getColor(this@AdminDashboardActivity, R.color.primary)
+            val iconoIr = ImageView(this).apply {
+                setImageResource(R.drawable.ic_back)
+                rotation = 180f
+                imageTintList = android.content.res.ColorStateList.valueOf(
+                    ContextCompat.getColor(this@AdminDashboardActivity, R.color.text_muted)
                 )
-                setTextColor(ContextCompat.getColor(this@AdminDashboardActivity, R.color.on_primary))
-                setOnClickListener { abrirAuditoria(enc.id) }
+                contentDescription = null
+                layoutParams = LinearLayout.LayoutParams(
+                    (20 * resources.displayMetrics.density).toInt(),
+                    (20 * resources.displayMetrics.density).toInt()
+                )
             }
 
             row.setOnClickListener { abrirAuditoria(enc.id) }
             row.addView(textos)
-            row.addView(btnIr)
+            row.addView(iconoIr)
             llListaAuditoriaGlobal.addView(row)
         }
     }
@@ -638,14 +743,20 @@ class AdminDashboardActivity : AppCompatActivity() {
         }
         val tvNombre = TextView(this).apply {
             text = carrera
-            textSize = 12.5f
+            setTextSize(
+                TypedValue.COMPLEX_UNIT_PX,
+                resources.getDimension(R.dimen.texto_body_small)
+            )
             setTextColor(ContextCompat.getColor(this@AdminDashboardActivity, R.color.text_secondary))
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         }
         val tvCount = TextView(this).apply {
-            text = "$count est."
-            textSize = 12.5f
-            setTypeface(null, android.graphics.Typeface.BOLD)
+            text = if (count == 1) "1 estudiante" else "$count estudiantes"
+            setTextSize(
+                TypedValue.COMPLEX_UNIT_PX,
+                resources.getDimension(R.dimen.texto_body_small)
+            )
+            setTypeface(null, Typeface.BOLD)
             setTextColor(ContextCompat.getColor(this@AdminDashboardActivity, R.color.admin_gold))
         }
         row.addView(tvNombre)
@@ -675,5 +786,8 @@ class AdminDashboardActivity : AppCompatActivity() {
     companion object {
         const val EXTRA_ENCUESTA_ID = "extra_encuesta_id"
         private const val KEY_TAB_ACTUAL = "key_tab_actual"
+        private const val MENU_ENCUESTA_CAMBIAR_ESTADO = 1
+        private const val MENU_ENCUESTA_REINICIAR_VOTOS = 2
+        private const val MENU_ENCUESTA_ELIMINAR = 3
     }
 }

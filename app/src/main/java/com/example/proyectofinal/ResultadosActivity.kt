@@ -3,6 +3,7 @@ package com.example.proyectofinal
 import android.animation.ObjectAnimator
 import android.content.Intent
 import android.os.Bundle
+import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.view.animation.DecelerateInterpolator
@@ -10,6 +11,7 @@ import android.widget.*
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.content.res.ResourcesCompat
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.progressindicator.LinearProgressIndicator
@@ -226,8 +228,11 @@ class ResultadosActivity : AppCompatActivity() {
 
             val tvTituloP = TextView(this).apply {
                 text = "${index + 1}. ${pregunta.texto}"
-                textSize = 16f
-                typeface = android.graphics.Typeface.create("serif", android.graphics.Typeface.BOLD)
+                setTextSize(TypedValue.COMPLEX_UNIT_PX, resources.getDimension(R.dimen.texto_title_small))
+                typeface = android.graphics.Typeface.create(
+                    ResourcesCompat.getFont(context, R.font.votaapp_serif),
+                    android.graphics.Typeface.BOLD
+                )
                 setTextColor(ContextCompat.getColor(context, R.color.text_primary))
             }
             cardPregunta.addView(tvTituloP)
@@ -235,7 +240,7 @@ class ResultadosActivity : AppCompatActivity() {
             val tipoTexto = if (pregunta.tipo == "MULTIPLE") "Opción Múltiple" else "Selección Única"
             val tvResumenP = TextView(this).apply {
                 text = "Total votos: ${pe.totalVotosPregunta}  •  $tipoTexto"
-                textSize = 12f
+                setTextSize(TypedValue.COMPLEX_UNIT_PX, resources.getDimension(R.dimen.texto_label))
                 fontFeatureSettings = "tnum"
                 setTextColor(ContextCompat.getColor(context, R.color.text_secondary))
                 setPadding(0, (3 * densidad).toInt(), 0, (10 * densidad).toInt())
@@ -245,7 +250,7 @@ class ResultadosActivity : AppCompatActivity() {
             if (pe.totalVotosPregunta == 0) {
                 val tvVacio = TextView(this).apply {
                     text = "Aún no se registran votos para esta pregunta."
-                    textSize = 12.5f
+                    setTextSize(TypedValue.COMPLEX_UNIT_PX, resources.getDimension(R.dimen.texto_body_small))
                     setTextColor(ContextCompat.getColor(context, R.color.text_muted))
                     setBackgroundResource(R.drawable.bg_surface_tonal)
                     val p = (12 * densidad).toInt()
@@ -293,7 +298,7 @@ class ResultadosActivity : AppCompatActivity() {
 
                 val tvNombreAlt = TextView(this).apply {
                     text = alt.texto
-                    textSize = 13.5f
+                    setTextSize(TypedValue.COMPLEX_UNIT_PX, resources.getDimension(R.dimen.texto_body))
                     setTypeface(null, if (alt.esGanadora) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
                     setTextColor(ContextCompat.getColor(context, R.color.text_primary))
                     layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
@@ -305,7 +310,7 @@ class ResultadosActivity : AppCompatActivity() {
                 if (alt.esGanadora) {
                     val tvBadgeGanadora = TextView(this).apply {
                         text = "Líder"
-                        textSize = 10.5f
+                        setTextSize(TypedValue.COMPLEX_UNIT_PX, resources.getDimension(R.dimen.texto_caption))
                         setTypeface(null, android.graphics.Typeface.BOLD)
                         setTextColor(ContextCompat.getColor(context, R.color.warning))
                         setPadding((7 * densidad).toInt(), (2 * densidad).toInt(), (7 * densidad).toInt(), (2 * densidad).toInt())
@@ -321,7 +326,7 @@ class ResultadosActivity : AppCompatActivity() {
                 val porcentajeFormateado = String.format(Locale.US, "%.1f", alt.porcentaje)
                 val tvVotosAlt = TextView(this).apply {
                     text = "${alt.votos} ($porcentajeFormateado%)"
-                    textSize = 12.5f
+                    setTextSize(TypedValue.COMPLEX_UNIT_PX, resources.getDimension(R.dimen.texto_body_small))
                     fontFeatureSettings = "tnum"
                     setTypeface(null, if (alt.esGanadora) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
                     setTextColor(ContextCompat.getColor(context, if (alt.esGanadora) R.color.warning else R.color.accent))
@@ -370,7 +375,7 @@ class ResultadosActivity : AppCompatActivity() {
         for ((index, item) in listaParticipantes.withIndex()) {
             val tvFila = TextView(this).apply {
                 text = "${index + 1}. ${item.nombre}  •  ${item.fechaVoto}"
-                textSize = 13f
+                setTextSize(TypedValue.COMPLEX_UNIT_PX, resources.getDimension(R.dimen.texto_body_small))
                 setTextColor(ContextCompat.getColor(context, R.color.text_primary))
                 setPadding(0, paddingV, 0, paddingV)
             }

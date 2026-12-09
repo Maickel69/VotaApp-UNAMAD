@@ -2,21 +2,22 @@
 <!-- Estado vacío de MainActivity (ítem del RecyclerView) -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/llEstadoVacio"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
     android:gravity="center_horizontal"
     android:background="@drawable/bg_card"
-    android:padding="24dp">
+    android:padding="@dimen/espacio_6">
 
     <TextView
         android:id="@+id/tvSinEncuestas"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="No se encontraron consultas con los filtros actuales."
+        android:text="@string/acc_txt_tv_sin_encuestas"
         android:textAlignment="center"
-        android:textSize="14sp"
+        android:textSize="@dimen/texto_body"
         android:lineSpacingExtra="2dp"
         android:textColor="@color/text_secondary"
         android:layout_marginBottom="14dp" />
@@ -27,8 +28,8 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:minHeight="48dp"
-        android:text="Mostrar todas las consultas"
-        android:textSize="13sp"
+        android:text="@string/acc_btn_mostrar_todas"
+        android:textSize="@dimen/texto_body_small"
         android:textStyle="bold"
         app:cornerRadius="12dp"
         android:visibility="gone" />
@@ -39,8 +40,8 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:minHeight="48dp"
-        android:text="Cargar consultas institucionales demo"
-        android:textSize="13sp"
+        android:text="@string/acc_btn_cargar_demo"
+        android:textSize="@dimen/texto_body_small"
         android:textStyle="bold"
         app:cornerRadius="12dp" />
 </LinearLayout>

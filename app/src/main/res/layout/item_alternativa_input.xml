@@ -5,7 +5,7 @@
     android:layout_height="wrap_content"
     android:orientation="horizontal"
     android:gravity="center_vertical"
-    android:layout_marginBottom="8dp">
+    android:layout_marginBottom="@dimen/espacio_2">
 
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/tilAlternativaItem"
@@ -13,7 +13,7 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
-        android:hint="Alternativa"
+        android:hint="@string/vot_hint_alternativa"
         app:boxCornerRadiusTopStart="12dp"
         app:boxCornerRadiusTopEnd="12dp"
         app:boxCornerRadiusBottomStart="12dp"
@@ -25,7 +25,7 @@
             android:layout_height="wrap_content"
             android:inputType="textCapSentences"
             android:imeOptions="actionNext"
-            android:textSize="14sp"
+            android:textSize="@dimen/texto_body"
             android:textColor="@color/text_primary" />
     </com.google.android.material.textfield.TextInputLayout>
 
@@ -33,9 +33,9 @@
         android:id="@+id/btnEliminarAlternativa"
         android:layout_width="48dp"
         android:layout_height="48dp"
-        android:layout_marginStart="4dp"
+        android:layout_marginStart="@dimen/espacio_1"
         android:background="?attr/selectableItemBackgroundBorderless"
         android:src="@drawable/ic_close"
-        android:contentDescription="Eliminar alternativa"
+        android:contentDescription="@string/vot_eliminar_alternativa"
         android:visibility="gone" />
 </LinearLayout>

@@ -45,4 +45,13 @@
     <color name="text_primary">#111A16</color>     <!-- Tinta Carbón Botánico (>15:1) -->
     <color name="text_secondary">#43534B</color>   <!-- Texto Secundario (>7.5:1) -->
     <color name="text_muted">#66776E</color>       <!-- Metadatos / Pistas (>4.6:1) -->
+    <!-- Paleta de gráficos (8 tonos distinguibles; el 1 coincide con primary) -->
+    <color name="grafico_1">#0B6E4F</color>
+    <color name="grafico_2">#0F5E78</color>
+    <color name="grafico_3">#4D7C0F</color>
+    <color name="grafico_4">#2563EB</color>
+    <color name="grafico_5">#B45309</color>
+    <color name="grafico_6">#9F1239</color>
+    <color name="grafico_7">#6D28D9</color>
+    <color name="grafico_8">#57534E</color>
 </resources>
