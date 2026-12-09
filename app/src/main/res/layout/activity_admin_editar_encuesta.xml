@@ -475,6 +475,16 @@
                     android:padding="18dp">
 
                     <TextView
+                        android:id="@+id/tvAvisoPreguntasBloqueadas"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/admin_aviso_preguntas_bloqueadas"
+                        android:textAppearance="@style/TextAppearance.VotaApp.BodySmall"
+                        android:textColor="@color/text_secondary"
+                        android:visibility="gone"
+                        android:layout_marginBottom="@dimen/espacio_3" />
+
+                    <TextView
                         android:id="@+id/tvTituloFormPreguntaAdmin"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"

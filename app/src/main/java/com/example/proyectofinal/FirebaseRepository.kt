@@ -2,7 +2,7 @@ package com.example.proyectofinal
 
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
-import com.google.firebase.firestore.AggregateSource
+import com.google.firebase.firestore.CollectionReference
 import com.google.firebase.firestore.DocumentReference
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestoreException
@@ -28,7 +28,11 @@ object FirebaseRepository {
     private const val COL_CODIGOS = "codigos_registrados"
     private const val COL_ENCUESTAS = "encuestas"
     private const val SUB_VOTOS = "votos"
+    private const val SUB_PAPELETAS = "papeletas"
     private const val MAX_BATCH_OPS = 450
+
+    /** Se lanza dentro de la transacción de voto para abortarla con un mensaje claro. */
+    private class VotoRechazadoException(mensaje: String) : Exception(mensaje)
 
     fun currentUid(): String? = auth.currentUser?.uid
 
@@ -56,7 +60,10 @@ object FirebaseRepository {
 
         fun construirData(snapActual: DocumentSnapshot, codigoFinal: String): HashMap<String, Any> {
             val fechaReg = snapActual.getLong("fechaRegistro") ?: System.currentTimeMillis()
-            val carreraFinal = carrera?.trim()?.ifBlank { null } ?: snapActual.getString("carrera") ?: ""
+            // La carrera solo puede fijarse una vez; después únicamente un admin puede corregirla.
+            val carreraActual = snapActual.getString("carrera") ?: ""
+            val carreraRecibida = carrera?.trim()?.ifBlank { null }
+            val carreraFinal = if (carreraActual.isNotBlank()) carreraActual else carreraRecibida ?: ""
             return hashMapOf(
                 "uid" to uid,
                 "nombre" to nombre.trim().ifEmpty { "Usuario UNAMAD" },
@@ -134,21 +141,8 @@ object FirebaseRepository {
                     onComplete(false, "Ingresa un código universitario válido (4 a 20 caracteres alfanuméricos, sin espacios).")
                     return@addOnSuccessListener
                 }
-                // Compatibilidad durante la migración: aún puede haber códigos solo en users/.
-                db.collection(COL_USERS)
-                    .whereEqualTo("codigoUniversitario", codNormalizado)
-                    .get()
-                    .addOnSuccessListener { querySnap ->
-                        val ocupadoPorOtro = querySnap.documents.any { it.id != uid }
-                        if (ocupadoPorOtro) {
-                            onComplete(false, "El código universitario $codNormalizado ya está registrado por otro estudiante.")
-                        } else {
-                            reservarCodigoYGuardar(snap, codNormalizado)
-                        }
-                    }
-                    .addOnFailureListener { e ->
-                        onComplete(false, "No se pudo verificar disponibilidad del código: ${e.localizedMessage}")
-                    }
+                // La unicidad del código la garantiza la reserva atómica en codigos_registrados.
+                reservarCodigoYGuardar(snap, codNormalizado)
             } else {
                 procederGuardado(snap, "")
             }
@@ -198,31 +192,9 @@ object FirebaseRepository {
                     return@addOnSuccessListener
                 }
 
-                // Contar votos con AggregateQuery: el servidor cuenta sin descargar los documentos.
-                // Nota: count() respeta las reglas; si votos pasa a ser privado, habrá que leer
-                // el agregado resumen/conteo en su lugar.
-                var pendientes = todas.size
-                var totalVotosGlobal = 0
-
-                for (enc in todas) {
-                    db.collection(COL_ENCUESTAS).document(enc.id)
-                        .collection(SUB_VOTOS).count().get(AggregateSource.SERVER)
-                        .addOnSuccessListener { agg ->
-                            val conteo = agg.count.toInt()
-                            enc.totalVotos = conteo
-                            totalVotosGlobal += conteo
-                            pendientes--
-                            if (pendientes == 0) {
-                                entregarListaFiltrada(todas, filtro, totalVotosGlobal, onResult)
-                            }
-                        }
-                        .addOnFailureListener {
-                            pendientes--
-                            if (pendientes == 0) {
-                                entregarListaFiltrada(todas, filtro, totalVotosGlobal, onResult)
-                            }
-                        }
-                }
+                // totalVotos vive en el documento de la encuesta: no hace falta contar votos.
+                val totalVotosGlobal = todas.sumOf { it.totalVotos }
+                entregarListaFiltrada(todas, filtro, totalVotosGlobal, onResult)
             }
             .addOnFailureListener { e ->
                 onResult(emptyList(), Triple(0, 0, 0), e.localizedMessage)
@@ -250,14 +222,7 @@ object FirebaseRepository {
             .addOnSuccessListener { doc ->
                 val data = doc.data
                 if (doc.exists() && data != null) {
-                    val enc = parsearEncuesta(doc.id, data)
-                    db.collection(COL_ENCUESTAS).document(encuestaId)
-                        .collection(SUB_VOTOS).count().get(AggregateSource.SERVER)
-                        .addOnSuccessListener { agg ->
-                            enc.totalVotos = agg.count.toInt()
-                            onResult(enc)
-                        }
-                        .addOnFailureListener { onResult(enc) }
+                    onResult(parsearEncuesta(doc.id, data))
                 } else {
                     onResult(null)
                 }
@@ -281,7 +246,7 @@ object FirebaseRepository {
         }
         val fecha = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()).format(Date())
         val docRef = db.collection(COL_ENCUESTAS).document()
-        val data = hashMapOf(
+        val data: HashMap<String, Any> = hashMapOf(
             "titulo" to titulo.trim(),
             "descripcion" to descripcion.trim(),
             "categoria" to categoria,
@@ -291,6 +256,8 @@ object FirebaseRepository {
             "creadorNombre" to currentDisplayName(),
             "carreraRestringida" to carreraRestringida.ifBlank { "TODAS" },
             "codigosPermitidos" to codigosPermitidos.trim(),
+            "codigosPermitidosLista" to CatalogoUnamad.extraerCodigosDesdeTexto(codigosPermitidos),
+            "totalVotos" to 0L,
             "preguntas" to emptyList<Map<String, Any>>()
         )
         docRef.set(data)
@@ -314,7 +281,8 @@ object FirebaseRepository {
             "categoria" to categoria,
             "activa" to activa,
             "carreraRestringida" to carreraRestringida.ifBlank { "TODAS" },
-            "codigosPermitidos" to codigosPermitidos.trim()
+            "codigosPermitidos" to codigosPermitidos.trim(),
+            "codigosPermitidosLista" to CatalogoUnamad.extraerCodigosDesdeTexto(codigosPermitidos)
         )
         db.collection(COL_ENCUESTAS).document(encuestaId).update(updates)
             .addOnSuccessListener { onComplete(true, null) }
@@ -339,9 +307,21 @@ object FirebaseRepository {
                 }
             )
         }
-        db.collection(COL_ENCUESTAS).document(encuestaId)
-            .update("preguntas", listaSerializada)
-            .addOnSuccessListener { onComplete(true, null) }
+        db.collection(COL_ENCUESTAS).document(encuestaId).get()
+            .addOnSuccessListener { doc ->
+                val totalVotos = doc.getLong("totalVotos") ?: 0L
+                if (doc.exists() && totalVotos > 0L) {
+                    onComplete(
+                        false,
+                        "No se pueden modificar las preguntas: la encuesta ya tiene votos. Reinicia los votos primero."
+                    )
+                    return@addOnSuccessListener
+                }
+                db.collection(COL_ENCUESTAS).document(encuestaId)
+                    .update("preguntas", listaSerializada)
+                    .addOnSuccessListener { onComplete(true, null) }
+                    .addOnFailureListener { e -> onComplete(false, e.localizedMessage) }
+            }
             .addOnFailureListener { e -> onComplete(false, e.localizedMessage) }
     }
 
@@ -464,24 +444,82 @@ object FirebaseRepository {
             onComplete(false, "Sesión no iniciada.")
             return
         }
-        val fechaVoto = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()).format(Date())
-        val votoRef = db.collection(COL_ENCUESTAS).document(encuestaId)
-            .collection(SUB_VOTOS).document(uid)
+        val encuestaRef = db.collection(COL_ENCUESTAS).document(encuestaId)
+        val votoRef = encuestaRef.collection(SUB_VOTOS).document(uid)
+        val nombreParticipante = participante.trim()
 
-        val data = hashMapOf(
-            "uid" to uid,
-            "participante" to participante.trim(),
-            "fechaVoto" to fechaVoto,
-            "respuestas" to respuestasPorPregunta
-        )
-        votoRef.set(data)
+        // Un voto son tres escrituras atómicas: quién votó, qué se votó y el contador totalVotos.
+        db.runTransaction { tx ->
+            val encuestaSnap = tx.get(encuestaRef)
+            if (!encuestaSnap.exists()) {
+                throw VotoRechazadoException("Encuesta no encontrada.")
+            }
+            if (tx.get(votoRef).exists()) {
+                throw VotoRechazadoException("Ya registraste tu voto en esta encuesta.")
+            }
+
+            val n = (encuestaSnap.getLong("totalVotos") ?: 0L) + 1L
+            tx.set(votoRef, hashMapOf("uid" to uid, "participante" to nombreParticipante))
+            tx.set(
+                encuestaRef.collection(SUB_PAPELETAS).document(n.toString()),
+                hashMapOf("respuestas" to respuestasPorPregunta)
+            )
+            tx.update(encuestaRef, "totalVotos", n)
+            Unit
+        }
             .addOnSuccessListener { onComplete(true, null) }
-            .addOnFailureListener { e -> onComplete(false, e.localizedMessage) }
+            .addOnFailureListener { e ->
+                val causa = generateSequence<Throwable>(e) { it.cause }
+                    .filterIsInstance<VotoRechazadoException>()
+                    .firstOrNull()
+                onComplete(false, causa?.message ?: e.localizedMessage)
+            }
     }
 
     fun reiniciarVotosEncuesta(encuestaId: String, onComplete: (Boolean, String?) -> Unit) {
-        val votosRef = db.collection(COL_ENCUESTAS).document(encuestaId).collection(SUB_VOTOS)
-        votosRef.get()
+        val encuestaRef = db.collection(COL_ENCUESTAS).document(encuestaId)
+        // Primero hay que leer el estado actual: al terminar se restaura `activa`.
+        encuestaRef.get()
+            .addOnSuccessListener { encuestaSnap ->
+                if (!encuestaSnap.exists()) {
+                    onComplete(false, "Encuesta no encontrada.")
+                    return@addOnSuccessListener
+                }
+                val activaPrevia = encuestaSnap.getBoolean("activa") ?: false
+
+                // Las reglas prohíben borrar votos o papeletas con totalVotos > 0.
+                val resetContador = hashMapOf<String, Any>(
+                    "totalVotos" to 0L,
+                    "activa" to false
+                )
+                encuestaRef.update(resetContador)
+                    .addOnSuccessListener {
+                        borrarColeccionEnLotes(encuestaRef.collection(SUB_VOTOS)) { okVotos, errVotos ->
+                            if (!okVotos) {
+                                onComplete(false, errVotos)
+                            } else {
+                                borrarColeccionEnLotes(encuestaRef.collection(SUB_PAPELETAS)) { okPapeletas, errPapeletas ->
+                                    if (!okPapeletas) {
+                                        onComplete(false, errPapeletas)
+                                    } else {
+                                        encuestaRef.update("activa", activaPrevia)
+                                            .addOnSuccessListener { onComplete(true, null) }
+                                            .addOnFailureListener { e -> onComplete(false, e.localizedMessage) }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    .addOnFailureListener { e -> onComplete(false, e.localizedMessage) }
+            }
+            .addOnFailureListener { e -> onComplete(false, e.localizedMessage) }
+    }
+
+    private fun borrarColeccionEnLotes(
+        coleccion: CollectionReference,
+        onComplete: (Boolean, String?) -> Unit
+    ) {
+        coleccion.get()
             .addOnSuccessListener { snap ->
                 if (snap.isEmpty) {
                     onComplete(true, null)
@@ -529,18 +567,14 @@ object FirebaseRepository {
                 }
                 val encuesta = parsearEncuesta(doc.id, data)
 
+                // Solo se leen papeletas (qué se votó): los conteos no dependen de quién votó.
                 db.collection(COL_ENCUESTAS).document(encuestaId)
-                    .collection(SUB_VOTOS).get()
-                    .addOnSuccessListener { vSnap ->
+                    .collection(SUB_PAPELETAS).get()
+                    .addOnSuccessListener { pSnap ->
                         val conteo = HashMap<String, Int>()
-                        val participantes = ArrayList<ParticipanteRegistro>()
 
-                        for (vDoc in vSnap.documents) {
-                            val nombre = vDoc.getString("participante") ?: "Usuario"
-                            val fecha = vDoc.getString("fechaVoto") ?: ""
-                            participantes.add(ParticipanteRegistro(vDoc.id, nombre, fecha))
-
-                            val respMap = vDoc.get("respuestas") as? Map<*, *> ?: continue
+                        for (pDoc in pSnap.documents) {
+                            val respMap = pDoc.get("respuestas") as? Map<*, *> ?: continue
                             for (listaRaw in respMap.values) {
                                 val listaIds = listaRaw as? List<*> ?: continue
                                 for (altIdAny in listaIds) {
@@ -550,7 +584,7 @@ object FirebaseRepository {
                             }
                         }
 
-                        encuesta.totalVotos = participantes.size
+                        encuesta.totalVotos = pSnap.size()
                         val stats = encuesta.preguntas.map { pregunta ->
                             val altsConVotos = pregunta.alternativas.map { alt ->
                                 alt.copy(votos = conteo[alt.id] ?: 0)
@@ -565,7 +599,23 @@ object FirebaseRepository {
                             PreguntaEstadistica(pregunta, totalVotosP, altsEst)
                         }
 
-                        onResult(encuesta, stats, participantes.sortedByDescending { it.fechaVoto }, null)
+                        // La lista de quién votó solo la pueden leer el creador y los admins.
+                        db.collection(COL_ENCUESTAS).document(encuestaId)
+                            .collection(SUB_VOTOS).get()
+                            .addOnSuccessListener { vSnap ->
+                                val participantes = vSnap.documents.map { vDoc ->
+                                    ParticipanteRegistro(
+                                        uid = vDoc.getString("uid") ?: vDoc.id,
+                                        nombre = vDoc.getString("participante") ?: "Usuario",
+                                        fechaVoto = ""
+                                    )
+                                }.sortedBy { it.nombre.lowercase(Locale.getDefault()) }
+                                onResult(encuesta, stats, participantes, null)
+                            }
+                            .addOnFailureListener {
+                                // Estudiante sin permiso para ver el padrón: lista vacía, sin error.
+                                onResult(encuesta, stats, emptyList(), null)
+                            }
                     }
                     .addOnFailureListener { e ->
                         onResult(encuesta, emptyList(), emptyList(), e.localizedMessage)

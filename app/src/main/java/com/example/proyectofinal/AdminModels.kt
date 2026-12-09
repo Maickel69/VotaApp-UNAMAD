@@ -11,6 +11,7 @@ data class VotoAuditoria(
     val uid: String = "",
     val participante: String = "",
     val fechaVoto: String = "",
+    // Campo legado: los votos nuevos no guardan respuestas y la UI no debe mostrarlas.
     val respuestas: Map<String, List<String>> = emptyMap()
 )
 

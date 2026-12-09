@@ -54,6 +54,7 @@ class AdminEditarEncuestaActivity : AppCompatActivity() {
     private lateinit var btnEditLimpiarVentana: MaterialButton
 
     private lateinit var tvTituloFormPreguntaAdmin: TextView
+    private lateinit var tvAvisoPreguntasBloqueadas: TextView
     private lateinit var tilPreguntaTextoAdmin: TextInputLayout
     private lateinit var etPreguntaTextoAdmin: TextInputEditText
     private lateinit var rgPreguntaTipoAdmin: RadioGroup
@@ -76,6 +77,7 @@ class AdminEditarEncuestaActivity : AppCompatActivity() {
     private var indicePreguntaEditando: Int = -1
     private var preguntaIdEditando: String? = null
     private var alternativasExistentesEditando: List<Alternativa> = emptyList()
+    private var preguntasBloqueadas: Boolean = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         aplicarTemaGuardado()
@@ -128,6 +130,7 @@ class AdminEditarEncuestaActivity : AppCompatActivity() {
         btnEditLimpiarVentana = findViewById(R.id.btnEditLimpiarVentana)
 
         tvTituloFormPreguntaAdmin = findViewById(R.id.tvTituloFormPreguntaAdmin)
+        tvAvisoPreguntasBloqueadas = findViewById(R.id.tvAvisoPreguntasBloqueadas)
         tilPreguntaTextoAdmin = findViewById(R.id.tilPreguntaTextoAdmin)
         etPreguntaTextoAdmin = findViewById(R.id.etPreguntaTextoAdmin)
         rgPreguntaTipoAdmin = findViewById(R.id.rgPreguntaTipoAdmin)
@@ -246,8 +249,32 @@ class AdminEditarEncuestaActivity : AppCompatActivity() {
 
             preguntasEnEdicion.clear()
             preguntasEnEdicion.addAll(enc.preguntas)
-            renderizarPreguntas()
+            aplicarBloqueoPreguntas(enc.totalVotos > 0)
         }
+    }
+
+    /**
+     * Con votos registrados, las reglas de Firestore bloquean las preguntas:
+     * se deshabilitan sus campos y botones y se muestra un aviso al administrador.
+     */
+    private fun aplicarBloqueoPreguntas(bloqueado: Boolean) {
+        preguntasBloqueadas = bloqueado
+        tvAvisoPreguntasBloqueadas.visibility = if (bloqueado) View.VISIBLE else View.GONE
+
+        etPreguntaTextoAdmin.isEnabled = !bloqueado
+        rbPreguntaUnica.isEnabled = !bloqueado
+        rbPreguntaMultiple.isEnabled = !bloqueado
+        btnAgregarAlternativaAdmin.isEnabled = !bloqueado
+        btnGuardarPreguntaEnLista.isEnabled = !bloqueado
+        if (bloqueado) {
+            btnCancelarEdicionPregunta.visibility = View.GONE
+        }
+        for (i in 0 until llContenedorAlternativasAdmin.childCount) {
+            val fila = llContenedorAlternativasAdmin.getChildAt(i)
+            fila.findViewById<TextInputEditText>(R.id.etAdminAltItem)?.isEnabled = !bloqueado
+        }
+        actualizarVisibilidadBotonesEliminarAlt()
+        renderizarPreguntas()
     }
 
     private fun inicializarAlternativasVacias() {
@@ -263,6 +290,7 @@ class AdminEditarEncuestaActivity : AppCompatActivity() {
         val btnQuitar = fila.findViewById<ImageButton>(R.id.btnAdminAltEliminar)
 
         etAlt.setText(textoInicial)
+        etAlt.isEnabled = !preguntasBloqueadas
         btnQuitar.setOnClickListener {
             llContenedorAlternativasAdmin.removeView(fila)
             actualizarVisibilidadBotonesEliminarAlt()
@@ -279,7 +307,7 @@ class AdminEditarEncuestaActivity : AppCompatActivity() {
             val til = child.findViewById<TextInputLayout>(R.id.tilAdminAltItem)
             val btnQuitar = child.findViewById<ImageButton>(R.id.btnAdminAltEliminar)
             til.hint = "Alternativa ${i + 1}"
-            btnQuitar.visibility = if (total > 2) View.VISIBLE else View.GONE
+            btnQuitar.visibility = if (!preguntasBloqueadas && total > 2) View.VISIBLE else View.GONE
         }
     }
 
@@ -412,6 +440,8 @@ class AdminEditarEncuestaActivity : AppCompatActivity() {
                 preguntasEnEdicion.removeAt(idx)
                 renderizarPreguntas()
             }
+            btnEditar.isEnabled = !preguntasBloqueadas
+            btnEliminar.isEnabled = !preguntasBloqueadas
 
             llListaPreguntasAdmin.addView(card)
         }
@@ -483,7 +513,7 @@ class AdminEditarEncuestaActivity : AppCompatActivity() {
             etEditDescripcion.requestFocus()
             return
         }
-        if (preguntasEnEdicion.isEmpty()) {
+        if (!preguntasBloqueadas && preguntasEnEdicion.isEmpty()) {
             Toast.makeText(
                 this,
                 "Agrega al menos una pregunta con sus alternativas antes de guardar.",
@@ -532,7 +562,8 @@ class AdminEditarEncuestaActivity : AppCompatActivity() {
             codigosPermitidos = codigosRaw,
             fechaInicio = fechaInicioMs,
             fechaCierre = fechaCierreMs,
-            preguntas = preguntasEnEdicion.toList()
+            // Con votos registrados no se reenvían las preguntas: las reglas lo prohíben.
+            preguntas = if (preguntasBloqueadas) null else preguntasEnEdicion.toList()
         ) { idGuardado, error ->
             if (isFinishing || isDestroyed) return@crearOActualizarEncuesta
             pbCargaEditor.visibility = View.GONE

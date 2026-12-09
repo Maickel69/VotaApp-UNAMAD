@@ -9,6 +9,8 @@
     <string name="admin_resultados_por_pregunta">Resultados agregados por pregunta</string>
     <string name="admin_registro_nominal_votantes">Registro nominal de votantes</string>
     <string name="admin_sin_votantes">Aún no se registran votos en esta consulta.</string>
+    <string name="admin_aviso_voto_secreto">Voto secreto: aquí ves quién votó, pero no qué votó. Para corregir votos hay que reiniciar la encuesta.</string>
+    <string name="admin_aviso_preguntas_bloqueadas">No se pueden modificar las preguntas: la encuesta ya tiene votos. Reinicia los votos primero.</string>
     <string name="admin_btn_compartir_acta">Compartir acta oficial</string>
     <string name="admin_btn_reiniciar_votos">Reiniciar todos los votos</string>
 
@@ -85,7 +87,6 @@
     <string name="admin_btn_quitar">Quitar</string>
 
     <!-- item_admin_votante.xml -->
-    <string name="admin_btn_anular">Anular</string>
 
     <!-- menu_admin_bottom.xml -->
     <string name="admin_nav_encuestas">Encuestas</string>

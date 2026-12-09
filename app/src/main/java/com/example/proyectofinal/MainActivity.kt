@@ -656,6 +656,7 @@ class MainActivity : AppCompatActivity() {
             val tilNombre = vista.findViewById<TextInputLayout>(R.id.tilPerfilNombre)
             val etNombre = vista.findViewById<TextInputEditText>(R.id.etPerfilNombre)
             val spCarrera = vista.findViewById<Spinner>(R.id.spPerfilCarrera)
+            val tvAvisoCarrera = vista.findViewById<TextView>(R.id.tvPerfilAvisoCarrera)
             val switchTema = vista.findViewById<MaterialSwitch>(R.id.swPerfilModoOscuro)
 
             tvEmail.text = user.email ?: "Correo no especificado"
@@ -671,6 +672,12 @@ class MainActivity : AppCompatActivity() {
                 it.equals(perfil.carrera, ignoreCase = true)
             }
             if (idxActual >= 0) spCarrera.setSelection(idxActual)
+
+            // La carrera solo se fija una vez; después únicamente un administrador puede corregirla.
+            if (perfil.carrera.isNotBlank()) {
+                spCarrera.isEnabled = false
+                tvAvisoCarrera.visibility = View.VISIBLE
+            }
 
             switchTema.isChecked = esModoOscuroActivo()
             switchTema.setOnCheckedChangeListener { _, _ ->
