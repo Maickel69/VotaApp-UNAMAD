@@ -2,6 +2,8 @@ package com.example.proyectofinal
 
 import android.content.Context
 import android.content.res.Configuration
+import android.graphics.Color
+import android.os.Build
 import android.view.View
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
@@ -28,6 +30,14 @@ fun AppCompatActivity.aplicarTemaGuardado() {
 
 private fun AppCompatActivity.sincronizarBarrasSistema() {
     WindowCompat.setDecorFitsSystemWindows(window, false)
+    // enableEdgeToEdge() elige el velo de la barra de navegación según el modo del SISTEMA,
+    // no según el tema elegido en la app: con sistema oscuro y app clara quedaba una franja gris.
+    // Las barras inferiores de cada pantalla ya pintan su fondo bajo la barra del sistema.
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        window.isNavigationBarContrastEnforced = false
+    }
+    @Suppress("DEPRECATION")
+    window.navigationBarColor = Color.TRANSPARENT
     val esClaro = !esModoOscuroActivo()
     WindowInsetsControllerCompat(window, window.decorView).apply {
         isAppearanceLightStatusBars = esClaro

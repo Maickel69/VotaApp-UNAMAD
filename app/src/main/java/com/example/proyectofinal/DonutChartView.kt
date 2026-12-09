@@ -3,7 +3,6 @@ package com.example.proyectofinal
 import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Canvas
-import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Typeface
@@ -11,6 +10,7 @@ import android.util.AttributeSet
 import android.view.View
 import android.view.animation.DecelerateInterpolator
 import androidx.core.content.ContextCompat
+import androidx.core.content.res.ResourcesCompat
 import java.util.Locale
 import kotlin.math.max
 import kotlin.math.min
@@ -31,6 +31,20 @@ class DonutChartView @JvmOverloads constructor(
     private var animProgress: Float = 1f
     private var animator: ValueAnimator? = null
 
+    /** Paleta de segmentos resuelta desde los tokens de color, respetando el tema activo. */
+    private val palette: List<Int> by lazy {
+        listOf(
+            R.color.grafico_1,
+            R.color.grafico_2,
+            R.color.grafico_3,
+            R.color.grafico_4,
+            R.color.grafico_5,
+            R.color.grafico_6,
+            R.color.grafico_7,
+            R.color.grafico_8
+        ).map { ContextCompat.getColor(context, it) }
+    }
+
     private val arcPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeCap = Paint.Cap.BUTT
@@ -43,7 +57,10 @@ class DonutChartView @JvmOverloads constructor(
 
     private val centerNumPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         textAlign = Paint.Align.CENTER
-        typeface = Typeface.create("serif", Typeface.BOLD)
+        typeface = Typeface.create(
+            ResourcesCompat.getFont(context, R.font.votaapp_serif),
+            Typeface.BOLD
+        )
         fontFeatureSettings = "tnum"
         color = ContextCompat.getColor(context, R.color.text_primary)
     }
@@ -70,7 +87,7 @@ class DonutChartView @JvmOverloads constructor(
         val primaryEmerald = ContextCompat.getColor(context, R.color.primary)
         slices = alternatives.mapIndexed { idx, alt ->
             val pctStr = String.format(Locale.US, "%.0f", alt.porcentaje)
-            val fallbackColor = if (idx == 0) primaryEmerald else PALETTE[idx % PALETTE.size]
+            val fallbackColor = if (idx == 0) primaryEmerald else palette[idx % palette.size]
             Slice(
                 label = "${alt.texto.take(22)}${if (alt.texto.length > 22) "…" else ""} · $pctStr%",
                 value = alt.votos.toFloat(),
@@ -158,18 +175,5 @@ class DonutChartView @JvmOverloads constructor(
             canvas.drawText(slice.label, legendX + 13f * d, curY, legendTextPaint)
             curY += lineH
         }
-    }
-
-    companion object {
-        private val PALETTE = intArrayOf(
-            Color.parseColor("#0B6E4F"),
-            Color.parseColor("#0F5E78"),
-            Color.parseColor("#4D7C0F"),
-            Color.parseColor("#2563EB"),
-            Color.parseColor("#B45309"),
-            Color.parseColor("#9F1239"),
-            Color.parseColor("#6D28D9"),
-            Color.parseColor("#57534E")
-        )
     }
 }

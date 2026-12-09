@@ -3,13 +3,13 @@
     <item
         android:id="@+id/nav_encuestas"
         android:icon="@drawable/ic_poll"
-        android:title="Encuestas" />
+        android:title="@string/admin_nav_encuestas" />
     <item
         android:id="@+id/nav_estudiantes"
         android:icon="@drawable/ic_people"
-        android:title="Estudiantes" />
+        android:title="@string/admin_nav_estudiantes" />
     <item
         android:id="@+id/nav_auditoria"
         android:icon="@drawable/ic_audit"
-        android:title="Auditoría" />
+        android:title="@string/admin_auditoria" />
 </menu>

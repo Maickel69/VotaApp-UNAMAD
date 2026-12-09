@@ -2,14 +2,15 @@
 <!-- Cabecera editorial de MainActivity (ítem 0 del RecyclerView) -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/topBar"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="@drawable/bg_topbar"
     android:orientation="horizontal"
     android:gravity="center_vertical"
-    android:paddingStart="16dp"
-    android:paddingEnd="16dp"
+    android:paddingStart="@dimen/espacio_4"
+    android:paddingEnd="@dimen/espacio_4"
     android:paddingTop="14dp"
     android:paddingBottom="14dp">
 
@@ -23,7 +24,7 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:src="@drawable/ic_votaapp_logo"
-            android:contentDescription="Logo VotaApp UNAMAD" />
+            android:contentDescription="@string/acc_desc_logo_votaapp" />
     </FrameLayout>
 
     <LinearLayout
@@ -32,8 +33,8 @@
         android:layout_height="wrap_content"
         android:minHeight="48dp"
         android:layout_weight="1"
-        android:layout_marginStart="12dp"
-        android:layout_marginEnd="8dp"
+        android:layout_marginStart="@dimen/espacio_3"
+        android:layout_marginEnd="@dimen/espacio_2"
         android:gravity="center_vertical"
         android:clickable="true"
         android:focusable="true"
@@ -43,18 +44,18 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Consultas UNAMAD"
-            android:textSize="19sp"
+            android:text="@string/acc_consultas_unamad"
+            android:textSize="@dimen/texto_title"
             android:textStyle="bold"
-            android:fontFamily="serif"
+            android:fontFamily="@font/votaapp_serif"
             android:textColor="@color/text_primary" />
 
         <TextView
             android:id="@+id/tvUsuarioActual"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Cargando perfil..."
-            android:textSize="12sp"
+            android:text="@string/acc_txt_tv_usuario_actual"
+            android:textSize="@dimen/texto_label"
             android:maxLines="1"
             android:ellipsize="end"
             android:textColor="@color/text_secondary"
@@ -67,8 +68,8 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:minHeight="48dp"
-        android:text="Cuenta"
-        android:textSize="12sp"
+        android:text="@string/acc_cuenta"
+        android:textSize="@dimen/texto_label"
         android:textStyle="bold"
         android:textColor="@color/text_primary"
         app:icon="@drawable/ic_person"

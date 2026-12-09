@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tokens de espaciado VotaApp (escala de 4dp). Úsalos en márgenes y paddings en lugar de valores sueltos. -->
+<resources>
+    <dimen name="espacio_1">4dp</dimen>
+    <dimen name="espacio_2">8dp</dimen>
+    <dimen name="espacio_3">12dp</dimen>
+    <dimen name="espacio_4">16dp</dimen>
+    <dimen name="espacio_5">20dp</dimen>
+    <dimen name="espacio_6">24dp</dimen>
+    <dimen name="espacio_8">32dp</dimen>
+
+    <!-- Escala tipográfica (ver values/type.xml) -->
+    <dimen name="texto_display">28sp</dimen>
+    <dimen name="texto_headline">22sp</dimen>
+    <dimen name="texto_title">19sp</dimen>
+    <dimen name="texto_title_small">16sp</dimen>
+    <dimen name="texto_body">14sp</dimen>
+    <dimen name="texto_body_small">13sp</dimen>
+    <dimen name="texto_label">12sp</dimen>
+    <dimen name="texto_caption">11sp</dimen>
+
+    <dimen name="radio_control">10dp</dimen>
+    <dimen name="radio_tarjeta">16dp</dimen>
+    <dimen name="tactil_minimo">48dp</dimen>
+</resources>

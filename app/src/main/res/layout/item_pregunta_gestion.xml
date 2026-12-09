@@ -2,9 +2,10 @@
 <!-- Tarjeta Swiss Civic para mostrar una pregunta en GestionarPreguntasActivity -->
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="12dp"
+    android:layout_marginBottom="@dimen/espacio_3"
     app:cardBackgroundColor="@color/card_background"
     app:cardCornerRadius="16dp"
     app:cardElevation="0dp"
@@ -15,7 +16,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:padding="@dimen/espacio_4">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -29,18 +30,18 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="1. ¿Cómo califica la atención recibida?"
-                android:textSize="15.5sp"
+                tools:text="1. ¿Cómo califica la atención recibida?"
+                android:textSize="@dimen/texto_title_small"
                 android:textStyle="bold"
-                android:fontFamily="serif"
+                android:fontFamily="@font/votaapp_serif"
                 android:textColor="@color/text_primary" />
 
             <TextView
                 android:id="@+id/tvItemPreguntaTipo"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Selección única"
-                android:textSize="11sp"
+                tools:text="Selección única"
+                android:textSize="@dimen/texto_caption"
                 android:textStyle="bold"
                 android:paddingStart="9dp"
                 android:paddingEnd="9dp"
@@ -48,26 +49,26 @@
                 android:paddingBottom="3dp"
                 android:background="@drawable/bg_badge_type"
                 android:textColor="@color/primary"
-                android:layout_marginStart="8dp" />
+                android:layout_marginStart="@dimen/espacio_2" />
         </LinearLayout>
 
         <TextView
             android:id="@+id/tvItemPreguntaAlternativas"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="• Opción 1\n• Opción 2\n• Opción 3"
-            android:textSize="13.5sp"
+            tools:text="• Opción 1\n• Opción 2\n• Opción 3"
+            android:textSize="@dimen/texto_body"
             android:textColor="@color/text_secondary"
-            android:paddingStart="4dp"
-            android:paddingEnd="4dp"
+            android:paddingStart="@dimen/espacio_1"
+            android:paddingEnd="@dimen/espacio_1"
             android:lineSpacingExtra="5dp"
-            android:layout_marginBottom="12dp" />
+            android:layout_marginBottom="@dimen/espacio_3" />
 
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"
             android:background="@color/border_light"
-            android:layout_marginBottom="8dp" />
+            android:layout_marginBottom="@dimen/espacio_2" />
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -80,8 +81,8 @@
                 style="@style/Widget.Material3.Button.TextButton"
                 android:layout_width="wrap_content"
                 android:layout_height="48dp"
-                android:text="Editar"
-                android:textSize="12.5sp"
+                android:text="@string/vot_btn_editar"
+                android:textSize="@dimen/texto_body_small"
                 android:textStyle="bold"
                 android:textColor="@color/primary"
                 android:insetTop="0dp"
@@ -91,8 +92,8 @@
                 app:iconPadding="6dp"
                 app:iconTint="@color/primary"
                 app:cornerRadius="10dp"
-                android:paddingStart="12dp"
-                android:paddingEnd="12dp"
+                android:paddingStart="@dimen/espacio_3"
+                android:paddingEnd="@dimen/espacio_3"
                 android:layout_marginEnd="6dp" />
 
             <com.google.android.material.button.MaterialButton
@@ -100,8 +101,8 @@
                 style="@style/Widget.Material3.Button.TextButton"
                 android:layout_width="wrap_content"
                 android:layout_height="48dp"
-                android:text="Eliminar"
-                android:textSize="12.5sp"
+                android:text="@string/vot_btn_eliminar"
+                android:textSize="@dimen/texto_body_small"
                 android:textStyle="bold"
                 android:textColor="@color/danger"
                 android:insetTop="0dp"
@@ -111,8 +112,8 @@
                 app:iconPadding="6dp"
                 app:iconTint="@color/danger"
                 app:cornerRadius="10dp"
-                android:paddingStart="12dp"
-                android:paddingEnd="12dp" />
+                android:paddingStart="@dimen/espacio_3"
+                android:paddingEnd="@dimen/espacio_3" />
         </LinearLayout>
 
     </LinearLayout>

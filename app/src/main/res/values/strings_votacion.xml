@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- activity_crear_encuesta.xml -->
+    <string name="vot_volver">Volver</string>
+    <string name="vot_titulo_nueva_consulta">Nueva consulta</string>
+    <string name="vot_subtitulo_nueva_consulta">Define título, alcance académico y padrón habilitado.</string>
+    <string name="vot_hint_titulo_consulta">Título de la consulta (*)</string>
+    <string name="vot_hint_descripcion_objetivo">Descripción u objetivo (*)</string>
+    <string name="vot_label_categoria">Categoría (*)</string>
+    <string name="vot_chip_academica">Académica</string>
+    <string name="vot_chip_satisfaccion">Satisfacción</string>
+    <string name="vot_chip_votacion">Votación</string>
+    <string name="vot_chip_general">General</string>
+    <string name="vot_label_escuela_profesional">Escuela Profesional UNAMAD</string>
+    <string name="vot_label_padron_codigos">Padrón de códigos (opcional)</string>
+    <string name="vot_contador_abierta_a_todos">Abierta a todos</string>
+    <string name="vot_pista_importar_codigos">Importa un archivo .txt / .csv desde Excel o pega una columna de códigos universitarios.</string>
+    <string name="vot_btn_importar_archivo">Importar .TXT / .CSV</string>
+    <string name="vot_btn_pegar_excel">Pegar de Excel</string>
+    <string name="vot_hint_codigos_permitidos">Códigos permitidos (vacío = abierta a todos)</string>
+    <string name="vot_label_estado_recepcion">Estado de recepción</string>
+    <string name="vot_switch_habilitada">Habilitada para recibir votos</string>
+    <string name="vot_btn_guardar_y_preguntas">Guardar y gestionar preguntas</string>
+    <string name="vot_btn_guardar_y_volver">Guardar y volver al inicio</string>
+    <string name="vot_btn_cancelar">Cancelar</string>
+
+    <!-- activity_gestionar_preguntas.xml -->
+    <string name="vot_titulo_preguntas_opciones">Preguntas y opciones</string>
+    <string name="vot_hint_enunciado_pregunta">Enunciado de la pregunta (*)</string>
+    <string name="vot_label_modalidad_respuesta">Modalidad de respuesta</string>
+    <string name="vot_opcion_seleccion_unica">Selección única</string>
+    <string name="vot_opcion_multiple">Opción múltiple</string>
+    <string name="vot_label_alternativas_respuesta">Alternativas de respuesta</string>
+    <string name="vot_btn_agregar_alternativa">Agregar alternativa</string>
+    <string name="vot_btn_guardar_pregunta">Guardar pregunta</string>
+    <string name="vot_sin_preguntas">Esta consulta aún no tiene preguntas registradas.</string>
+    <string name="vot_btn_finalizar">Finalizar y volver al inicio</string>
+
+    <!-- activity_registrar_voto.xml -->
+    <string name="vot_votante_verificado">Votante verificado</string>
+    <string name="vot_credencial_verificada">Credencial verificada</string>
+    <string name="vot_cedula_sufragio">Cédula de sufragio</string>
+    <string name="vot_btn_confirmar_voto">Confirmar y emitir voto</string>
+
+    <!-- activity_resultados.xml -->
+    <string name="vot_compartir_acta">Compartir acta de resultados</string>
+    <string name="vot_label_votos_validos">Votos válidos</string>
+    <string name="vot_label_preguntas">Preguntas</string>
+    <string name="vot_titulo_escrutinio_pregunta">Escrutinio por pregunta</string>
+    <string name="vot_titulo_registro_participantes">Registro de participantes</string>
+    <string name="vot_label_constancia_participacion">Constancia pública de participación estudiantil:</string>
+    <string name="vot_sin_participantes">Aún no se registran votos en esta consulta.</string>
+    <string name="vot_btn_compartir_acta">Compartir acta oficial</string>
+    <string name="vot_btn_emitir_voto">Emitir voto en esta consulta</string>
+    <string name="vot_btn_reiniciar">Reiniciar</string>
+    <string name="vot_btn_volver_inicio">Volver al inicio</string>
+
+    <!-- item_alternativa_input.xml -->
+    <string name="vot_hint_alternativa">Alternativa</string>
+    <string name="vot_eliminar_alternativa">Eliminar alternativa</string>
+
+    <!-- item_pregunta_gestion.xml -->
+    <string name="vot_btn_editar">Editar</string>
+    <string name="vot_btn_eliminar">Eliminar</string>
+
+    <string name="vot_helper_codigos_ejemplo">Ej: 202201045, 202201089 o prefijo 2022</string>
+    <!-- Textos de interfaz que el código solo sustituye en algunos casos -->
+    <string name="vot_txt_tv_encuesta_titulo">Cargando consulta...</string>
+    <string name="vot_txt_tv_titulo_form_pregunta">Agregar nueva pregunta</string>
+    <string name="vot_txt_tv_contador_alternativas">Mínimo 2 • Máx. 8</string>
+    <string name="vot_txt_tv_titulo_lista_preguntas">Preguntas registradas (0)</string>
+    <string name="vot_txt_tv_voto_titulo_encuesta">Cargando consulta...</string>
+    <string name="vot_txt_tv_participante_nombre">Verificando perfil...</string>
+    <string name="vot_txt_tv_participante_detalle">Sufragio único vinculado a tu código universitario.</string>
+    <string name="vot_txt_tv_banner_estado_voto">Ya emitiste tu voto en esta consulta.</string>
+    <string name="vot_txt_tv_progreso_voto">0 / 0 respondidas</string>
+    <string name="vot_txt_tv_resultados_titulo">Cargando resultados...</string>
+    <string name="vot_txt_tv_fecha_creacion">Desliza hacia abajo para actualizar el conteo</string>
+</resources>

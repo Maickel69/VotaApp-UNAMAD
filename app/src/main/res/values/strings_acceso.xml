@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- activity_login.xml -->
+    <string name="acc_desc_escudo_votaapp_unamad">Escudo VotaApp UNAMAD</string>
+    <string name="acc_marca_unamad">UNAMAD</string>
+    <string name="acc_padron_electoral_universitario">Padrón electoral universitario</string>
+    <string name="acc_marca_votaapp">VotaApp</string>
+    <string name="acc_descripcion_login">Consultas académicas, sufragio verificado y escrutinio en tiempo real.</string>
+    <string name="acc_verificado_intranet_login">Código universitario y escuela verificados en Intranet UNAMAD</string>
+    <string name="acc_hint_nombre_completo_obligatorio">Nombre completo (*)</string>
+    <string name="acc_hint_codigo_universitario">Código universitario (automático)</string>
+    <string name="acc_escuela_profesional_unamad">Escuela Profesional UNAMAD</string>
+    <string name="acc_hint_correo_electronico_obligatorio">Correo electrónico (*)</string>
+    <string name="acc_hint_contrasena">Contraseña (mín. 6 caracteres)</string>
+    <string name="acc_olvide_contrasena">¿Olvidaste tu contraseña?</string>
+    <string name="acc_o_continua_con">o continúa con</string>
+    <string name="acc_continuar_con_google">Continuar con Google</string>
+    <string name="acc_pie_universidad">Universidad Nacional Amazónica de Madre de Dios · 2026</string>
+
+    <!-- activity_verificar_intranet.xml -->
+    <string name="acc_desc_volver">Volver</string>
+    <string name="acc_credencial_universitaria">Credencial universitaria</string>
+    <string name="acc_validacion_intranet">Validación oficial con Intranet UNAMAD</string>
+    <string name="acc_desc_escudo_unamad">Escudo UNAMAD</string>
+    <string name="acc_intranet_unamad">Intranet UNAMAD</string>
+    <string name="acc_instrucciones_intranet">Ingresa tus credenciales de Intranet por única vez para obtener automáticamente tu código universitario y Escuela Profesional.</string>
+    <string name="acc_hint_usuario_intranet">Usuario o código de Intranet (*)</string>
+    <string name="acc_hint_contrasena_intranet">Contraseña de Intranet (*)</string>
+    <string name="acc_btn_validar_intranet">Validar y obtener mi código</string>
+    <string name="acc_aviso_privacidad_intranet">Privacidad garantizada: tu contraseña se envía cifrada directamente a intranet.unamad.edu.pe, nunca se guarda en VotaApp y la sesión temporal se destruye automáticamente.</string>
+
+    <!-- dialog_perfil_cuenta.xml -->
+    <string name="acc_codigo_unico">El código universitario se registra una única vez y no puede modificarse.</string>
+    <string name="acc_hint_nombre_completo">Nombre completo</string>
+    <string name="acc_modo_oscuro">Modo Oscuro</string>
+
+    <!-- dialog_recuperar_password.xml -->
+    <string name="acc_instrucciones_recuperar">Ingresa tu correo registrado y te enviaremos un enlace para restablecer tu contraseña:</string>
+    <string name="acc_hint_correo_institucional">Correo electrónico institucional</string>
+
+    <!-- dialog_registro_codigo.xml -->
+    <string name="acc_instrucciones_codigo">Obtén tu código universitario y Escuela Profesional iniciando sesión en tu Intranet UNAMAD. Se guarda una única vez para evitar errores o suplantaciones.</string>
+    <string name="acc_btn_obtener_codigo_intranet">Obtener código desde Intranet UNAMAD</string>
+    <string name="acc_codigo_escuela_verificados">Código y Escuela Profesional verificados desde Intranet UNAMAD</string>
+
+    <!-- item_main_controles.xml -->
+    <string name="acc_total_consultas">Consultas</string>
+    <string name="acc_activas">Activas</string>
+    <string name="acc_participaciones">Participaciones</string>
+    <string name="acc_btn_nueva_consulta">Nueva consulta o votación</string>
+    <string name="acc_hint_buscar">Buscar por título, tema o autor...</string>
+    <string name="acc_categoria_todas">Todas</string>
+    <string name="acc_categoria_votacion">Votación</string>
+    <string name="acc_categoria_satisfaccion">Satisfacción</string>
+    <string name="acc_categoria_academica">Académica</string>
+    <string name="acc_categoria_general">General</string>
+    <string name="acc_filtro_cerradas">Cerradas</string>
+    <string name="acc_btn_limpiar_filtros">Limpiar filtros</string>
+
+    <!-- item_main_header.xml -->
+    <string name="acc_desc_logo_votaapp">Logo VotaApp UNAMAD</string>
+    <string name="acc_consultas_unamad">Consultas UNAMAD</string>
+    <string name="acc_cuenta">Cuenta</string>
+
+    <!-- item_main_vacio.xml -->
+    <string name="acc_btn_mostrar_todas">Mostrar todas las consultas</string>
+    <string name="acc_btn_cargar_demo">Cargar consultas institucionales demo</string>
+
+    <!-- item_encuesta.xml -->
+    <string name="acc_btn_resultados">Resultados</string>
+    <string name="acc_btn_editar">Editar</string>
+    <string name="acc_btn_eliminar">Eliminar</string>
+    <string name="acc_helper_vinculado_intranet">Vinculado desde Intranet UNAMAD sin edición manual</string>
+    <string name="acc_helper_obtener_codigo">Toca arriba «Obtener código desde Intranet UNAMAD»</string>
+    <!-- Textos de interfaz que el código solo sustituye en algunos casos -->
+    <string name="acc_txt_btn_tema_login">Oscuro</string>
+    <string name="acc_txt_tv_bienvenida_login">Bienvenido de nuevo</string>
+    <string name="acc_txt_tv_subtitulo_login">Ingresa con tu cuenta para participar o administrar consultas.</string>
+    <string name="acc_txt_btn_verificar_intranet_login">Validar código en Intranet UNAMAD</string>
+    <string name="acc_txt_tv_toggle_auth_modo">Crear cuenta</string>
+    <string name="acc_txt_btn_auth_accion">Iniciar sesión</string>
+    <string name="acc_txt_tv_estado_conexion_intranet">Conexión segura lista</string>
+    <string name="acc_txt_tv_error_intranet">Usuario o contraseña incorrectos.</string>
+    <string name="acc_txt_tv_estado_extraccion">Validando credenciales y obteniendo código universitario...</string>
+    <string name="acc_txt_btn_item_votar">Emitir voto</string>
+    <string name="acc_txt_tv_contador_resultados">Mostrando 0 de 0 encuestas</string>
+    <string name="acc_txt_tv_usuario_actual">Cargando perfil...</string>
+    <string name="acc_txt_tv_sin_encuestas">No se encontraron consultas con los filtros actuales.</string>
+</resources>

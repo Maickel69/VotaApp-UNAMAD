@@ -30,9 +30,9 @@
                 android:layout_height="wrap_content"
                 android:background="@drawable/bg_topbar"
                 android:orientation="vertical"
-                android:paddingStart="8dp"
-                android:paddingEnd="8dp"
-                android:paddingTop="12dp"
+                android:paddingStart="@dimen/espacio_2"
+                android:paddingEnd="@dimen/espacio_2"
+                android:paddingTop="@dimen/espacio_3"
                 android:paddingBottom="18dp">
 
                 <LinearLayout
@@ -40,7 +40,7 @@
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
                     android:gravity="center_vertical"
-                    android:layout_marginBottom="8dp">
+                    android:layout_marginBottom="@dimen/espacio_2">
 
                     <ImageButton
                         android:id="@+id/btnBackResultados"
@@ -49,15 +49,15 @@
                         android:background="?attr/selectableItemBackgroundBorderless"
                         android:src="@drawable/ic_back"
                         app:tint="@color/text_primary"
-                        android:contentDescription="Volver" />
+                        android:contentDescription="@string/vot_volver" />
 
                     <TextView
                         android:id="@+id/tvResultadosCategoria"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="4dp"
-                        android:text="Encuesta"
-                        android:textSize="11sp"
+                        android:layout_marginStart="@dimen/espacio_1"
+                        tools:text="Encuesta"
+                        android:textSize="@dimen/texto_caption"
                         android:textStyle="bold"
                         android:paddingStart="9dp"
                         android:paddingEnd="9dp"
@@ -70,8 +70,8 @@
                         android:id="@+id/tvResultadosEstado"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Activa"
-                        android:textSize="11sp"
+                        tools:text="Activa"
+                        android:textSize="@dimen/texto_caption"
                         android:textStyle="bold"
                         android:paddingStart="9dp"
                         android:paddingEnd="9dp"
@@ -79,7 +79,7 @@
                         android:paddingBottom="3dp"
                         android:background="@drawable/bg_badge_active"
                         android:textColor="@color/success"
-                        android:layout_marginStart="8dp" />
+                        android:layout_marginStart="@dimen/espacio_2" />
 
                     <View
                         android:layout_width="0dp"
@@ -93,19 +93,19 @@
                         android:background="?attr/selectableItemBackgroundBorderless"
                         android:src="@drawable/ic_share"
                         app:tint="@color/text_primary"
-                        android:contentDescription="Compartir acta de resultados" />
+                        android:contentDescription="@string/vot_compartir_acta" />
                 </LinearLayout>
 
                 <TextView
                     android:id="@+id/tvResultadosTitulo"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:paddingStart="12dp"
-                    android:paddingEnd="12dp"
-                    android:text="Cargando resultados..."
-                    android:textSize="22sp"
+                    android:paddingStart="@dimen/espacio_3"
+                    android:paddingEnd="@dimen/espacio_3"
+                    android:text="@string/vot_txt_tv_resultados_titulo"
+                    android:textSize="@dimen/texto_headline"
                     android:textStyle="bold"
-                    android:fontFamily="serif"
+                    android:fontFamily="@font/votaapp_serif"
                     android:textColor="@color/text_primary" />
             </LinearLayout>
 
@@ -120,9 +120,9 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:paddingStart="16dp"
-                android:paddingEnd="16dp"
-                android:paddingTop="16dp">
+                android:paddingStart="@dimen/espacio_4"
+                android:paddingEnd="@dimen/espacio_4"
+                android:paddingTop="@dimen/espacio_4">
 
                 <!-- 2. RESUMEN TABULAR DE ESCRUTINIO (0dp elevación, sin margen negativo) -->
                 <com.google.android.material.card.MaterialCardView
@@ -139,14 +139,14 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
-                        android:padding="16dp">
+                        android:padding="@dimen/espacio_4">
 
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:orientation="horizontal"
                             android:baselineAligned="false"
-                            android:layout_marginBottom="12dp">
+                            android:layout_marginBottom="@dimen/espacio_3">
 
                             <LinearLayout
                                 android:layout_width="0dp"
@@ -159,18 +159,18 @@
                                     android:id="@+id/tvTotalParticipantes"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:text="0"
-                                    android:textSize="26sp"
+                                    tools:text="0"
+                                    android:textSize="@dimen/texto_display"
                                     android:textStyle="bold"
-                                    android:fontFamily="serif"
+                                    android:fontFamily="@font/votaapp_serif"
                                     android:fontFeatureSettings="tnum"
                                     android:textColor="@color/primary" />
 
                                 <TextView
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:text="Votos válidos"
-                                    android:textSize="11.5sp"
+                                    android:text="@string/vot_label_votos_validos"
+                                    android:textSize="@dimen/texto_label"
                                     android:textColor="@color/text_muted" />
                             </LinearLayout>
 
@@ -191,18 +191,18 @@
                                     android:id="@+id/tvTotalPreguntasRes"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:text="0"
-                                    android:textSize="26sp"
+                                    tools:text="0"
+                                    android:textSize="@dimen/texto_display"
                                     android:textStyle="bold"
-                                    android:fontFamily="serif"
+                                    android:fontFamily="@font/votaapp_serif"
                                     android:fontFeatureSettings="tnum"
                                     android:textColor="@color/text_primary" />
 
                                 <TextView
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:text="Preguntas"
-                                    android:textSize="11.5sp"
+                                    android:text="@string/vot_label_preguntas"
+                                    android:textSize="@dimen/texto_label"
                                     android:textColor="@color/text_muted" />
                             </LinearLayout>
                         </LinearLayout>
@@ -211,15 +211,15 @@
                             android:layout_width="match_parent"
                             android:layout_height="1dp"
                             android:background="@color/border_light"
-                            android:layout_marginBottom="8dp" />
+                            android:layout_marginBottom="@dimen/espacio_2" />
 
                         <TextView
                             android:id="@+id/tvFechaCreacion"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="Desliza hacia abajo para actualizar el conteo"
+                            android:text="@string/vot_txt_tv_fecha_creacion"
                             android:textAlignment="center"
-                            android:textSize="12sp"
+                            android:textSize="@dimen/texto_label"
                             android:textColor="@color/text_secondary" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
@@ -228,10 +228,10 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Escrutinio por pregunta"
-                    android:textSize="16sp"
+                    android:text="@string/vot_titulo_escrutinio_pregunta"
+                    android:textSize="@dimen/texto_title_small"
                     android:textStyle="bold"
-                    android:fontFamily="serif"
+                    android:fontFamily="@font/votaapp_serif"
                     android:textColor="@color/text_primary"
                     android:layout_marginBottom="10dp" />
 
@@ -240,13 +240,13 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:layout_marginBottom="16dp" />
+                    android:layout_marginBottom="@dimen/espacio_4" />
 
                 <!-- 4. PADRÓN DE PARTICIPANTES -->
                 <com.google.android.material.card.MaterialCardView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="20dp"
+                    android:layout_marginBottom="@dimen/espacio_5"
                     app:cardBackgroundColor="@color/card_background"
                     app:cardCornerRadius="16dp"
                     app:cardElevation="0dp"
@@ -257,23 +257,23 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
-                        android:padding="16dp">
+                        android:padding="@dimen/espacio_4">
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Registro de participantes"
-                            android:textSize="16sp"
+                            android:text="@string/vot_titulo_registro_participantes"
+                            android:textSize="@dimen/texto_title_small"
                             android:textStyle="bold"
-                            android:fontFamily="serif"
+                            android:fontFamily="@font/votaapp_serif"
                             android:textColor="@color/text_primary"
                             android:layout_marginBottom="2dp" />
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Constancia pública de participación estudiantil:"
-                            android:textSize="12sp"
+                            android:text="@string/vot_label_constancia_participacion"
+                            android:textSize="@dimen/texto_label"
                             android:textColor="@color/text_secondary"
                             android:layout_marginBottom="10dp" />
 
@@ -281,8 +281,8 @@
                             android:id="@+id/tvSinParticipantes"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="Aún no se registran votos en esta consulta."
-                            android:textSize="13sp"
+                            android:text="@string/vot_sin_participantes"
+                            android:textSize="@dimen/texto_body_small"
                             android:textColor="@color/text_muted"
                             android:paddingTop="6dp"
                             android:paddingBottom="6dp"
@@ -303,8 +303,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:minHeight="48dp"
-                    android:text="Compartir acta oficial"
-                    android:textSize="14sp"
+                    android:text="@string/vot_btn_compartir_acta"
+                    android:textSize="@dimen/texto_body"
                     android:textStyle="bold"
                     app:icon="@drawable/ic_share"
                     app:iconGravity="textStart"
@@ -318,8 +318,8 @@
                     style="@style/Widget.Material3.Button"
                     android:layout_width="match_parent"
                     android:layout_height="52dp"
-                    android:text="Emitir voto en esta consulta"
-                    android:textSize="14.5sp"
+                    android:text="@string/vot_btn_emitir_voto"
+                    android:textSize="@dimen/texto_body"
                     android:textStyle="bold"
                     android:textColor="@color/on_primary"
                     app:icon="@drawable/ic_vote"
@@ -341,8 +341,8 @@
                         android:layout_width="0dp"
                         android:layout_height="48dp"
                         android:layout_weight="1"
-                        android:text="Reiniciar"
-                        android:textSize="13sp"
+                        android:text="@string/vot_btn_reiniciar"
+                        android:textSize="@dimen/texto_body_small"
                         android:textColor="@color/danger"
                         app:icon="@drawable/ic_delete"
                         app:iconSize="16dp"
@@ -359,8 +359,8 @@
                         android:layout_width="0dp"
                         android:layout_height="48dp"
                         android:layout_weight="1"
-                        android:text="Volver al inicio"
-                        android:textSize="13sp"
+                        android:text="@string/vot_btn_volver_inicio"
+                        android:textSize="@dimen/texto_body_small"
                         android:textColor="@color/text_primary"
                         app:icon="@drawable/ic_back"
                         app:iconSize="16dp"
