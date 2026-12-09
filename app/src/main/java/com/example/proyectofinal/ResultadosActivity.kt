@@ -122,6 +122,54 @@ class ResultadosActivity : AppCompatActivity() {
 
     private fun compartirActaResultados() {
         val enc = encuestaActual ?: return
+        val opciones = arrayOf(
+            getString(R.string.vot_exportar_pdf),
+            getString(R.string.vot_exportar_csv),
+            getString(R.string.vot_exportar_texto)
+        )
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.vot_exportar_titulo)
+            .setItems(opciones) { _, which ->
+                when (which) {
+                    0 -> exportarYCompartirArchivo(enc, esPdf = true)
+                    1 -> exportarYCompartirArchivo(enc, esPdf = false)
+                    else -> compartirResumenTexto(enc)
+                }
+            }
+            .setNegativeButton(R.string.vot_exportar_cancelar, null)
+            .show()
+    }
+
+    private fun exportarYCompartirArchivo(enc: Encuesta, esPdf: Boolean) {
+        try {
+            val uri = if (esPdf) {
+                ActaExportHelper.exportarPdf(this, enc, estadisticasActuales)
+            } else {
+                ActaExportHelper.exportarCsv(this, enc, estadisticasActuales)
+            }
+            val mime = if (esPdf) "application/pdf" else "text/csv"
+            val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                type = mime
+                putExtra(Intent.EXTRA_STREAM, uri)
+                putExtra(Intent.EXTRA_SUBJECT, getString(R.string.vot_exportar_asunto, enc.titulo))
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            startActivity(
+                Intent.createChooser(
+                    sendIntent,
+                    getString(if (esPdf) R.string.vot_exportar_chooser_pdf else R.string.vot_exportar_chooser_csv)
+                )
+            )
+        } catch (e: Exception) {
+            Toast.makeText(
+                this,
+                getString(R.string.vot_exportar_error, e.localizedMessage ?: ""),
+                Toast.LENGTH_LONG
+            ).show()
+        }
+    }
+
+    private fun compartirResumenTexto(enc: Encuesta) {
         val acta = StringBuilder().apply {
             append("ACTA DE ESCRUTINIO - VOTAAPP UNAMAD\n")
             append("===================================\n")

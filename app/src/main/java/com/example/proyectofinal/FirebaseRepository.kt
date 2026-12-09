@@ -26,6 +26,8 @@ object FirebaseRepository {
 
     private const val COL_USERS = "users"
     private const val COL_CODIGOS = "codigos_registrados"
+    private const val COL_CONFIG = "config"
+    private const val DOC_APP_CONFIG = "app"
     private const val COL_ENCUESTAS = "encuestas"
     private const val SUB_VOTOS = "votos"
     private const val SUB_PAPELETAS = "papeletas"
@@ -623,6 +625,20 @@ object FirebaseRepository {
             }
             .addOnFailureListener { e ->
                 onResult(null, emptyList(), emptyList(), e.localizedMessage)
+            }
+    }
+
+    /**
+     * Lee la configuración global `config/app` para saber si solo los administradores
+     * pueden crear encuestas nuevas. Si el documento no existe, retorna `false`.
+     */
+    fun obtenerSoloAdminsCreanEncuestas(onResult: (Boolean) -> Unit) {
+        db.collection(COL_CONFIG).document(DOC_APP_CONFIG).get()
+            .addOnSuccessListener { doc ->
+                onResult(doc.getBoolean("soloAdminsCreanEncuestas") == true)
+            }
+            .addOnFailureListener {
+                onResult(false)
             }
     }
 }

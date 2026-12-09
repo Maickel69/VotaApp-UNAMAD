@@ -35,4 +35,12 @@
     </style>
 
     <style name="Theme.ProyectoFinal" parent="Base.Theme.ProyectoFinal" />
+
+    <!-- Pantalla transparente que solo muestra el diálogo de actualización -->
+    <style name="Theme.ProyectoFinal.Transparente">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowAnimationStyle">@null</item>
+        <item name="android:backgroundDimEnabled">false</item>
+    </style>
 </resources>

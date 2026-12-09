@@ -27,6 +27,10 @@ service cloud.firestore {
     // Fields:
     //   - uid: string (owner of the code)
     //
+    // Document: config/app  (readable by any signed-in user, writable only by admins)
+    // Fields:
+    //   - soloAdminsCreanEncuestas: bool (required; true = only admins may create encuestas)
+    //
     // Collection: encuestas
     // Document ID: {encuestaId}
     // Fields:
@@ -84,6 +88,14 @@ service cloud.firestore {
     function isAdmin() {
       return isAuthenticated() &&
              exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    // Check global config: whether students are allowed to create encuestas
+    function permiteCrearEncuestas() {
+      let cfgPath = /databases/$(database)/documents/config/app;
+      return isAdmin() ||
+             !exists(cfgPath) ||
+             get(cfgPath).data.get('soloAdminsCreanEncuestas', false) != true;
     }
 
     // Validate required fields exist
@@ -337,10 +349,20 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // Global app configuration (readable by authenticated users, writable only by admins)
+    match /config/app {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin() &&
+                      hasOnlyAllowedFields(['soloAdminsCreanEncuestas']) &&
+                      hasRequiredFields(['soloAdminsCreanEncuestas']) &&
+                      request.resource.data.soloAdminsCreanEncuestas is bool;
+    }
+
     // Encuestas collection
     match /encuestas/{encuestaId} {
       allow read: if isAuthenticated();
       allow create: if isAuthenticated() &&
+                       permiteCrearEncuestas() &&
                        isValidEncuesta(request.resource.data) &&
                        request.resource.data.creadorUid == request.auth.uid &&
                        request.resource.data.get('totalVotos', 0) == 0;
