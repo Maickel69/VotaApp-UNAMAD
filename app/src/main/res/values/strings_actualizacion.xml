@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Canal y notificaciones de actualización -->
+    <string name="upd_canal_nombre">Actualizaciones de la app</string>
+    <string name="upd_canal_descripcion">Avisa cuando se descarga e instala una nueva versión de VotaApp.</string>
+    <string name="upd_notif_descargando">Descargando VotaApp v%1$s</string>
+    <string name="upd_notif_descargando_detalle">Puedes seguir usando la app mientras tanto.</string>
+    <string name="upd_notif_lista_titulo">Actualización v%1$s lista</string>
+    <string name="upd_notif_lista_texto">Toca para instalarla. Solo tarda unos segundos.</string>
+    <string name="upd_notif_confirmar_titulo">Confirma la actualización</string>
+    <string name="upd_notif_confirmar_texto">Toca para terminar de instalar VotaApp v%1$s.</string>
+    <string name="upd_notif_actualizada_titulo">VotaApp se actualizó</string>
+    <string name="upd_notif_actualizada_texto">Ya tienes la versión %1$s. Toca para abrirla.</string>
+    <string name="upd_notif_error_titulo">No se pudo instalar la actualización</string>
+
+    <!-- Diálogo -->
+    <string name="upd_titulo_lista">Actualización lista</string>
+    <string name="upd_titulo_obligatoria">Actualización obligatoria</string>
+    <string name="upd_subtitulo_lista">Ya se descargó en segundo plano (%1$s)</string>
+    <string name="upd_subtitulo_obligatoria">Necesitas esta versión para seguir usando la app</string>
+    <string name="upd_etiqueta_actual">Actual</string>
+    <string name="upd_etiqueta_nueva">Nueva</string>
+    <string name="upd_version">v%1$s</string>
+    <string name="upd_novedades">Novedades</string>
+    <string name="upd_aviso_reinicio">La app se cerrará un momento para instalarse. No perderás tu sesión ni tus datos.</string>
+    <string name="upd_btn_instalar">Instalar ahora</string>
+    <string name="upd_btn_mas_tarde">Más tarde</string>
+    <string name="upd_estado_preparando">Preparando la instalación…</string>
+    <string name="upd_estado_instalando">Instalando…</string>
+    <string name="upd_error_archivo">El archivo de actualización ya no está disponible. Se volverá a descargar.</string>
+    <string name="upd_error_instalar">No se pudo instalar: %1$s</string>
+
+    <!-- Permiso de fuentes desconocidas -->
+    <string name="upd_permiso_titulo">Autorizar actualizaciones automáticas</string>
+    <string name="upd_permiso_mensaje">Android pide activar una sola vez «Permitir desde esta fuente» para que VotaApp UNAMAD pueda actualizarse sola, sin pasar por el navegador.</string>
+    <string name="upd_permiso_btn">Activar permiso</string>
+    <string name="upd_permiso_error">No se pudo abrir la pantalla de permisos.</string>
+    <string name="upd_cancelar">Cancelar</string>
+</resources>
