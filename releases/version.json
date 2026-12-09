@@ -2,6 +2,6 @@
   "versionCode": 7,
   "versionName": "2.5",
   "minVersionCode": 6,
-  "changelog": "Exporta el acta de resultados en PDF o CSV, además del resumen en texto. Los administradores pueden decidir que solo ellos creen encuestas. Incluye las mejoras de la 2.4: voto secreto con papeleta anónima y restricciones validadas en el servidor.",
+  "changelog": "Las actualizaciones ahora se descargan en segundo plano y te avisan con una notificación cuando están listas; se instalan sin salir al navegador (en Android 12 o superior, sin ningún diálogo). Exporta el acta de resultados en PDF o CSV, y los administradores pueden decidir que solo ellos creen encuestas.",
   "apkUrl": "https://github.com/Maickel69/VotaApp-UNAMAD/releases/download/latest-apk/VotaApp-UNAMAD.apk"
 }
