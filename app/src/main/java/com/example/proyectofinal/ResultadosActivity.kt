@@ -122,6 +122,54 @@ class ResultadosActivity : AppCompatActivity() {
 
     private fun compartirActaResultados() {
         val enc = encuestaActual ?: return
+        val opciones = arrayOf(
+            "Exportar Acta Oficial (PDF)",
+            "Exportar Datos (CSV)",
+            "Compartir Resumen (Texto)"
+        )
+        MaterialAlertDialogBuilder(this)
+            .setTitle("Exportar o Compartir Acta")
+            .setItems(opciones) { _, which ->
+                when (which) {
+                    0 -> exportarYCompartirArchivo(enc, esPdf = true)
+                    1 -> exportarYCompartirArchivo(enc, esPdf = false)
+                    else -> compartirResumenTexto(enc)
+                }
+            }
+            .setNegativeButton("Cancelar", null)
+            .show()
+    }
+
+    private fun exportarYCompartirArchivo(enc: Encuesta, esPdf: Boolean) {
+        try {
+            val uri = if (esPdf) {
+                ActaExportHelper.exportarPdf(this, enc, estadisticasActuales)
+            } else {
+                ActaExportHelper.exportarCsv(this, enc, estadisticasActuales)
+            }
+            val mime = if (esPdf) "application/pdf" else "text/csv"
+            val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                type = mime
+                putExtra(Intent.EXTRA_STREAM, uri)
+                putExtra(Intent.EXTRA_SUBJECT, "Acta de Escrutinio: ${enc.titulo}")
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            startActivity(
+                Intent.createChooser(
+                    sendIntent,
+                    if (esPdf) "Exportar Acta PDF" else "Exportar Datos CSV"
+                )
+            )
+        } catch (e: Exception) {
+            Toast.makeText(
+                this,
+                "No se pudo generar el archivo: ${e.localizedMessage}",
+                Toast.LENGTH_LONG
+            ).show()
+        }
+    }
+
+    private fun compartirResumenTexto(enc: Encuesta) {
         val acta = StringBuilder().apply {
             append("ACTA DE ESCRUTINIO - VOTAAPP UNAMAD\n")
             append("===================================\n")

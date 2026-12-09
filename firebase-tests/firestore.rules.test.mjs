@@ -580,3 +580,37 @@ describe('preguntas congeladas y reinicio', () => {
     await assertFails(deleteDoc(doc(db, 'encuestas', 'enc', 'papeletas', '1')));
   });
 });
+
+describe('config/app (creación de encuestas)', () => {
+  it('un estudiante no puede modificar config/app', async () => {
+    await assertFails(
+      setDoc(doc(dbFor('uid-a'), 'config', 'app'), { soloAdminsCreanEncuestas: true }),
+    );
+  });
+
+  it('un admin puede activar y desactivar soloAdminsCreanEncuestas', async () => {
+    await seedAdmin('uid-admin');
+    await assertSucceeds(
+      setDoc(doc(dbFor('uid-admin'), 'config', 'app'), { soloAdminsCreanEncuestas: true }),
+    );
+    await assertSucceeds(getDoc(doc(dbFor('uid-a'), 'config', 'app')));
+    await assertSucceeds(
+      setDoc(doc(dbFor('uid-admin'), 'config', 'app'), { soloAdminsCreanEncuestas: false }),
+    );
+  });
+
+  it('si soloAdminsCreanEncuestas es true, un estudiante no puede crear encuestas pero un admin sí', async () => {
+    await seedAdmin('uid-admin');
+    await setDoc(doc(dbFor('uid-admin'), 'config', 'app'), { soloAdminsCreanEncuestas: true });
+
+    await assertFails(
+      setDoc(doc(dbFor('uid-a'), 'encuestas', 'enc-est'), encuestaBase({ creadorUid: 'uid-a' })),
+    );
+    await assertSucceeds(
+      setDoc(
+        doc(dbFor('uid-admin'), 'encuestas', 'enc-adm'),
+        encuestaBase({ creadorUid: 'uid-admin' }),
+      ),
+    );
+  });
+});

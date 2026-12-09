@@ -36,6 +36,7 @@ import com.google.android.material.button.MaterialButton
 import com.google.android.material.chip.ChipGroup
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+import com.google.android.material.materialswitch.MaterialSwitch
 import com.google.android.material.progressindicator.LinearProgressIndicator
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
@@ -52,6 +53,7 @@ class AdminDashboardActivity : AppCompatActivity() {
     private lateinit var tvKpiActivas: TextView
     private lateinit var tvKpiVotos: TextView
     private lateinit var tvKpiEstudiantes: TextView
+    private lateinit var switchSoloAdminsCrean: MaterialSwitch
     private lateinit var pbCargaDashboard: LinearProgressIndicator
     private lateinit var etBuscarAdmin: TextInputEditText
     private lateinit var tilBuscarAdmin: TextInputLayout
@@ -79,6 +81,7 @@ class AdminDashboardActivity : AppCompatActivity() {
     private var ultimoEstado: AdminDashboardUiState = AdminDashboardUiState()
     private var ultimoErrorMostrado: String? = null
     private var tabActual: Int = R.id.nav_encuestas
+    private var actualizandoSwitchConfig: Boolean = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         aplicarTemaGuardado()
@@ -136,6 +139,7 @@ class AdminDashboardActivity : AppCompatActivity() {
         tvKpiActivas = findViewById(R.id.tvKpiActivas)
         tvKpiVotos = findViewById(R.id.tvKpiVotos)
         tvKpiEstudiantes = findViewById(R.id.tvKpiEstudiantes)
+        switchSoloAdminsCrean = findViewById(R.id.switchSoloAdminsCrean)
         pbCargaDashboard = findViewById(R.id.pbCargaDashboard)
         etBuscarAdmin = findViewById(R.id.etBuscarAdmin)
         tilBuscarAdmin = findViewById(R.id.tilBuscarAdmin)
@@ -178,6 +182,23 @@ class AdminDashboardActivity : AppCompatActivity() {
 
         btnTemaAdmin.setOnClickListener {
             alternarModoOscuro()
+        }
+
+        switchSoloAdminsCrean.setOnCheckedChangeListener { _, isChecked ->
+            if (actualizandoSwitchConfig) return@setOnCheckedChangeListener
+            viewModel.actualizarSoloAdminsCreanEncuestas(isChecked) { ok, err ->
+                if (isFinishing || isDestroyed) return@actualizarSoloAdminsCreanEncuestas
+                if (ok) {
+                    val msg = if (isChecked) {
+                        "Solo administradores pueden crear encuestas."
+                    } else {
+                        "Cualquier estudiante autenticado puede crear encuestas."
+                    }
+                    Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+                } else {
+                    Toast.makeText(this, "Error al guardar configuración: $err", Toast.LENGTH_LONG).show()
+                }
+            }
         }
 
         btnCerrarSesionAdmin.setOnClickListener {
@@ -269,6 +290,12 @@ class AdminDashboardActivity : AppCompatActivity() {
         tvKpiActivas.text = state.kpis.encuestasActivas.toString()
         tvKpiVotos.text = state.kpis.totalVotos.toString()
         tvKpiEstudiantes.text = state.kpis.totalEstudiantes.toString()
+
+        if (switchSoloAdminsCrean.isChecked != state.soloAdminsCreanEncuestas) {
+            actualizandoSwitchConfig = true
+            switchSoloAdminsCrean.isChecked = state.soloAdminsCreanEncuestas
+            actualizandoSwitchConfig = false
+        }
 
         val error = state.error
         if (error != null && error != ultimoErrorMostrado) {

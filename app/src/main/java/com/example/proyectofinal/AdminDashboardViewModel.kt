@@ -19,6 +19,7 @@ data class AdminDashboardUiState(
     val kpis: AdminKpis = AdminKpis(),
     val filtroEstado: FiltroEstadoAdmin = FiltroEstadoAdmin.TODAS,
     val query: String = "",
+    val soloAdminsCreanEncuestas: Boolean = false,
     val cargando: Boolean = false,
     val error: String? = null
 )
@@ -34,6 +35,9 @@ class AdminDashboardViewModel : ViewModel() {
 
     fun cargar() {
         _uiState.update { it.copy(cargando = true, error = null) }
+        AdminRepository.obtenerSoloAdminsCreanEncuestas { soloAdmins, _ ->
+            _uiState.update { it.copy(soloAdminsCreanEncuestas = soloAdmins) }
+        }
         AdminRepository.cargarDashboardAdmin { data, error ->
             if (data == null) {
                 _uiState.update {
@@ -84,6 +88,17 @@ class AdminDashboardViewModel : ViewModel() {
     fun eliminarEncuesta(encuestaId: String, onDone: (Boolean, String?) -> Unit) {
         AdminRepository.eliminarEncuestaCompleta(encuestaId) { ok, err ->
             if (ok) cargar()
+            onDone(ok, err)
+        }
+    }
+
+    fun actualizarSoloAdminsCreanEncuestas(soloAdmins: Boolean, onDone: (Boolean, String?) -> Unit) {
+        val anterior = _uiState.value.soloAdminsCreanEncuestas
+        _uiState.update { it.copy(soloAdminsCreanEncuestas = soloAdmins) }
+        AdminRepository.actualizarSoloAdminsCreanEncuestas(soloAdmins) { ok, err ->
+            if (!ok) {
+                _uiState.update { it.copy(soloAdminsCreanEncuestas = anterior) }
+            }
             onDone(ok, err)
         }
     }
