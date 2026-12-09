@@ -35,6 +35,8 @@ object AdminRepository {
 
     private const val COL_ADMINS = "admins"
     private const val COL_USERS = "users"
+    private const val COL_CONFIG = "config"
+    private const val DOC_APP_CONFIG = "app"
     private const val COL_ENCUESTAS = "encuestas"
     private const val SUB_VOTOS = "votos"
     private const val SUB_PAPELETAS = "papeletas"
@@ -602,5 +604,26 @@ object AdminRepository {
                 }
             )
         }
+    }
+
+    // ========================================================================
+    // CONFIGURACIÓN GLOBAL (config/app)
+    // ========================================================================
+
+    fun obtenerSoloAdminsCreanEncuestas(onResult: (Boolean, String?) -> Unit) {
+        db.collection(COL_CONFIG).document(DOC_APP_CONFIG).get()
+            .addOnSuccessListener { doc ->
+                onResult(doc.getBoolean("soloAdminsCreanEncuestas") == true, null)
+            }
+            .addOnFailureListener { e ->
+                onResult(false, e.localizedMessage)
+            }
+    }
+
+    fun actualizarSoloAdminsCreanEncuestas(soloAdmins: Boolean, onComplete: (Boolean, String?) -> Unit) {
+        db.collection(COL_CONFIG).document(DOC_APP_CONFIG)
+            .set(hashMapOf("soloAdminsCreanEncuestas" to soloAdmins))
+            .addOnSuccessListener { onComplete(true, null) }
+            .addOnFailureListener { e -> onComplete(false, e.localizedMessage) }
     }
 }

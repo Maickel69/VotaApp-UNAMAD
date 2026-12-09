@@ -216,6 +216,10 @@ class MainActivity : AppCompatActivity() {
             tvTotalVotos.text = state.totalVotos.toString()
         }
 
+        if (::btnCrearEncuesta.isInitialized) {
+            btnCrearEncuesta.visibility = if (state.soloAdminsCreanEncuestas) View.GONE else View.VISIBLE
+        }
+
         if (::llResumenFiltro.isInitialized) {
             if (state.hayFiltroActivo && state.encuestas.isNotEmpty()) {
                 llResumenFiltro.visibility = View.VISIBLE

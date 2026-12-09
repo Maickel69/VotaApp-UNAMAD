@@ -18,6 +18,7 @@ data class MainUiState(
     val activas: Int = 0,
     val totalVotos: Int = 0,
     val hayFiltroActivo: Boolean = false,
+    val soloAdminsCreanEncuestas: Boolean = false,
     val query: String = "",
     val categoria: String = "TODAS",
     val estado: FiltroEstadoMain = FiltroEstadoMain.TODAS,
@@ -36,6 +37,9 @@ class MainViewModel : ViewModel() {
 
     fun cargar() {
         _uiState.update { it.copy(cargando = true, error = null) }
+        FirebaseRepository.obtenerSoloAdminsCreanEncuestas { soloAdmins ->
+            _uiState.update { it.copy(soloAdminsCreanEncuestas = soloAdmins) }
+        }
         FirebaseRepository.listarEncuestas("TODAS") { todas, conteos, error ->
             // Una sola emisión atómica: datos + filtros recalculados a la vez.
             _uiState.update { state ->
