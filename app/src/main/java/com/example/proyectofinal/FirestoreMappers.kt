@@ -43,7 +43,8 @@ fun parsearEncuesta(id: String, data: Map<String, Any?>): Encuesta {
         fechaInicio = (data["fechaInicio"] as? Timestamp)?.toDate()?.time,
         fechaCierre = (data["fechaCierre"] as? Timestamp)?.toDate()?.time,
         preguntas = preguntas,
-        totalPreguntas = preguntas.size
+        totalPreguntas = preguntas.size,
+        totalVotos = (data["totalVotos"] as? Number)?.toInt() ?: 0
     )
 }
 

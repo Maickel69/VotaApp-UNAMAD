@@ -305,6 +305,15 @@
                         </LinearLayout>
 
                         <TextView
+                            android:id="@+id/tvAvisoVotoSecreto"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/admin_aviso_voto_secreto"
+                            android:textAppearance="@style/TextAppearance.VotaApp.BodySmall"
+                            android:textColor="@color/text_secondary"
+                            android:layout_marginBottom="10dp" />
+
+                        <TextView
                             android:id="@+id/tvSinVotantes"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
