@@ -15,6 +15,24 @@ data class VotoAuditoria(
     val respuestas: Map<String, List<String>> = emptyMap()
 )
 
+/** Un estudiante dice que otra cuenta registró su código universitario. */
+data class ReporteSuplantacion(
+    val id: String = "",
+    val codigo: String = "",
+    val uidReclamante: String = "",
+    val nombre: String = "",
+    val email: String = "",
+    val carrera: String = "",
+    val fechaMillis: Long = 0L
+)
+
+/** Cuenta que tiene reservado un código ahora mismo. */
+data class TitularCodigo(
+    val uid: String = "",
+    val nombre: String = "",
+    val email: String = ""
+)
+
 data class AdminKpis(
     val totalEncuestas: Int = 0,
     val encuestasActivas: Int = 0,

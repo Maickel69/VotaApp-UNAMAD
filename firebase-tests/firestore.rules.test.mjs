@@ -14,6 +14,7 @@ import {
   getDoc,
   getDocs,
   setDoc,
+  serverTimestamp,
   Timestamp,
   updateDoc,
   writeBatch,
@@ -119,12 +120,84 @@ function votar(uid, encuestaId, totalAntes, opciones = {}) {
 // codigos_registrados
 // ---------------------------------------------------------------------------
 
+function perfilNuevo(uid, codigo) {
+  return {
+    uid,
+    nombre: 'Estudiante',
+    codigoUniversitario: codigo,
+    email: `${uid}@unamad.edu.pe`,
+    fechaRegistro: 1,
+  };
+}
+
+/** Como lo hace la app: perfil con el código + reserva, en una sola escritura. */
+async function reservarCodigo(uid, codigo) {
+  await seedUsuario(uid);
+  const db = dbFor(uid);
+  const batch = writeBatch(db);
+  batch.update(doc(db, 'users', uid), { codigoUniversitario: codigo });
+  batch.set(doc(db, 'codigos_registrados', codigo), { uid, fechaRegistro: 1 });
+  return batch.commit();
+}
+
 describe('codigos_registrados', () => {
-  it('un estudiante puede reservar su propio código', async () => {
+  it('un estudiante puede reservar su código junto con su perfil', async () => {
+    await assertSucceeds(reservarCodigo('uid-a', '202201'));
+  });
+
+  it('también al registrarse por primera vez (sin perfil previo)', async () => {
     const db = dbFor('uid-a');
-    await assertSucceeds(
+    const batch = writeBatch(db);
+    batch.set(doc(db, 'users', 'uid-a'), perfilNuevo('uid-a', '202201'));
+    batch.set(doc(db, 'codigos_registrados', '202201'), { uid: 'uid-a', fechaRegistro: 1 });
+    await assertSucceeds(batch.commit());
+  });
+
+  it('no puede reservar un código sin ponerlo en su perfil (acaparar códigos)', async () => {
+    await seedUsuario('uid-a');
+    await assertFails(
+      setDoc(doc(dbFor('uid-a'), 'codigos_registrados', '202201'), { uid: 'uid-a', fechaRegistro: 1 }),
+    );
+  });
+
+  it('no puede reservar un segundo código si ya tenía uno', async () => {
+    await seedUsuario('uid-a', { codigoUniversitario: '202201' });
+    await seedSinReglas((db) =>
       setDoc(doc(db, 'codigos_registrados', '202201'), { uid: 'uid-a', fechaRegistro: 1 }),
     );
+    const db = dbFor('uid-a');
+    await assertFails(
+      setDoc(doc(db, 'codigos_registrados', '202299'), { uid: 'uid-a', fechaRegistro: 1 }),
+    );
+  });
+
+  it('no puede poner en su perfil un código que no reservó', async () => {
+    await seedUsuario('uid-a');
+    await assertFails(updateDoc(doc(dbFor('uid-a'), 'users', 'uid-a'), { codigoUniversitario: '202201' }));
+  });
+
+  it('no puede poner en su perfil el código reservado por otro', async () => {
+    await seedUsuario('uid-a');
+    await seedSinReglas((db) =>
+      setDoc(doc(db, 'codigos_registrados', '202201'), { uid: 'uid-b', fechaRegistro: 1 }),
+    );
+    await assertFails(updateDoc(doc(dbFor('uid-a'), 'users', 'uid-a'), { codigoUniversitario: '202201' }));
+  });
+
+  it('un admin puede leer, reasignar y liberar cualquier código', async () => {
+    await seedAdmin('uid-admin');
+    await seedSinReglas((db) =>
+      setDoc(doc(db, 'codigos_registrados', '202201'), { uid: 'uid-b', fechaRegistro: 1 }),
+    );
+    const db = dbFor('uid-admin');
+    await assertSucceeds(getDoc(doc(db, 'codigos_registrados', '202201')));
+    await assertSucceeds(
+      setDoc(doc(db, 'codigos_registrados', '202201'), { uid: 'uid-a', fechaRegistro: 2 }),
+    );
+    await assertSucceeds(
+      setDoc(doc(db, 'codigos_registrados', '202288'), { uid: 'uid-c', fechaRegistro: 2 }),
+    );
+    await assertSucceeds(deleteDoc(doc(db, 'codigos_registrados', '202288')));
   });
 
   it('no puede reservar un código a nombre de otro', async () => {
@@ -611,6 +684,86 @@ describe('config/app (creación de encuestas)', () => {
         doc(dbFor('uid-admin'), 'encuestas', 'enc-adm'),
         encuestaBase({ creadorUid: 'uid-admin' }),
       ),
+    );
+  });
+});
+
+// ---------------------------------------------------------------------------
+// reportes_suplantacion
+// ---------------------------------------------------------------------------
+
+describe('reportes de suplantación', () => {
+  function reporte(uid, codigo, extra = {}) {
+    return {
+      codigo,
+      uidReclamante: uid,
+      nombre: 'Dueño Real',
+      email: `${uid}@unamad.edu.pe`,
+      carrera: 'Enfermería',
+      fecha: serverTimestamp(),
+      estado: 'pendiente',
+      ...extra,
+    };
+  }
+
+  async function codigoTomadoPor(uid, codigo) {
+    await seedSinReglas((db) =>
+      setDoc(doc(db, 'codigos_registrados', codigo), { uid, fechaRegistro: 1 }),
+    );
+  }
+
+  it('el dueño real puede reportar un código tomado por otra cuenta', async () => {
+    await codigoTomadoPor('uid-impostor', '202201');
+    await assertSucceeds(
+      setDoc(doc(dbFor('uid-a'), 'reportes_suplantacion', '202201_uid-a'), reporte('uid-a', '202201')),
+    );
+  });
+
+  it('no se puede reportar un código libre ni uno propio', async () => {
+    await assertFails(
+      setDoc(doc(dbFor('uid-a'), 'reportes_suplantacion', '202201_uid-a'), reporte('uid-a', '202201')),
+    );
+    await codigoTomadoPor('uid-a', '202202');
+    await assertFails(
+      setDoc(doc(dbFor('uid-a'), 'reportes_suplantacion', '202202_uid-a'), reporte('uid-a', '202202')),
+    );
+  });
+
+  it('no se puede reportar en nombre de otro ni con un ID que no corresponde', async () => {
+    await codigoTomadoPor('uid-impostor', '202201');
+    const db = dbFor('uid-a');
+    await assertFails(
+      setDoc(doc(db, 'reportes_suplantacion', '202201_uid-b'), reporte('uid-b', '202201')),
+    );
+    await assertFails(
+      setDoc(doc(db, 'reportes_suplantacion', 'otro-id'), reporte('uid-a', '202201')),
+    );
+  });
+
+  it('el reporte nace pendiente y el reclamante no puede cambiarlo', async () => {
+    await codigoTomadoPor('uid-impostor', '202201');
+    const db = dbFor('uid-a');
+    const ref = doc(db, 'reportes_suplantacion', '202201_uid-a');
+    await assertFails(setDoc(ref, reporte('uid-a', '202201', { estado: 'resuelto' })));
+    await assertSucceeds(setDoc(ref, reporte('uid-a', '202201')));
+    await assertFails(updateDoc(ref, { estado: 'resuelto' }));
+  });
+
+  it('el reclamante lee solo su reporte; el admin los lista y los resuelve', async () => {
+    await codigoTomadoPor('uid-impostor', '202201');
+    await setDoc(
+      doc(dbFor('uid-a'), 'reportes_suplantacion', '202201_uid-a'),
+      reporte('uid-a', '202201'),
+    );
+    await assertSucceeds(getDoc(doc(dbFor('uid-a'), 'reportes_suplantacion', '202201_uid-a')));
+    await assertFails(getDoc(doc(dbFor('uid-b'), 'reportes_suplantacion', '202201_uid-a')));
+    await assertFails(getDocs(collection(dbFor('uid-a'), 'reportes_suplantacion')));
+
+    await seedAdmin('uid-admin');
+    const admin = dbFor('uid-admin');
+    await assertSucceeds(getDocs(collection(admin, 'reportes_suplantacion')));
+    await assertSucceeds(
+      updateDoc(doc(admin, 'reportes_suplantacion', '202201_uid-a'), { estado: 'resuelto' }),
     );
   });
 });

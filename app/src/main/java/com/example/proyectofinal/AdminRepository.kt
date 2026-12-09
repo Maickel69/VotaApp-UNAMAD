@@ -35,6 +35,9 @@ object AdminRepository {
 
     private const val COL_ADMINS = "admins"
     private const val COL_USERS = "users"
+    private const val COL_CODIGOS = "codigos_registrados"
+    private const val COL_REPORTES = "reportes_suplantacion"
+    private const val ESTADO_PENDIENTE = "pendiente"
     private const val COL_CONFIG = "config"
     private const val DOC_APP_CONFIG = "app"
     private const val COL_ENCUESTAS = "encuestas"
@@ -513,52 +516,192 @@ object AdminRepository {
             return
         }
         val nombreLimpio = nombre.trim().ifEmpty { "Usuario UNAMAD" }
-        val codigoNormalizado = codigo.trim().uppercase()
+        val codigoNuevo = codigo.trim().uppercase()
         val carreraNormalizada = CatalogoUnamad.normalizarCarrera(carrera)
-
-        val ejecutarGuardado = {
-            val updates = hashMapOf<String, Any>(
-                "uid" to uidLimpio,
-                "nombre" to nombreLimpio,
-                "codigoUniversitario" to codigoNormalizado,
-                "carrera" to carreraNormalizada
-            )
-            db.collection(COL_USERS).document(uidLimpio)
-                .set(updates, SetOptions.merge())
-                .addOnSuccessListener { onComplete(true, null) }
-                .addOnFailureListener { e -> onComplete(false, e.localizedMessage) }
+        if (codigoNuevo.isNotBlank() && !Regex("^[0-9A-Z-]{4,20}$").matches(codigoNuevo)) {
+            onComplete(false, "El código universitario debe tener entre 4 y 20 caracteres alfanuméricos sin espacios.")
+            return
         }
 
-        if (codigoNormalizado.isNotBlank()) {
-            if (!Regex("^[0-9A-Z-]{4,20}$").matches(codigoNormalizado)) {
-                onComplete(false, "El código universitario debe tener entre 4 y 20 caracteres alfanuméricos sin espacios.")
-                return
+        // El perfil y la reserva en codigos_registrados cambian juntos: si se quita o se
+        // cambia el código, la reserva anterior se libera y la nueva queda a su nombre.
+        val userRef = db.collection(COL_USERS).document(uidLimpio)
+        db.runTransaction { tx ->
+            val codigoAnterior = tx.get(userRef).getString("codigoUniversitario")?.trim()?.uppercase().orEmpty()
+            val reservaAnterior = codigoAnterior.takeIf { it.isNotBlank() && it != codigoNuevo }
+                ?.let { tx.get(db.collection(COL_CODIGOS).document(it)) }
+            val reservaNueva = codigoNuevo.takeIf { it.isNotBlank() && it != codigoAnterior }
+                ?.let { tx.get(db.collection(COL_CODIGOS).document(it)) }
+
+            val duenoNuevo = reservaNueva?.getString("uid")
+            if (reservaNueva != null && reservaNueva.exists() && duenoNuevo != null && duenoNuevo != uidLimpio) {
+                return@runTransaction "El código $codigoNuevo ya está asignado a otro estudiante."
             }
-            db.collection(COL_USERS)
-                .whereEqualTo("codigoUniversitario", codigoNormalizado)
-                .get()
-                .addOnSuccessListener { querySnap ->
-                    val ocupadoPorOtro = querySnap.documents.any { it.id != uidLimpio }
-                    if (ocupadoPorOtro) {
-                        onComplete(false, "El código $codigoNormalizado ya está asignado a otro estudiante.")
-                    } else {
-                        ejecutarGuardado()
-                    }
-                }
-                .addOnFailureListener { e ->
-                    onComplete(false, "No se pudo validar el código: ${e.localizedMessage}")
-                }
-        } else {
-            ejecutarGuardado()
+
+            tx.set(
+                userRef,
+                hashMapOf<String, Any>(
+                    "uid" to uidLimpio,
+                    "nombre" to nombreLimpio,
+                    "codigoUniversitario" to codigoNuevo,
+                    "carrera" to carreraNormalizada
+                ),
+                SetOptions.merge()
+            )
+            if (reservaAnterior != null && reservaAnterior.getString("uid") == uidLimpio) {
+                tx.delete(reservaAnterior.reference)
+            }
+            if (reservaNueva != null) {
+                tx.set(
+                    reservaNueva.reference,
+                    hashMapOf("uid" to uidLimpio, "fechaRegistro" to System.currentTimeMillis())
+                )
+            }
+            null
         }
+            .addOnSuccessListener { error -> onComplete(error == null, error) }
+            .addOnFailureListener { e -> onComplete(false, e.localizedMessage) }
     }
 
+    /** Borra el perfil y libera su código, para que el dueño real pueda registrarlo. */
     fun eliminarPerfilEstudiante(
         uid: String,
         onComplete: (Boolean, String?) -> Unit
     ) {
-        db.collection(COL_USERS).document(uid.trim())
-            .delete()
+        val userRef = db.collection(COL_USERS).document(uid.trim())
+        db.runTransaction { tx ->
+            val codigo = tx.get(userRef).getString("codigoUniversitario")?.trim()?.uppercase().orEmpty()
+            val reserva = codigo.takeIf { it.isNotBlank() }
+                ?.let { tx.get(db.collection(COL_CODIGOS).document(it)) }
+            tx.delete(userRef)
+            if (reserva != null && reserva.getString("uid") == userRef.id) {
+                tx.delete(reserva.reference)
+            }
+            null
+        }
+            .addOnSuccessListener { onComplete(true, null) }
+            .addOnFailureListener { e -> onComplete(false, e.localizedMessage) }
+    }
+
+    // ========================================================================
+    // REPORTES DE SUPLANTACIÓN
+    // ========================================================================
+
+    fun listarReportesPendientes(onResult: (List<ReporteSuplantacion>, String?) -> Unit) {
+        db.collection(COL_REPORTES)
+            .whereEqualTo("estado", ESTADO_PENDIENTE)
+            .get()
+            .addOnSuccessListener { snap ->
+                val reportes = snap.documents.map { d ->
+                    ReporteSuplantacion(
+                        id = d.id,
+                        codigo = d.getString("codigo").orEmpty(),
+                        uidReclamante = d.getString("uidReclamante").orEmpty(),
+                        nombre = d.getString("nombre").orEmpty(),
+                        email = d.getString("email").orEmpty(),
+                        carrera = d.getString("carrera").orEmpty(),
+                        fechaMillis = d.getTimestamp("fecha")?.toDate()?.time ?: 0L
+                    )
+                }.sortedBy { it.fechaMillis }
+                onResult(reportes, null)
+            }
+            .addOnFailureListener { e -> onResult(emptyList(), e.localizedMessage) }
+    }
+
+    /** Quién tiene reservado el código ahora (null si está libre). */
+    fun obtenerTitularCodigo(codigo: String, onResult: (TitularCodigo?, String?) -> Unit) {
+        db.collection(COL_CODIGOS).document(codigo).get()
+            .addOnSuccessListener { reserva ->
+                val uid = reserva.getString("uid")
+                if (!reserva.exists() || uid.isNullOrBlank()) {
+                    onResult(null, null)
+                    return@addOnSuccessListener
+                }
+                db.collection(COL_USERS).document(uid).get()
+                    .addOnSuccessListener { perfil ->
+                        onResult(
+                            TitularCodigo(
+                                uid = uid,
+                                nombre = perfil.getString("nombre").orEmpty(),
+                                email = perfil.getString("email").orEmpty()
+                            ),
+                            null
+                        )
+                    }
+                    .addOnFailureListener { onResult(TitularCodigo(uid = uid), null) }
+            }
+            .addOnFailureListener { e -> onResult(null, e.localizedMessage) }
+    }
+
+    /**
+     * Da el código al estudiante que lo reportó: se lo quita a la cuenta que lo tenía
+     * (también la carrera, que vino de la misma Intranet), lo reserva a nombre del
+     * reclamante y marca el reporte como resuelto. Todo en una transacción.
+     */
+    fun transferirCodigo(reporte: ReporteSuplantacion, onComplete: (Boolean, String?) -> Unit) {
+        val reservaRef = db.collection(COL_CODIGOS).document(reporte.codigo)
+        val reclamanteRef = db.collection(COL_USERS).document(reporte.uidReclamante)
+        val reporteRef = db.collection(COL_REPORTES).document(reporte.id)
+        val adminUid = Firebase.auth.currentUser?.uid.orEmpty()
+
+        db.runTransaction { tx ->
+            val reserva = tx.get(reservaRef)
+            val titularUid = reserva.getString("uid")?.takeIf { reserva.exists() && it.isNotBlank() }
+            val titularRef = titularUid?.takeIf { it != reporte.uidReclamante }
+                ?.let { db.collection(COL_USERS).document(it) }
+            val titular = titularRef?.let { tx.get(it) }
+            val reclamante = tx.get(reclamanteRef)
+
+            if (reclamante.exists()) {
+                val codigoReclamante = reclamante.getString("codigoUniversitario").orEmpty()
+                if (codigoReclamante.isNotBlank() && codigoReclamante != reporte.codigo) {
+                    return@runTransaction "El estudiante que reporta ya tiene otro código ($codigoReclamante)."
+                }
+            }
+
+            if (titular != null && titular.exists()) {
+                tx.update(titular.reference, mapOf("codigoUniversitario" to "", "carrera" to ""))
+            }
+            val datosReclamante = hashMapOf<String, Any>(
+                "uid" to reporte.uidReclamante,
+                "codigoUniversitario" to reporte.codigo
+            )
+            if (reporte.carrera.isNotBlank()) datosReclamante["carrera"] = reporte.carrera
+            if (!reclamante.exists()) {
+                datosReclamante["nombre"] = reporte.nombre.ifBlank { "Usuario UNAMAD" }
+                datosReclamante["email"] = reporte.email
+                datosReclamante["fechaRegistro"] = System.currentTimeMillis()
+                if (reporte.carrera.isBlank()) datosReclamante["carrera"] = ""
+            }
+            tx.set(reclamanteRef, datosReclamante, SetOptions.merge())
+            tx.set(
+                reservaRef,
+                hashMapOf("uid" to reporte.uidReclamante, "fechaRegistro" to System.currentTimeMillis())
+            )
+            tx.update(
+                reporteRef,
+                mapOf(
+                    "estado" to "resuelto",
+                    "resueltoPor" to adminUid,
+                    "fechaResolucion" to FieldValue.serverTimestamp(),
+                    "titularAnterior" to (titularUid ?: "")
+                )
+            )
+            null
+        }
+            .addOnSuccessListener { error -> onComplete(error == null, error) }
+            .addOnFailureListener { e -> onComplete(false, e.localizedMessage) }
+    }
+
+    fun descartarReporte(reporte: ReporteSuplantacion, onComplete: (Boolean, String?) -> Unit) {
+        db.collection(COL_REPORTES).document(reporte.id)
+            .update(
+                mapOf(
+                    "estado" to "descartado",
+                    "resueltoPor" to Firebase.auth.currentUser?.uid.orEmpty(),
+                    "fechaResolucion" to FieldValue.serverTimestamp()
+                )
+            )
             .addOnSuccessListener { onComplete(true, null) }
             .addOnFailureListener { e -> onComplete(false, e.localizedMessage) }
     }
