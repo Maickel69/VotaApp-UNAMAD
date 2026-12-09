@@ -335,7 +335,7 @@
                                     <TextView
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
-                                        android:text="Solo administradores crean encuestas"
+                                        android:text="@string/admin_config_solo_admins_titulo"
                                         android:textSize="@dimen/texto_body_small"
                                         android:textStyle="bold"
                                         android:textColor="@color/text_primary" />
@@ -344,7 +344,7 @@
                                         android:id="@+id/tvSubtituloSoloAdmins"
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
-                                        android:text="Los estudiantes solo podrán votar en encuestas habilitadas"
+                                        android:text="@string/admin_config_solo_admins_subtitulo"
                                         android:textSize="@dimen/texto_caption"
                                         android:textColor="@color/text_secondary" />
                                 </LinearLayout>

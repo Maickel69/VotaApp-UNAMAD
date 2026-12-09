@@ -150,8 +150,19 @@ object ActaExportHelper {
             color = Color.parseColor("#8B1E3F")
         }
 
+        fun dibujarPie() {
+            canvas.drawLine(MARGIN_X, PAGE_HEIGHT - 44f, PAGE_WIDTH - MARGIN_X, PAGE_HEIGHT - 44f, paintLine)
+            canvas.drawText(
+                "VotaApp UNAMAD · Voto secreto · Página $pageNum",
+                MARGIN_X,
+                PAGE_HEIGHT - 28f,
+                paintMeta
+            )
+        }
+
         fun nuevaPaginaSiHaceFalta(alturaNecesaria: Float) {
             if (y + alturaNecesaria > PAGE_HEIGHT - 56f) {
+                dibujarPie()
                 doc.finishPage(page)
                 pageNum++
                 page = doc.startPage(PdfDocument.PageInfo.Builder(PAGE_WIDTH, PAGE_HEIGHT, pageNum).create())
@@ -160,12 +171,15 @@ object ActaExportHelper {
             }
         }
 
-        fun dibujarTextoMultilinea(texto: String, paint: TextPaint, x: Float, width: Float): Float {
-            val layout = StaticLayout.Builder
+        fun crearLayout(texto: String, paint: TextPaint, width: Float): StaticLayout =
+            StaticLayout.Builder
                 .obtain(texto, 0, texto.length, paint, width.toInt().coerceAtLeast(50))
                 .setAlignment(Layout.Alignment.ALIGN_NORMAL)
                 .setLineSpacing(2f, 1.1f)
                 .build()
+
+        fun dibujarTextoMultilinea(texto: String, paint: TextPaint, x: Float, width: Float): Float {
+            val layout = crearLayout(texto, paint, width)
             canvas.save()
             canvas.translate(x, y)
             layout.draw(canvas)
@@ -194,15 +208,17 @@ object ActaExportHelper {
             y += dibujarTextoMultilinea("No hay preguntas registradas en esta encuesta.", paintMeta, MARGIN_X, CONTENT_WIDTH)
         } else {
             for ((idx, pe) in estadisticas.withIndex()) {
-                nuevaPaginaSiHaceFalta(70f)
                 val tituloP = "${idx + 1}. ${pe.pregunta.texto} (${pe.totalVotosPregunta} votos)"
+                val altoTitulo = crearLayout(tituloP, paintPregunta, CONTENT_WIDTH).height
+                nuevaPaginaSiHaceFalta(altoTitulo + 8f + 34f)
                 y += dibujarTextoMultilinea(tituloP, paintPregunta, MARGIN_X, CONTENT_WIDTH) + 8f
 
                 for (alt in pe.alternativas) {
-                    nuevaPaginaSiHaceFalta(34f)
                     val etiqueta = if (alt.esGanadora) "[GANADORA] ${alt.texto}" else alt.texto
                     val conteo = "${alt.votos} (${String.format(Locale.US, "%.1f", alt.porcentaje)}%)"
                     val pTexto = if (alt.esGanadora) paintAltGanadora else paintAlt
+                    val altoAlt = crearLayout("$etiqueta — $conteo", pTexto, CONTENT_WIDTH - 8f).height
+                    nuevaPaginaSiHaceFalta(altoAlt + 4f + 5f + 10f)
 
                     val altoTexto = dibujarTextoMultilinea(
                         "$etiqueta — $conteo",
@@ -227,15 +243,7 @@ object ActaExportHelper {
             }
         }
 
-        // Pie de página en la última hoja
-        canvas.drawLine(MARGIN_X, PAGE_HEIGHT - 44f, PAGE_WIDTH - MARGIN_X, PAGE_HEIGHT - 44f, paintLine)
-        canvas.drawText(
-            "Documento generado por VotaApp UNAMAD (voto secreto verificado en Cloud Firestore)",
-            MARGIN_X,
-            PAGE_HEIGHT - 28f,
-            paintMeta
-        )
-
+        dibujarPie()
         doc.finishPage(page)
         FileOutputStream(archivo).use { out -> doc.writeTo(out) }
         doc.close()

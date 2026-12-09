@@ -27,6 +27,10 @@ service cloud.firestore {
     // Fields:
     //   - uid: string (owner of the code)
     //
+    // Document: config/app  (readable by any signed-in user, writable only by admins)
+    // Fields:
+    //   - soloAdminsCreanEncuestas: bool (required; true = only admins may create encuestas)
+    //
     // Collection: encuestas
     // Document ID: {encuestaId}
     // Fields:

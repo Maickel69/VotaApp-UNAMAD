@@ -123,12 +123,12 @@ class ResultadosActivity : AppCompatActivity() {
     private fun compartirActaResultados() {
         val enc = encuestaActual ?: return
         val opciones = arrayOf(
-            "Exportar Acta Oficial (PDF)",
-            "Exportar Datos (CSV)",
-            "Compartir Resumen (Texto)"
+            getString(R.string.vot_exportar_pdf),
+            getString(R.string.vot_exportar_csv),
+            getString(R.string.vot_exportar_texto)
         )
         MaterialAlertDialogBuilder(this)
-            .setTitle("Exportar o Compartir Acta")
+            .setTitle(R.string.vot_exportar_titulo)
             .setItems(opciones) { _, which ->
                 when (which) {
                     0 -> exportarYCompartirArchivo(enc, esPdf = true)
@@ -136,7 +136,7 @@ class ResultadosActivity : AppCompatActivity() {
                     else -> compartirResumenTexto(enc)
                 }
             }
-            .setNegativeButton("Cancelar", null)
+            .setNegativeButton(R.string.vot_exportar_cancelar, null)
             .show()
     }
 
@@ -151,19 +151,19 @@ class ResultadosActivity : AppCompatActivity() {
             val sendIntent = Intent(Intent.ACTION_SEND).apply {
                 type = mime
                 putExtra(Intent.EXTRA_STREAM, uri)
-                putExtra(Intent.EXTRA_SUBJECT, "Acta de Escrutinio: ${enc.titulo}")
+                putExtra(Intent.EXTRA_SUBJECT, getString(R.string.vot_exportar_asunto, enc.titulo))
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
             startActivity(
                 Intent.createChooser(
                     sendIntent,
-                    if (esPdf) "Exportar Acta PDF" else "Exportar Datos CSV"
+                    getString(if (esPdf) R.string.vot_exportar_chooser_pdf else R.string.vot_exportar_chooser_csv)
                 )
             )
         } catch (e: Exception) {
             Toast.makeText(
                 this,
-                "No se pudo generar el archivo: ${e.localizedMessage}",
+                getString(R.string.vot_exportar_error, e.localizedMessage ?: ""),
                 Toast.LENGTH_LONG
             ).show()
         }
