@@ -6,7 +6,18 @@ import {
   assertSucceeds,
   initializeTestEnvironment,
 } from '@firebase/rules-unit-testing';
-import { deleteField, doc, getDoc, setDoc, Timestamp, updateDoc } from 'firebase/firestore';
+import {
+  collection,
+  deleteDoc,
+  deleteField,
+  doc,
+  getDoc,
+  getDocs,
+  setDoc,
+  Timestamp,
+  updateDoc,
+  writeBatch,
+} from 'firebase/firestore';
 
 let testEnv;
 
@@ -34,6 +45,79 @@ function dbFor(uid) {
 function seedSinReglas(fn) {
   return testEnv.withSecurityRulesDisabled(async (ctx) => fn(ctx.firestore()));
 }
+
+// ---------------------------------------------------------------------------
+// Datos de apoyo
+// ---------------------------------------------------------------------------
+
+const CREADOR = 'uid-creador';
+
+function encuestaBase(extra = {}) {
+  return {
+    titulo: 'Encuesta de prueba',
+    descripcion: 'x',
+    categoria: 'General',
+    activa: true,
+    fechaCreacion: '2026-01-01 10:00',
+    creadorUid: CREADOR,
+    creadorNombre: 'Creador',
+    preguntas: [{ id: 'p1', texto: '¿?', tipo: 'UNICA', alternativas: [] }],
+    carreraRestringida: 'TODAS',
+    codigosPermitidos: '',
+    totalVotos: 0,
+    ...extra,
+  };
+}
+
+async function seedEncuesta(id, extra = {}) {
+  await seedSinReglas((db) => setDoc(doc(db, 'encuestas', id), encuestaBase(extra)));
+}
+
+async function seedUsuario(uid, extra = {}) {
+  await seedSinReglas((db) =>
+    setDoc(doc(db, 'users', uid), {
+      uid,
+      nombre: 'Estudiante',
+      codigoUniversitario: '',
+      email: `${uid}@unamad.edu.pe`,
+      fechaRegistro: 1,
+      ...extra,
+    }),
+  );
+}
+
+async function seedAdmin(uid) {
+  await seedSinReglas((db) => setDoc(doc(db, 'admins', uid), { activo: true }));
+}
+
+/**
+ * Un voto como lo escribe la app: votos/{uid} + papeletas/{n} + totalVotos = n,
+ * en una sola escritura atómica. `opciones` permite fabricar lotes tramposos.
+ */
+function votar(uid, encuestaId, totalAntes, opciones = {}) {
+  const db = dbFor(uid);
+  const n = totalAntes + 1;
+  const {
+    voto = { uid, participante: 'Estudiante - 202201' },
+    papeletas = [{ id: String(n), data: { respuestas: { p1: ['a1'] } } }],
+    nuevoTotal = n,
+    conVoto = true,
+    conContador = true,
+  } = opciones;
+  const batch = writeBatch(db);
+  if (conVoto) batch.set(doc(db, 'encuestas', encuestaId, 'votos', uid), voto);
+  for (const p of papeletas) {
+    batch.set(doc(db, 'encuestas', encuestaId, 'papeletas', p.id), p.data);
+  }
+  if (conContador) {
+    batch.update(doc(db, 'encuestas', encuestaId), { totalVotos: nuevoTotal });
+  }
+  return batch.commit();
+}
+
+// ---------------------------------------------------------------------------
+// codigos_registrados
+// ---------------------------------------------------------------------------
 
 describe('codigos_registrados', () => {
   it('un estudiante puede reservar su propio código', async () => {
@@ -79,207 +163,420 @@ describe('codigos_registrados', () => {
   });
 });
 
-function votoValido(uid) {
-  return {
-    uid,
-    participante: 'Estudiante - 202201',
-    fechaVoto: '2026-01-01 10:00',
-    respuestas: {},
-  };
-}
+// ---------------------------------------------------------------------------
+// users: perfil privado y campos bloqueados
+// ---------------------------------------------------------------------------
 
-async function seedEncuesta(id, extra = {}) {
-  await seedSinReglas((db) =>
-    setDoc(doc(db, 'encuestas', id), {
-      titulo: 'Encuesta de prueba',
-      descripcion: 'x',
-      categoria: 'General',
-      activa: true,
-      fechaCreacion: '2026-01-01 10:00',
-      creadorUid: 'uid-admin',
-      creadorNombre: 'Admin',
-      preguntas: [],
-      ...extra,
-    }),
-  );
-}
-
-describe('ventana de votación', () => {
-  it('bloquea el voto antes de la apertura', async () => {
-    await seedEncuesta('enc-futura', {
-      fechaInicio: Timestamp.fromMillis(Date.now() + 3_600_000),
-    });
-    await assertFails(
-      setDoc(
-        doc(dbFor('uid-b'), 'encuestas', 'enc-futura', 'votos', 'uid-b'),
-        votoValido('uid-b'),
-      ),
-    );
+describe('users', () => {
+  it('un estudiante no puede leer users/{otroUid}', async () => {
+    await seedUsuario('uid-b', { codigoUniversitario: '202202' });
+    await assertFails(getDoc(doc(dbFor('uid-a'), 'users', 'uid-b')));
   });
 
-  it('bloquea el voto después del cierre', async () => {
-    await seedEncuesta('enc-cerrada', {
-      fechaCierre: Timestamp.fromMillis(Date.now() - 3_600_000),
-    });
-    await assertFails(
-      setDoc(
-        doc(dbFor('uid-b'), 'encuestas', 'enc-cerrada', 'votos', 'uid-b'),
-        votoValido('uid-b'),
-      ),
-    );
+  it('un estudiante sí puede leer su propio perfil', async () => {
+    await seedUsuario('uid-a');
+    await assertSucceeds(getDoc(doc(dbFor('uid-a'), 'users', 'uid-a')));
   });
 
-  it('permite votar dentro de la ventana', async () => {
-    await seedEncuesta('enc-abierta', {
-      fechaInicio: Timestamp.fromMillis(Date.now() - 3_600_000),
-      fechaCierre: Timestamp.fromMillis(Date.now() + 3_600_000),
-    });
+  it('un admin puede leer cualquier perfil', async () => {
+    await seedAdmin('uid-admin');
+    await seedUsuario('uid-b');
+    await assertSucceeds(getDoc(doc(dbFor('uid-admin'), 'users', 'uid-b')));
+  });
+
+  it('un estudiante no puede listar todos los usuarios', async () => {
+    await seedUsuario('uid-b');
+    await assertFails(getDocs(collection(dbFor('uid-a'), 'users')));
+  });
+
+  it('puede fijar su carrera si estaba vacía, pero no cambiarla después', async () => {
+    await seedUsuario('uid-a', { carrera: '' });
+    const ref = doc(dbFor('uid-a'), 'users', 'uid-a');
+    await assertSucceeds(updateDoc(ref, { carrera: 'Enfermería' }));
+    await assertFails(updateDoc(ref, { carrera: 'Derecho y Ciencias Políticas' }));
+  });
+
+  it('un admin sí puede corregir la carrera', async () => {
+    await seedAdmin('uid-admin');
+    await seedUsuario('uid-a', { carrera: 'Enfermería' });
     await assertSucceeds(
-      setDoc(
-        doc(dbFor('uid-b'), 'encuestas', 'enc-abierta', 'votos', 'uid-b'),
-        votoValido('uid-b'),
-      ),
+      updateDoc(doc(dbFor('uid-admin'), 'users', 'uid-a'), { carrera: 'Ecoturismo' }),
     );
   });
 
-  it('sin fechas configuradas no restringe', async () => {
-    await seedEncuesta('enc-sin-ventana');
-    await assertSucceeds(
-      setDoc(
-        doc(dbFor('uid-b'), 'encuestas', 'enc-sin-ventana', 'votos', 'uid-b'),
-        votoValido('uid-b'),
-      ),
+  it('el código universitario sigue bloqueado una vez fijado', async () => {
+    await seedUsuario('uid-a', { codigoUniversitario: '202201' });
+    await assertFails(
+      updateDoc(doc(dbFor('uid-a'), 'users', 'uid-a'), { codigoUniversitario: '202299' }),
     );
   });
 });
 
-// A diferencia de los tests de arriba, aquí la encuesta se escribe pasando por las
-// reglas, igual que AdminRepository.crearEncuesta / actualizarEncuesta.
-function encuestaNueva(creadorUid, extra = {}) {
-  return {
-    titulo: 'Encuesta con ventana',
-    descripcion: 'x',
-    categoria: 'General',
-    activa: true,
-    fechaCreacion: '2026-01-01 10:00',
-    creadorUid,
-    creadorNombre: 'Creador',
-    preguntas: [],
-    carreraRestringida: 'TODAS',
-    codigosPermitidos: '',
-    ...extra,
-  };
-}
+// ---------------------------------------------------------------------------
+// Escritura de encuestas
+// ---------------------------------------------------------------------------
 
-describe('escritura de la ventana de votación', () => {
+describe('escritura de encuestas', () => {
   const ahora = Date.now();
   const inicio = Timestamp.fromMillis(ahora + 3_600_000);
   const cierre = Timestamp.fromMillis(ahora + 7_200_000);
 
+  function nueva(extra = {}) {
+    return encuestaBase({ creadorUid: 'uid-a', ...extra });
+  }
+
   it('el creador puede crear una encuesta con apertura y cierre', async () => {
     await assertSucceeds(
-      setDoc(
-        doc(dbFor('uid-a'), 'encuestas', 'enc-v1'),
-        encuestaNueva('uid-a', { fechaInicio: inicio, fechaCierre: cierre }),
-      ),
+      setDoc(doc(dbFor('uid-a'), 'encuestas', 'e1'), nueva({ fechaInicio: inicio, fechaCierre: cierre })),
     );
   });
 
   it('acepta solo la fecha de cierre', async () => {
     await assertSucceeds(
-      setDoc(
-        doc(dbFor('uid-a'), 'encuestas', 'enc-v2'),
-        encuestaNueva('uid-a', { fechaCierre: cierre }),
-      ),
+      setDoc(doc(dbFor('uid-a'), 'encuestas', 'e2'), nueva({ fechaCierre: cierre })),
     );
   });
 
   it('rechaza un cierre anterior o igual a la apertura', async () => {
     await assertFails(
-      setDoc(
-        doc(dbFor('uid-a'), 'encuestas', 'enc-v3'),
-        encuestaNueva('uid-a', { fechaInicio: cierre, fechaCierre: inicio }),
-      ),
+      setDoc(doc(dbFor('uid-a'), 'encuestas', 'e3'), nueva({ fechaInicio: cierre, fechaCierre: inicio })),
     );
     await assertFails(
-      setDoc(
-        doc(dbFor('uid-a'), 'encuestas', 'enc-v4'),
-        encuestaNueva('uid-a', { fechaInicio: inicio, fechaCierre: inicio }),
-      ),
+      setDoc(doc(dbFor('uid-a'), 'encuestas', 'e4'), nueva({ fechaInicio: inicio, fechaCierre: inicio })),
     );
   });
 
   it('rechaza fechas que no son timestamp', async () => {
     await assertFails(
-      setDoc(
-        doc(dbFor('uid-a'), 'encuestas', 'enc-v5'),
-        encuestaNueva('uid-a', { fechaInicio: '2026-01-01 10:00' }),
-      ),
+      setDoc(doc(dbFor('uid-a'), 'encuestas', 'e5'), nueva({ fechaInicio: '2026-01-01 10:00' })),
     );
   });
 
   it('el creador puede añadir y luego quitar la ventana al editar', async () => {
-    const db = dbFor('uid-a');
-    const ref = doc(db, 'encuestas', 'enc-v6');
-    await assertSucceeds(setDoc(ref, encuestaNueva('uid-a')));
+    const ref = doc(dbFor('uid-a'), 'encuestas', 'e6');
+    await assertSucceeds(setDoc(ref, nueva()));
     await assertSucceeds(updateDoc(ref, { fechaInicio: inicio, fechaCierre: cierre }));
     await assertSucceeds(updateDoc(ref, { fechaInicio: deleteField(), fechaCierre: deleteField() }));
   });
 
   it('otro estudiante no puede cambiar la ventana', async () => {
+    await assertSucceeds(setDoc(doc(dbFor('uid-a'), 'encuestas', 'e7'), nueva()));
+    await assertFails(updateDoc(doc(dbFor('uid-b'), 'encuestas', 'e7'), { fechaCierre: cierre }));
+  });
+
+  it('acepta todas las categorías que ofrece la app', async () => {
+    const categorias = ['General', 'Votación', 'Satisfacción', 'Académica', 'Estudiantil', 'Institucional'];
+    for (const [i, categoria] of categorias.entries()) {
+      await assertSucceeds(
+        setDoc(doc(dbFor('uid-a'), 'encuestas', `cat-${i}`), nueva({ categoria })),
+      );
+    }
+  });
+
+  it('acepta la lista de códigos permitidos', async () => {
     await assertSucceeds(
-      setDoc(doc(dbFor('uid-a'), 'encuestas', 'enc-v7'), encuestaNueva('uid-a')),
+      setDoc(
+        doc(dbFor('uid-a'), 'encuestas', 'e8'),
+        nueva({ codigosPermitidos: '2022, 202301', codigosPermitidosLista: ['2022', '202301'] }),
+      ),
     );
+  });
+
+  it('no se puede crear una encuesta con votos ya contados', async () => {
+    await assertFails(setDoc(doc(dbFor('uid-a'), 'encuestas', 'e9'), nueva({ totalVotos: 5 })));
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Voto atómico: votos + papeleta + contador
+// ---------------------------------------------------------------------------
+
+describe('voto atómico', () => {
+  beforeEach(async () => {
+    await seedEncuesta('enc');
+  });
+
+  it('un voto completo se acepta', async () => {
+    await assertSucceeds(votar('uid-a', 'enc', 0));
+  });
+
+  it('dos estudiantes votan uno tras otro', async () => {
+    await assertSucceeds(votar('uid-a', 'enc', 0));
+    await assertSucceeds(votar('uid-b', 'enc', 1));
+  });
+
+  it('no se puede votar dos veces', async () => {
+    await assertSucceeds(votar('uid-a', 'enc', 0));
+    await assertFails(votar('uid-a', 'enc', 1));
+  });
+
+  it('el voto exige su papeleta', async () => {
+    await assertFails(votar('uid-a', 'enc', 0, { papeletas: [] }));
+  });
+
+  it('el voto exige subir el contador', async () => {
+    await assertFails(votar('uid-a', 'enc', 0, { conContador: false }));
+  });
+
+  it('una papeleta sin voto se rechaza', async () => {
+    await assertFails(votar('uid-a', 'enc', 0, { conVoto: false }));
+  });
+
+  it('no se pueden meter dos papeletas en un voto', async () => {
     await assertFails(
-      updateDoc(doc(dbFor('uid-b'), 'encuestas', 'enc-v7'), { fechaCierre: cierre }),
+      votar('uid-a', 'enc', 0, {
+        papeletas: [
+          { id: '1', data: { respuestas: { p1: ['a1'] } } },
+          { id: '2', data: { respuestas: { p1: ['a1'] } } },
+        ],
+      }),
+    );
+  });
+
+  it('el contador no puede saltar más de uno', async () => {
+    await assertFails(
+      votar('uid-a', 'enc', 0, {
+        nuevoTotal: 2,
+        papeletas: [{ id: '2', data: { respuestas: { p1: ['a1'] } } }],
+      }),
+    );
+  });
+
+  it('el número de la papeleta debe ser el del contador', async () => {
+    await assertFails(
+      votar('uid-a', 'enc', 0, {
+        papeletas: [{ id: 'mi-papeleta', data: { respuestas: { p1: ['a1'] } } }],
+      }),
+    );
+  });
+
+  it('la papeleta no puede llevar datos del votante', async () => {
+    await assertFails(
+      votar('uid-a', 'enc', 0, {
+        papeletas: [{ id: '1', data: { respuestas: { p1: ['a1'] }, uid: 'uid-a' } }],
+      }),
+    );
+  });
+
+  it('el registro de voto no puede llevar respuestas', async () => {
+    await assertFails(
+      votar('uid-a', 'enc', 0, {
+        voto: { uid: 'uid-a', participante: 'Estudiante', respuestas: { p1: ['a1'] } },
+      }),
+    );
+  });
+
+  it('no se puede votar a nombre de otro', async () => {
+    const db = dbFor('uid-a');
+    const batch = writeBatch(db);
+    batch.set(doc(db, 'encuestas', 'enc', 'votos', 'uid-b'), { uid: 'uid-b', participante: 'Otro' });
+    batch.set(doc(db, 'encuestas', 'enc', 'papeletas', '1'), { respuestas: { p1: ['a1'] } });
+    batch.update(doc(db, 'encuestas', 'enc'), { totalVotos: 1 });
+    await assertFails(batch.commit());
+  });
+
+  it('un estudiante no puede subir el contador sin votar', async () => {
+    await assertFails(updateDoc(doc(dbFor('uid-a'), 'encuestas', 'enc'), { totalVotos: 1 }));
+  });
+
+  it('no se puede votar en una encuesta inactiva', async () => {
+    await seedEncuesta('inactiva', { activa: false });
+    await assertFails(votar('uid-a', 'inactiva', 0));
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Ventana de votación
+// ---------------------------------------------------------------------------
+
+describe('ventana de votación', () => {
+  it('bloquea el voto antes de la apertura', async () => {
+    await seedEncuesta('futura', { fechaInicio: Timestamp.fromMillis(Date.now() + 3_600_000) });
+    await assertFails(votar('uid-b', 'futura', 0));
+  });
+
+  it('bloquea el voto después del cierre', async () => {
+    await seedEncuesta('cerrada', { fechaCierre: Timestamp.fromMillis(Date.now() - 3_600_000) });
+    await assertFails(votar('uid-b', 'cerrada', 0));
+  });
+
+  it('permite votar dentro de la ventana', async () => {
+    await seedEncuesta('abierta', {
+      fechaInicio: Timestamp.fromMillis(Date.now() - 3_600_000),
+      fechaCierre: Timestamp.fromMillis(Date.now() + 3_600_000),
+    });
+    await assertSucceeds(votar('uid-b', 'abierta', 0));
+  });
+
+  it('sin fechas configuradas no restringe', async () => {
+    await seedEncuesta('sin-ventana');
+    await assertSucceeds(votar('uid-b', 'sin-ventana', 0));
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Restricciones por carrera y por código
+// ---------------------------------------------------------------------------
+
+describe('restricciones de voto', () => {
+  // lower() de las reglas no pasa a minúscula las vocales acentuadas (Í); no importa porque
+  // la app guarda la carrera con el nombre canónico de CatalogoUnamad.normalizarCarrera.
+  it('carrera: vota quien es de la carrera (sin distinguir mayúsculas)', async () => {
+    await seedEncuesta('enf', { carreraRestringida: 'Enfermería' });
+    await seedUsuario('uid-a', { carrera: 'enfermería' });
+    await assertSucceeds(votar('uid-a', 'enf', 0));
+  });
+
+  it('carrera: no vota quien es de otra carrera', async () => {
+    await seedEncuesta('enf', { carreraRestringida: 'Enfermería' });
+    await seedUsuario('uid-a', { carrera: 'Ecoturismo' });
+    await assertFails(votar('uid-a', 'enf', 0));
+  });
+
+  it('carrera: no vota quien no tiene perfil', async () => {
+    await seedEncuesta('enf', { carreraRestringida: 'Enfermería' });
+    await assertFails(votar('uid-a', 'enf', 0));
+  });
+
+  it('códigos: vota un código de la lista', async () => {
+    await seedEncuesta('padron', { codigosPermitidosLista: ['20231234'] });
+    await seedUsuario('uid-a', { codigoUniversitario: '20231234' });
+    await assertSucceeds(votar('uid-a', 'padron', 0));
+  });
+
+  it('códigos: vota quien coincide con un prefijo de 4 a 6 caracteres', async () => {
+    await seedEncuesta('pref4', { codigosPermitidosLista: ['2022'] });
+    await seedUsuario('uid-a', { codigoUniversitario: '20221111' });
+    await assertSucceeds(votar('uid-a', 'pref4', 0));
+
+    await seedEncuesta('pref6', { codigosPermitidosLista: ['202301'] });
+    await seedUsuario('uid-b', { codigoUniversitario: '20230155' });
+    await assertSucceeds(votar('uid-b', 'pref6', 0));
+  });
+
+  it('códigos: no vota un código fuera de la lista', async () => {
+    await seedEncuesta('padron', { codigosPermitidosLista: ['2022', '20231234'] });
+    await seedUsuario('uid-a', { codigoUniversitario: '20239999' });
+    await assertFails(votar('uid-a', 'padron', 0));
+  });
+
+  it('códigos: no vota quien no tiene código', async () => {
+    await seedEncuesta('padron', { codigosPermitidosLista: ['2022'] });
+    await seedUsuario('uid-a', { codigoUniversitario: '' });
+    await assertFails(votar('uid-a', 'padron', 0));
+  });
+
+  it('carrera y códigos a la vez: hay que cumplir los dos', async () => {
+    await seedEncuesta('ambas', { carreraRestringida: 'Enfermería', codigosPermitidosLista: ['2022'] });
+    await seedUsuario('uid-a', { carrera: 'Enfermería', codigoUniversitario: '20231111' });
+    await assertFails(votar('uid-a', 'ambas', 0));
+    await seedUsuario('uid-b', { carrera: 'Enfermería', codigoUniversitario: '20221111' });
+    await assertSucceeds(votar('uid-b', 'ambas', 0));
+  });
+
+  it('el creador siempre puede votar en su encuesta', async () => {
+    await seedEncuesta('propia', { carreraRestringida: 'Enfermería', codigosPermitidosLista: ['2022'] });
+    await assertSucceeds(votar(CREADOR, 'propia', 0));
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Voto secreto: quién votó vs. qué se votó
+// ---------------------------------------------------------------------------
+
+describe('voto secreto', () => {
+  beforeEach(async () => {
+    await seedEncuesta('enc');
+    await votar('uid-b', 'enc', 0);
+  });
+
+  it('un estudiante no puede leer el registro de voto de otro', async () => {
+    await assertFails(getDoc(doc(dbFor('uid-a'), 'encuestas', 'enc', 'votos', 'uid-b')));
+  });
+
+  it('un estudiante no puede listar quién votó', async () => {
+    await assertFails(getDocs(collection(dbFor('uid-a'), 'encuestas', 'enc', 'votos')));
+  });
+
+  it('cada uno puede comprobar si ya votó', async () => {
+    await assertSucceeds(getDoc(doc(dbFor('uid-b'), 'encuestas', 'enc', 'votos', 'uid-b')));
+  });
+
+  it('el creador y el admin ven quién votó', async () => {
+    await seedAdmin('uid-admin');
+    await assertSucceeds(getDocs(collection(dbFor(CREADOR), 'encuestas', 'enc', 'votos')));
+    await assertSucceeds(getDocs(collection(dbFor('uid-admin'), 'encuestas', 'enc', 'votos')));
+  });
+
+  it('cualquier estudiante puede leer las papeletas para ver resultados', async () => {
+    const snap = await assertSucceeds(getDocs(collection(dbFor('uid-a'), 'encuestas', 'enc', 'papeletas')));
+    assert.equal(snap.size, 1);
+    assert.deepEqual(Object.keys(snap.docs[0].data()), ['respuestas']);
+  });
+
+  it('nadie puede modificar una papeleta', async () => {
+    await seedAdmin('uid-admin');
+    await assertFails(
+      updateDoc(doc(dbFor('uid-admin'), 'encuestas', 'enc', 'papeletas', '1'), {
+        respuestas: { p1: ['a2'] },
+      }),
     );
   });
 });
 
-// Estas pruebas documentan el objetivo de la migración. Se activarán cuando
-// el cliente compatible esté adoptado y se desplieguen las reglas estrictas.
-describe.skip('reglas estrictas pendientes de migración', () => {
-  it('un estudiante no puede leer users/{otroUid}', async () => {
-    await seedSinReglas((db) =>
-      setDoc(doc(db, 'users', 'uid-b'), {
-        uid: 'uid-b',
-        nombre: 'Otro Estudiante',
-        codigoUniversitario: '202202',
-        email: 'otro@unamad.edu.pe',
-        fechaRegistro: 1,
-      }),
-    );
-    await assertFails(getDoc(doc(dbFor('uid-a'), 'users', 'uid-b')));
-  });
+// ---------------------------------------------------------------------------
+// Preguntas congeladas y reinicio de votos
+// ---------------------------------------------------------------------------
 
-  it('un estudiante no puede leer los votos de otro', async () => {
-    await seedSinReglas((db) =>
-      setDoc(doc(db, 'encuestas', 'enc-1', 'votos', 'uid-b'), {
-        uid: 'uid-b',
-        participante: 'Otro - 202202',
-        fechaVoto: '2026-01-01 10:00',
-        respuestas: {},
-      }),
-    );
-    await assertFails(getDoc(doc(dbFor('uid-a'), 'encuestas', 'enc-1', 'votos', 'uid-b')));
+describe('preguntas congeladas y reinicio', () => {
+  it('el creador puede editar las preguntas mientras no hay votos', async () => {
+    await seedEncuesta('enc');
+    await assertSucceeds(updateDoc(doc(dbFor(CREADOR), 'encuestas', 'enc'), { preguntas: [] }));
   });
 
   it('no se pueden editar las preguntas cuando ya existen votos', async () => {
-    await seedSinReglas(async (db) => {
-      await setDoc(doc(db, 'encuestas', 'enc-1'), {
-        titulo: 'Encuesta con votos',
-        descripcion: 'x',
-        categoria: 'General',
-        activa: true,
-        fechaCreacion: '2026-01-01 10:00',
-        creadorUid: 'uid-a',
-        creadorNombre: 'Creador',
-        preguntas: [],
-        votosCount: 1,
-      });
-    });
+    await seedEncuesta('enc');
+    await votar('uid-b', 'enc', 0);
+    await assertFails(updateDoc(doc(dbFor(CREADOR), 'encuestas', 'enc'), { preguntas: [] }));
+  });
+
+  it('ni el admin puede editar las preguntas con votos', async () => {
+    await seedAdmin('uid-admin');
+    await seedEncuesta('enc');
+    await votar('uid-b', 'enc', 0);
+    await assertFails(updateDoc(doc(dbFor('uid-admin'), 'encuestas', 'enc'), { preguntas: [] }));
+  });
+
+  it('el creador no puede poner el contador en un valor arbitrario', async () => {
+    await seedEncuesta('enc');
+    await votar('uid-b', 'enc', 0);
+    await assertFails(updateDoc(doc(dbFor(CREADOR), 'encuestas', 'enc'), { totalVotos: 7 }));
+  });
+
+  it('no se borran votos ni papeletas sin reiniciar antes el contador', async () => {
+    await seedEncuesta('enc');
+    await votar('uid-b', 'enc', 0);
+    const db = dbFor(CREADOR);
+    await assertFails(deleteDoc(doc(db, 'encuestas', 'enc', 'votos', 'uid-b')));
+    await assertFails(deleteDoc(doc(db, 'encuestas', 'enc', 'papeletas', '1')));
+  });
+
+  it('reinicio completo: contador a 0, borrar todo y volver a votar', async () => {
+    await seedEncuesta('enc');
+    await votar('uid-b', 'enc', 0);
+    const db = dbFor(CREADOR);
+    await assertSucceeds(updateDoc(doc(db, 'encuestas', 'enc'), { totalVotos: 0, activa: false }));
+    await assertSucceeds(deleteDoc(doc(db, 'encuestas', 'enc', 'votos', 'uid-b')));
+    await assertSucceeds(deleteDoc(doc(db, 'encuestas', 'enc', 'papeletas', '1')));
+    await assertSucceeds(updateDoc(doc(db, 'encuestas', 'enc'), { activa: true }));
+    await assertSucceeds(votar('uid-b', 'enc', 0));
+  });
+
+  it('otro estudiante no puede reiniciar ni borrar', async () => {
+    await seedEncuesta('enc');
+    await votar('uid-b', 'enc', 0);
     const db = dbFor('uid-a');
-    const snap = await getDoc(doc(db, 'encuestas', 'enc-1'));
-    await assertFails(setDoc(doc(db, 'encuestas', 'enc-1'), { ...snap.data(), preguntas: [] }));
+    await assertFails(updateDoc(doc(db, 'encuestas', 'enc'), { totalVotos: 0 }));
+    await assertFails(deleteDoc(doc(db, 'encuestas', 'enc', 'papeletas', '1')));
   });
 });

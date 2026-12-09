@@ -33,6 +33,7 @@
     <string name="acc_codigo_unico">El código universitario se registra una única vez y no puede modificarse.</string>
     <string name="acc_hint_nombre_completo">Nombre completo</string>
     <string name="acc_modo_oscuro">Modo Oscuro</string>
+    <string name="acc_aviso_carrera_registrada">Tu Escuela Profesional ya está registrada. Si es incorrecta, pide a un administrador que la corrija.</string>
 
     <!-- dialog_recuperar_password.xml -->
     <string name="acc_instrucciones_recuperar">Ingresa tu correo registrado y te enviaremos un enlace para restablecer tu contraseña:</string>

@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -9,77 +8,31 @@
     android:padding="@dimen/espacio_3"
     android:layout_marginBottom="@dimen/espacio_2">
 
-    <LinearLayout
+    <TextView
+        android:id="@+id/tvVotanteNombre"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center_vertical">
+        tools:text="Participante"
+        android:textSize="@dimen/texto_body"
+        android:textStyle="bold"
+        android:textColor="@color/text_primary" />
 
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:orientation="vertical">
+    <TextView
+        android:id="@+id/tvVotanteFecha"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        tools:text="Fecha: 2026-12-06 10:00"
+        android:textSize="@dimen/texto_label"
+        android:textColor="@color/text_secondary"
+        android:layout_marginTop="2dp" />
 
-            <TextView
-                android:id="@+id/tvVotanteNombre"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                tools:text="Participante"
-                android:textSize="@dimen/texto_body"
-                android:textStyle="bold"
-                android:textColor="@color/text_primary" />
-
-            <TextView
-                android:id="@+id/tvVotanteFecha"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                tools:text="Fecha: 2026-12-06 10:00"
-                android:textSize="@dimen/texto_label"
-                android:textColor="@color/text_secondary"
-                android:layout_marginTop="2dp" />
-
-            <TextView
-                android:id="@+id/tvVotanteUid"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                tools:text="UID: ..."
-                android:textSize="@dimen/texto_caption"
-                android:fontFamily="monospace"
-                android:textColor="@color/text_muted"
-                android:layout_marginTop="2dp" />
-
-            <TextView
-                android:id="@+id/tvVotanteDetalleRespuestas"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                tools:text=""
-                android:textSize="@dimen/texto_label"
-                android:textColor="@color/primary"
-                android:layout_marginTop="@dimen/espacio_1"
-                android:visibility="gone" />
-        </LinearLayout>
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnEliminarVoto"
-            style="@style/Widget.Material3.Button.OutlinedButton"
-            android:layout_width="wrap_content"
-            android:layout_height="48dp"
-            android:minWidth="48dp"
-            android:paddingStart="@dimen/espacio_3"
-            android:paddingEnd="@dimen/espacio_3"
-            android:text="@string/admin_btn_anular"
-            android:textSize="@dimen/texto_label"
-            android:textStyle="bold"
-            android:textColor="@color/danger"
-            android:insetTop="0dp"
-            android:insetBottom="0dp"
-            app:icon="@drawable/ic_delete"
-            app:iconSize="14dp"
-            app:iconTint="@color/danger"
-            app:iconPadding="4dp"
-            app:strokeColor="@color/danger_border"
-            app:cornerRadius="10dp"
-            android:layout_marginStart="@dimen/espacio_2" />
-    </LinearLayout>
+    <TextView
+        android:id="@+id/tvVotanteUid"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        tools:text="UID: ..."
+        android:textSize="@dimen/texto_caption"
+        android:fontFamily="monospace"
+        android:textColor="@color/text_muted"
+        android:layout_marginTop="2dp" />
 </LinearLayout>

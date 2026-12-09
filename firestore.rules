@@ -12,39 +12,57 @@ service cloud.firestore {
     // Fields:
     //   - Presence of document grants admin privileges (managed via Firebase Console / Admin SDK only)
     //
-    // Collection: users
+    // Collection: users  (readable only by its owner and by admins)
     // Document ID: {uid} (Firebase Auth UID)
     // Fields:
     //   - uid: string (required, immutable, must equal {uid} and request.auth.uid)
     //   - nombre: string (required, 2..120 chars)
-    //   - codigoUniversitario: string (required, 0..30 chars, immutable once non-empty)
-    //   - carrera: string (optional, 0..120 chars)
+    //   - codigoUniversitario: string (required, 0..30 chars, immutable for the owner once non-empty)
+    //   - carrera: string (optional, 0..120 chars, immutable for the owner once non-empty)
     //   - email: string (required, valid email format, <= 254 chars)
     //   - fechaRegistro: number (required, immutable, >= 0)
+    //
+    // Collection: codigos_registrados
+    // Document ID: {codigo} (codigoUniversitario in upper case)
+    // Fields:
+    //   - uid: string (owner of the code)
     //
     // Collection: encuestas
     // Document ID: {encuestaId}
     // Fields:
     //   - titulo: string (required, 5..160 chars)
     //   - descripcion: string (required, 1..1000 chars)
-    //   - categoria: string (required, enum: 'Académica', 'Satisfacción', 'Votación', 'Votación Estudiantil', 'General')
+    //   - categoria: string (required, see validCategorias)
     //   - activa: bool (required)
     //   - fechaCreacion: string (required, immutable, 1..40 chars)
     //   - creadorUid: string (required, immutable, must equal request.auth.uid on create)
     //   - creadorNombre: string (required, 1..120 chars)
-    //   - preguntas: list (required, 0..50 items)
-    //   - carreraRestringida: string (optional, 0..120 chars)
-    //   - codigosPermitidos: string (optional, 0..10000 chars)
+    //   - preguntas: list (required, 0..50 items; frozen while totalVotos > 0)
+    //   - carreraRestringida: string (optional, 0..120 chars; '' or 'TODAS' = open)
+    //   - codigosPermitidos: string (optional, 0..10000 chars; text as the creator typed it)
+    //   - codigosPermitidosLista: list<string> (optional, <= 2000 upper-case tokens; a token
+    //       matches a code exactly, or as a prefix when the token is 4..6 chars long)
     //   - fechaInicio: timestamp (optional, voting opens; null = no limit)
     //   - fechaCierre: timestamp (optional, voting closes; must be after fechaInicio)
+    //   - totalVotos: int (optional, >= 0; 0 on create). Ballot counter: each vote raises it
+    //       by exactly 1 and its new value is the ID of that vote's ballot.
     //
-    // Subcollection: encuestas/{encuestaId}/votos
-    // Document ID: {voterUid} (must equal voter's Firebase Auth UID to enforce 1 vote per user)
+    // Subcollection: encuestas/{encuestaId}/votos  (WHO voted, never WHAT)
+    // Document ID: {voterUid} (one vote per user)
     // Fields:
     //   - uid: string (required, must equal {voterUid} and request.auth.uid)
     //   - participante: string (required, 2..120 chars)
-    //   - fechaVoto: string (required, 1..40 chars)
-    //   - respuestas: map or list (required, <= 50 entries/items)
+    //
+    // Subcollection: encuestas/{encuestaId}/papeletas  (WHAT was voted, never WHO)
+    // Document ID: string(totalVotos after the vote), so one vote can carry only one ballot
+    // Fields:
+    //   - respuestas: map preguntaId -> list of alternativaId (required, 1..50 entries)
+    //
+    // A vote is ONE atomic write (transaction) of three documents:
+    //   votos/{uid} + papeletas/{n} + encuestas/{id}.totalVotos = n
+    //
+    // Resetting votes: the creator or an admin first sets totalVotos = 0 (and activa = false),
+    // then deletes votos and papeletas. Deleting either is only allowed while totalVotos == 0.
     //
     // ===============================================================
 
@@ -83,10 +101,16 @@ service cloud.firestore {
       return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
     }
 
-    // Enforce one-time immutability of codigoUniversitario once set to a non-empty string
-    function isCodigoUniversitarioValidOnUpdate() {
-      return !(resource.data.codigoUniversitario is string && resource.data.codigoUniversitario.size() > 0) ||
-             request.resource.data.codigoUniversitario == resource.data.codigoUniversitario;
+    // True if this update changes the given field
+    function changes(field) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasAny([field]);
+    }
+
+    // A string field that, once non-empty, the owner can no longer change
+    function isLockedOnceSet(field) {
+      let before = resource.data.get(field, '');
+      return !(before is string && before.size() > 0) ||
+             request.resource.data.get(field, '') == before;
     }
 
     // Validate string length bounds
@@ -102,27 +126,107 @@ service cloud.firestore {
              email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
     }
 
+    // ---- Encuesta lookups ------------------------------------------
+
+    function encuestaPath(encuestaId) {
+      return /databases/$(database)/documents/encuestas/$(encuestaId);
+    }
+
+    function votoPath(encuestaId, uid) {
+      return /databases/$(database)/documents/encuestas/$(encuestaId)/votos/$(uid);
+    }
+
+    function papeletaPath(encuestaId, numero) {
+      return /databases/$(database)/documents/encuestas/$(encuestaId)/papeletas/$(numero);
+    }
+
     // Check if parent encuesta exists and is active
     function isEncuestaActiva(encuestaId) {
-      let encuestaPath = /databases/$(database)/documents/encuestas/$(encuestaId);
-      return exists(encuestaPath) && get(encuestaPath).data.activa == true;
+      return exists(encuestaPath(encuestaId)) && get(encuestaPath(encuestaId)).data.activa == true;
     }
 
     // Check that the survey's optional voting window (fechaInicio/fechaCierre) is open now
     function dentroDeVentana(encuestaId) {
-      let e = get(/databases/$(database)/documents/encuestas/$(encuestaId)).data;
+      let e = get(encuestaPath(encuestaId)).data;
       return (!('fechaInicio' in e) || e.fechaInicio == null || request.time >= e.fechaInicio) &&
              (!('fechaCierre' in e) || e.fechaCierre == null || request.time <= e.fechaCierre);
     }
 
     // Check if authenticated user is the creator of the parent encuesta
     function isEncuestaCreator(encuestaId) {
-      let encuestaPath = /databases/$(database)/documents/encuestas/$(encuestaId);
-      return exists(encuestaPath) && get(encuestaPath).data.creadorUid == request.auth.uid;
+      return isAuthenticated() &&
+             exists(encuestaPath(encuestaId)) &&
+             get(encuestaPath(encuestaId)).data.creadorUid == request.auth.uid;
+    }
+
+    // ---- Ballot counter --------------------------------------------
+
+    function totalVotosAntes(encuestaId) {
+      return get(encuestaPath(encuestaId)).data.get('totalVotos', 0);
+    }
+
+    function totalVotosDespues(encuestaId) {
+      return getAfter(encuestaPath(encuestaId)).data.get('totalVotos', 0);
+    }
+
+    // This write is part of the caller's first vote in this encuesta: their votos doc
+    // did not exist before the batch and does after it.
+    function esPrimerVotoDelUsuario(encuestaId) {
+      return isAuthenticated() &&
+             !exists(votoPath(encuestaId, request.auth.uid)) &&
+             existsAfter(votoPath(encuestaId, request.auth.uid));
+    }
+
+    // The batch raises the counter by exactly one
+    function conteoSubeEnUno(encuestaId) {
+      return totalVotosDespues(encuestaId) == totalVotosAntes(encuestaId) + 1;
+    }
+
+    // Votes and ballots may only be deleted after the counter was reset to 0
+    function conteoReiniciado(encuestaId) {
+      return exists(encuestaPath(encuestaId)) && totalVotosAntes(encuestaId) == 0;
+    }
+
+    // ---- Voter eligibility (career and allowed codes) --------------
+
+    function perfilVotante() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function sinRestriccionCarrera(e) {
+      let carrera = e.get('carreraRestringida', 'TODAS');
+      return carrera == '' || carrera == 'TODAS';
+    }
+
+    function carreraPermitida(e) {
+      return sinRestriccionCarrera(e) ||
+             perfilVotante().get('carrera', '').trim().lower() == e.carreraRestringida.trim().lower();
+    }
+
+    // Same matching as Encuesta.verificarAcceso: exact token, or a 4..6 char token as prefix
+    function codigoEnLista(codigo, lista) {
+      return codigo != '' &&
+             (codigo in lista ||
+              (codigo.size() >= 4 && codigo[0:4] in lista) ||
+              (codigo.size() >= 5 && codigo[0:5] in lista) ||
+              (codigo.size() >= 6 && codigo[0:6] in lista));
+    }
+
+    function codigoPermitido(e) {
+      let lista = e.get('codigosPermitidosLista', []);
+      return lista.size() == 0 ||
+             codigoEnLista(perfilVotante().get('codigoUniversitario', '').trim().upper(), lista);
+    }
+
+    // The creator can always vote in their own encuesta (as in the app)
+    function cumpleRestricciones(encuestaId) {
+      let e = get(encuestaPath(encuestaId)).data;
+      return e.creadorUid == request.auth.uid ||
+             (carreraPermitida(e) && codigoPermitido(e));
     }
 
     // ===============================================================
-    // Domain Validators (Called in both create and update)
+    // Domain Validators
     // ===============================================================
 
     function isValidUser(data, uid) {
@@ -137,8 +241,8 @@ service cloud.firestore {
     }
 
     function isValidEncuesta(data) {
-      let validCategorias = ['Académica', 'Satisfacción', 'Votación', 'Votación Estudiantil', 'General'];
-      return hasOnlyAllowedFields(['titulo', 'descripcion', 'categoria', 'activa', 'fechaCreacion', 'creadorUid', 'creadorNombre', 'preguntas', 'carreraRestringida', 'codigosPermitidos', 'fechaInicio', 'fechaCierre']) &&
+      let validCategorias = ['General', 'Votación', 'Satisfacción', 'Académica', 'Estudiantil', 'Institucional', 'Votación Estudiantil'];
+      return hasOnlyAllowedFields(['titulo', 'descripcion', 'categoria', 'activa', 'fechaCreacion', 'creadorUid', 'creadorNombre', 'preguntas', 'carreraRestringida', 'codigosPermitidos', 'codigosPermitidosLista', 'fechaInicio', 'fechaCierre', 'totalVotos']) &&
              hasRequiredFields(['titulo', 'descripcion', 'categoria', 'activa', 'fechaCreacion', 'creadorUid', 'creadorNombre', 'preguntas']) &&
              validStringLength(data.titulo, 5, 160) &&
              validStringLength(data.descripcion, 1, 1000) &&
@@ -150,6 +254,9 @@ service cloud.firestore {
              data.preguntas is list && data.preguntas.size() >= 0 && data.preguntas.size() <= 50 &&
              (!('carreraRestringida' in data) || validStringLength(data.carreraRestringida, 0, 120)) &&
              (!('codigosPermitidos' in data) || validStringLength(data.codigosPermitidos, 0, 10000)) &&
+             (!('codigosPermitidosLista' in data) ||
+               (data.codigosPermitidosLista is list && data.codigosPermitidosLista.size() <= 2000)) &&
+             (!('totalVotos' in data) || (data.totalVotos is int && data.totalVotos >= 0)) &&
              isValidVentana(data);
     }
 
@@ -162,16 +269,36 @@ service cloud.firestore {
              (inicio == null || cierre == null || cierre > inicio);
     }
 
+    // Creator/admin edit. Questions are frozen once there are votes; the counter can only
+    // go back to 0 (start of a reset), never to any other value.
+    function esEdicionDelCreador() {
+      return isAuthenticated() &&
+             (resource.data.creadorUid == request.auth.uid || isAdmin()) &&
+             isValidEncuesta(request.resource.data) &&
+             areImmutableFieldsUnchanged(['creadorUid', 'fechaCreacion']) &&
+             (!changes('preguntas') || resource.data.get('totalVotos', 0) == 0) &&
+             (!changes('totalVotos') || request.resource.data.get('totalVotos', 0) == 0);
+    }
+
+    // A voter's +1 on the counter, only together with their own first vote
+    function esConteoDeVoto(encuestaId) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['totalVotos']) &&
+             request.resource.data.totalVotos == resource.data.get('totalVotos', 0) + 1 &&
+             esPrimerVotoDelUsuario(encuestaId);
+    }
+
     function isValidVoto(data, voterUid) {
-      return hasOnlyAllowedFields(['uid', 'participante', 'fechaVoto', 'respuestas']) &&
-             hasRequiredFields(['uid', 'participante', 'fechaVoto', 'respuestas']) &&
+      return hasOnlyAllowedFields(['uid', 'participante']) &&
+             hasRequiredFields(['uid', 'participante']) &&
              data.uid is string && data.uid == voterUid && data.uid == request.auth.uid &&
-             validStringLength(data.participante, 2, 120) &&
-             validStringLength(data.fechaVoto, 1, 40) &&
-             (
-               (data.respuestas is map && data.respuestas.size() <= 50) ||
-               (data.respuestas is list && data.respuestas.size() <= 50)
-             );
+             validStringLength(data.participante, 2, 120);
+    }
+
+    function isValidPapeleta(data) {
+      return hasOnlyAllowedFields(['respuestas']) &&
+             hasRequiredFields(['respuestas']) &&
+             data.respuestas is map &&
+             data.respuestas.size() >= 1 && data.respuestas.size() <= 50;
     }
 
     // ===============================================================
@@ -184,15 +311,16 @@ service cloud.firestore {
       allow write: if false;
     }
 
-    // Users collection: readable by authenticated users to verify unique codigoUniversitario across students & admin listing
+    // Users collection: private profile. Code uniqueness is checked through codigos_registrados.
     match /users/{uid} {
-      allow read: if isAuthenticated();
+      allow read: if isOwner(uid) || isAdmin();
       allow create: if isOwner(uid) && isValidUser(request.resource.data, uid);
       allow update: if isAdmin() ||
                        (isOwner(uid) &&
                         isValidUser(request.resource.data, uid) &&
                         areImmutableFieldsUnchanged(['uid', 'fechaRegistro']) &&
-                        isCodigoUniversitarioValidOnUpdate());
+                        isLockedOnceSet('codigoUniversitario') &&
+                        isLockedOnceSet('carrera'));
       allow delete: if isAdmin();
     }
 
@@ -214,24 +342,37 @@ service cloud.firestore {
       allow read: if isAuthenticated();
       allow create: if isAuthenticated() &&
                        isValidEncuesta(request.resource.data) &&
-                       request.resource.data.creadorUid == request.auth.uid;
-      allow update: if isAuthenticated() &&
-                       (resource.data.creadorUid == request.auth.uid || isAdmin()) &&
-                       isValidEncuesta(request.resource.data) &&
-                       areImmutableFieldsUnchanged(['creadorUid', 'fechaCreacion']);
+                       request.resource.data.creadorUid == request.auth.uid &&
+                       request.resource.data.get('totalVotos', 0) == 0;
+      allow update: if esEdicionDelCreador() || esConteoDeVoto(encuestaId);
       allow delete: if isAuthenticated() &&
                        (resource.data.creadorUid == request.auth.uid || isAdmin());
 
-      // Votos subcollection: document ID equals voter's UID to guarantee one vote per user
+      // WHO voted. Doc ID = voter UID, so each user votes once.
       match /votos/{voterUid} {
-        allow read: if isAuthenticated();
+        allow read: if isOwner(voterUid) || isEncuestaCreator(encuestaId) || isAdmin();
         allow create: if isOwner(voterUid) &&
                          isValidVoto(request.resource.data, voterUid) &&
                          isEncuestaActiva(encuestaId) &&
-                         dentroDeVentana(encuestaId);
+                         dentroDeVentana(encuestaId) &&
+                         cumpleRestricciones(encuestaId) &&
+                         conteoSubeEnUno(encuestaId) &&
+                         existsAfter(papeletaPath(encuestaId, string(totalVotosDespues(encuestaId))));
         allow update: if false;
-        allow delete: if isAuthenticated() &&
-                         (isEncuestaCreator(encuestaId) || isAdmin());
+        allow delete: if (isEncuestaCreator(encuestaId) || isAdmin()) &&
+                         conteoReiniciado(encuestaId);
+      }
+
+      // WHAT was voted, with nothing that identifies the voter. Readable to show results.
+      match /papeletas/{numero} {
+        allow read: if isAuthenticated();
+        allow create: if isValidPapeleta(request.resource.data) &&
+                         esPrimerVotoDelUsuario(encuestaId) &&
+                         conteoSubeEnUno(encuestaId) &&
+                         numero == string(totalVotosDespues(encuestaId));
+        allow update: if false;
+        allow delete: if (isEncuestaCreator(encuestaId) || isAdmin()) &&
+                         conteoReiniciado(encuestaId);
       }
     }
 
