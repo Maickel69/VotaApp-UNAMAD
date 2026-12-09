@@ -25,9 +25,9 @@
             android:background="@drawable/bg_topbar"
             android:orientation="horizontal"
             android:gravity="center_vertical"
-            android:paddingStart="8dp"
-            android:paddingEnd="20dp"
-            android:paddingTop="12dp"
+            android:paddingStart="@dimen/espacio_2"
+            android:paddingEnd="@dimen/espacio_5"
+            android:paddingTop="@dimen/espacio_3"
             android:paddingBottom="14dp">
 
             <ImageButton
@@ -37,30 +37,30 @@
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:src="@drawable/ic_back"
                 app:tint="@color/text_primary"
-                android:contentDescription="Volver" />
+                android:contentDescription="@string/vot_volver" />
 
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:layout_marginStart="4dp"
+                android:layout_marginStart="@dimen/espacio_1"
                 android:orientation="vertical">
 
                 <TextView
                     android:id="@+id/tvTituloPantalla"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Nueva consulta"
-                    android:textSize="20sp"
+                    android:text="@string/vot_titulo_nueva_consulta"
+                    android:textSize="@dimen/texto_title"
                     android:textStyle="bold"
-                    android:fontFamily="serif"
+                    android:fontFamily="@font/votaapp_serif"
                     android:textColor="@color/text_primary" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Define título, alcance académico y padrón habilitado."
-                    android:textSize="12sp"
+                    android:text="@string/vot_subtitulo_nueva_consulta"
+                    android:textSize="@dimen/texto_label"
                     android:textColor="@color/text_secondary"
                     android:layout_marginTop="1dp" />
             </LinearLayout>
@@ -77,9 +77,9 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingStart="16dp"
-            android:paddingEnd="16dp"
-            android:paddingTop="16dp">
+            android:paddingStart="@dimen/espacio_4"
+            android:paddingEnd="@dimen/espacio_4"
+            android:paddingTop="@dimen/espacio_4">
 
             <!-- 2. HOJA DE CONFIGURACIÓN (0dp elevación) -->
             <com.google.android.material.card.MaterialCardView
@@ -103,14 +103,14 @@
                         style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:hint="Título de la consulta (*)"
+                        android:hint="@string/vot_hint_titulo_consulta"
                         app:counterEnabled="true"
                         app:counterMaxLength="160"
                         app:boxCornerRadiusTopStart="12dp"
                         app:boxCornerRadiusTopEnd="12dp"
                         app:boxCornerRadiusBottomStart="12dp"
                         app:boxCornerRadiusBottomEnd="12dp"
-                        android:layout_marginBottom="12dp">
+                        android:layout_marginBottom="@dimen/espacio_3">
 
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/etTituloEncuesta"
@@ -119,7 +119,7 @@
                             android:inputType="textCapSentences"
                             android:imeOptions="actionNext"
                             android:maxLength="160"
-                            android:textSize="14sp"
+                            android:textSize="@dimen/texto_body"
                             android:textColor="@color/text_primary" />
                     </com.google.android.material.textfield.TextInputLayout>
 
@@ -128,7 +128,7 @@
                         style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:hint="Descripción u objetivo (*)"
+                        android:hint="@string/vot_hint_descripcion_objetivo"
                         app:counterEnabled="true"
                         app:counterMaxLength="1000"
                         app:boxCornerRadiusTopStart="12dp"
@@ -145,57 +145,65 @@
                             android:gravity="top|start"
                             android:maxLength="1000"
                             android:inputType="textMultiLine|textCapSentences"
-                            android:textSize="14sp"
+                            android:textSize="@dimen/texto_body"
                             android:textColor="@color/text_primary" />
                     </com.google.android.material.textfield.TextInputLayout>
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Categoría (*)"
-                        android:textSize="13sp"
+                        android:text="@string/vot_label_categoria"
+                        android:textSize="@dimen/texto_body_small"
                         android:textStyle="bold"
                         android:textColor="@color/text_primary"
                         android:layout_marginBottom="6dp" />
 
-                    <com.google.android.material.chip.ChipGroup
-                        android:id="@+id/cgCategoriaCrear"
+                    <HorizontalScrollView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        app:singleSelection="true"
-                        app:selectionRequired="true"
-                        app:chipSpacingHorizontal="8dp"
+                        android:scrollbars="none"
+                        android:clipToPadding="false"
                         android:layout_marginBottom="14dp">
 
-                        <com.google.android.material.chip.Chip
-                            android:id="@+id/chipCrearAcademica"
-                            style="@style/Widget.Material3.Chip.Filter"
+                        <com.google.android.material.chip.ChipGroup
+                            android:id="@+id/cgCategoriaCrear"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Académica"
-                            android:checked="true" />
+                            app:singleLine="true"
+                            app:singleSelection="true"
+                            app:selectionRequired="true"
+                            app:chipSpacingHorizontal="8dp">
 
-                        <com.google.android.material.chip.Chip
-                            android:id="@+id/chipCrearSatisfaccion"
-                            style="@style/Widget.Material3.Chip.Filter"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Satisfacción" />
+                            <com.google.android.material.chip.Chip
+                                android:id="@+id/chipCrearAcademica"
+                                style="@style/Widget.Material3.Chip.Filter"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/vot_chip_academica"
+                                android:checked="true" />
 
-                        <com.google.android.material.chip.Chip
-                            android:id="@+id/chipCrearVotacion"
-                            style="@style/Widget.Material3.Chip.Filter"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Votación" />
+                            <com.google.android.material.chip.Chip
+                                android:id="@+id/chipCrearSatisfaccion"
+                                style="@style/Widget.Material3.Chip.Filter"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/vot_chip_satisfaccion" />
 
-                        <com.google.android.material.chip.Chip
-                            android:id="@+id/chipCrearGeneral"
-                            style="@style/Widget.Material3.Chip.Filter"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="General" />
-                    </com.google.android.material.chip.ChipGroup>
+                            <com.google.android.material.chip.Chip
+                                android:id="@+id/chipCrearVotacion"
+                                style="@style/Widget.Material3.Chip.Filter"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/vot_chip_votacion" />
+
+                            <com.google.android.material.chip.Chip
+                                android:id="@+id/chipCrearGeneral"
+                                style="@style/Widget.Material3.Chip.Filter"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/vot_chip_general" />
+                        </com.google.android.material.chip.ChipGroup>
+                    </HorizontalScrollView>
 
                     <View
                         android:layout_width="match_parent"
@@ -206,8 +214,8 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Escuela Profesional UNAMAD"
-                        android:textSize="13sp"
+                        android:text="@string/vot_label_escuela_profesional"
+                        android:textSize="@dimen/texto_body_small"
                         android:textStyle="bold"
                         android:textColor="@color/text_primary"
                         android:layout_marginBottom="6dp" />
@@ -217,23 +225,23 @@
                         android:layout_width="match_parent"
                         android:layout_height="48dp"
                         android:background="@drawable/bg_input"
-                        android:paddingStart="12dp"
-                        android:paddingEnd="12dp"
-                        android:layout_marginBottom="16dp" />
+                        android:paddingStart="@dimen/espacio_3"
+                        android:paddingEnd="@dimen/espacio_3"
+                        android:layout_marginBottom="@dimen/espacio_4" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="horizontal"
                         android:gravity="center_vertical"
-                        android:layout_marginBottom="4dp">
+                        android:layout_marginBottom="@dimen/espacio_1">
 
                         <TextView
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="Padrón de códigos (opcional)"
-                            android:textSize="13sp"
+                            android:text="@string/vot_label_padron_codigos"
+                            android:textSize="@dimen/texto_body_small"
                             android:textStyle="bold"
                             android:textColor="@color/text_primary" />
 
@@ -241,8 +249,8 @@
                             android:id="@+id/tvContadorCodigos"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Abierta a todos"
-                            android:textSize="11sp"
+                            android:text="@string/vot_contador_abierta_a_todos"
+                            android:textSize="@dimen/texto_caption"
                             android:textStyle="bold"
                             android:fontFeatureSettings="tnum"
                             android:paddingStart="9dp"
@@ -256,8 +264,8 @@
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="Importa un archivo .txt / .csv desde Excel o pega una columna de códigos universitarios."
-                        android:textSize="12sp"
+                        android:text="@string/vot_pista_importar_codigos"
+                        android:textSize="@dimen/texto_label"
                         android:lineSpacingExtra="2dp"
                         android:textColor="@color/text_secondary"
                         android:layout_marginBottom="10dp" />
@@ -274,8 +282,8 @@
                             android:layout_width="0dp"
                             android:layout_height="48dp"
                             android:layout_weight="1"
-                            android:text="Importar .TXT / .CSV"
-                            android:textSize="11.5sp"
+                            android:text="@string/vot_btn_importar_archivo"
+                            android:textSize="@dimen/texto_label"
                             android:textStyle="bold"
                             android:maxLines="1"
                             android:ellipsize="end"
@@ -292,8 +300,8 @@
                             android:layout_width="0dp"
                             android:layout_height="48dp"
                             android:layout_weight="1"
-                            android:text="Pegar de Excel"
-                            android:textSize="11.5sp"
+                            android:text="@string/vot_btn_pegar_excel"
+                            android:textSize="@dimen/texto_label"
                             android:textStyle="bold"
                             android:textColor="@color/text_primary"
                             android:maxLines="1"
@@ -313,8 +321,8 @@
                         style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:hint="Códigos permitidos (vacío = abierta a todos)"
-                        app:helperText="Ej: 202201045, 202201089 o prefijo 2022"
+                        android:hint="@string/vot_hint_codigos_permitidos"
+                        app:helperText="@string/vot_helper_codigos_ejemplo"
                         app:endIconMode="clear_text"
                         app:boxCornerRadiusTopStart="12dp"
                         app:boxCornerRadiusTopEnd="12dp"
@@ -331,7 +339,7 @@
                             android:gravity="top|start"
                             android:inputType="textMultiLine"
                             android:fontFeatureSettings="tnum"
-                            android:textSize="13sp"
+                            android:textSize="@dimen/texto_body_small"
                             android:textColor="@color/text_primary" />
                     </com.google.android.material.textfield.TextInputLayout>
 
@@ -344,19 +352,19 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Estado de recepción"
-                        android:textSize="13sp"
+                        android:text="@string/vot_label_estado_recepcion"
+                        android:textSize="@dimen/texto_body_small"
                         android:textStyle="bold"
                         android:textColor="@color/text_primary"
-                        android:layout_marginBottom="4dp" />
+                        android:layout_marginBottom="@dimen/espacio_1" />
 
                     <com.google.android.material.materialswitch.MaterialSwitch
                         android:id="@+id/swActiva"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:minHeight="48dp"
-                        android:text="Habilitada para recibir votos"
-                        android:textSize="14sp"
+                        android:text="@string/vot_switch_habilitada"
+                        android:textSize="@dimen/texto_body"
                         android:textColor="@color/text_secondary"
                         android:checked="true"
                         android:paddingTop="6dp"
@@ -370,8 +378,8 @@
                 style="@style/Widget.Material3.Button"
                 android:layout_width="match_parent"
                 android:layout_height="52dp"
-                android:text="Guardar y gestionar preguntas"
-                android:textSize="14.5sp"
+                android:text="@string/vot_btn_guardar_y_preguntas"
+                android:textSize="@dimen/texto_body"
                 android:textStyle="bold"
                 android:textColor="@color/on_primary"
                 app:cornerRadius="12dp"
@@ -383,8 +391,8 @@
                 style="@style/Widget.Material3.Button.TonalButton"
                 android:layout_width="match_parent"
                 android:layout_height="48dp"
-                android:text="Guardar y volver al inicio"
-                android:textSize="14sp"
+                android:text="@string/vot_btn_guardar_y_volver"
+                android:textSize="@dimen/texto_body"
                 android:textStyle="bold"
                 app:cornerRadius="12dp"
                 android:layout_marginBottom="10dp" />
@@ -394,8 +402,8 @@
                 style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="match_parent"
                 android:layout_height="48dp"
-                android:text="Cancelar"
-                android:textSize="14sp"
+                android:text="@string/vot_btn_cancelar"
+                android:textSize="@dimen/texto_body"
                 android:textColor="@color/text_primary"
                 app:icon="@drawable/ic_back"
                 app:iconGravity="textStart"

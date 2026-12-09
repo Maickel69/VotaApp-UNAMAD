@@ -1,7 +1,6 @@
 package com.example.proyectofinal
 
 import android.content.Context
-import android.graphics.Color
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
@@ -11,6 +10,7 @@ import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.DefaultLifecycleObserver
@@ -27,10 +27,10 @@ fun AppCompatActivity.configurarBannerConectividad() {
 
     val banner = TextView(this).apply {
         text = "Sin conexión · los cambios se reintentarán al reconectar"
-        setTextColor(Color.WHITE)
-        textSize = 12f
+        setTextColor(ContextCompat.getColor(context, R.color.on_danger))
+        setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, resources.getDimension(R.dimen.texto_label))
         gravity = Gravity.CENTER
-        setBackgroundColor(Color.parseColor("#B3261E"))
+        setBackgroundColor(ContextCompat.getColor(context, R.color.danger))
         setPadding(paddingBase, paddingBase, paddingBase, paddingBase)
         visibility = View.GONE
     }

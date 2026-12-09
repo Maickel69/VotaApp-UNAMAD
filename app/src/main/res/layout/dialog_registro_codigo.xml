@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content">
 
@@ -8,17 +9,17 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingStart="24dp"
-        android:paddingEnd="24dp"
-        android:paddingTop="12dp"
-        android:paddingBottom="8dp">
+        android:paddingStart="@dimen/espacio_6"
+        android:paddingEnd="@dimen/espacio_6"
+        android:paddingTop="@dimen/espacio_3"
+        android:paddingBottom="@dimen/espacio_2">
 
         <TextView
             android:id="@+id/tvRegEmail"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Correo: usuario@unamad.edu.pe"
-            android:textSize="12.5sp"
+            tools:text="Correo: usuario@unamad.edu.pe"
+            android:textSize="@dimen/texto_body_small"
             android:textStyle="bold"
             android:textColor="@color/primary"
             android:layout_marginBottom="10dp" />
@@ -29,8 +30,8 @@
             android:orientation="horizontal"
             android:gravity="top"
             android:background="@drawable/bg_banner_info"
-            android:padding="12dp"
-            android:layout_marginBottom="12dp">
+            android:padding="@dimen/espacio_3"
+            android:layout_marginBottom="@dimen/espacio_3">
 
             <ImageView
                 android:layout_width="18dp"
@@ -44,8 +45,8 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="Obtén tu código universitario y Escuela Profesional iniciando sesión en tu Intranet UNAMAD. Se guarda una única vez para evitar errores o suplantaciones."
-                android:textSize="12sp"
+                android:text="@string/acc_instrucciones_codigo"
+                android:textSize="@dimen/texto_label"
                 android:lineSpacingExtra="2dp"
                 android:textColor="@color/text_primary" />
         </LinearLayout>
@@ -56,8 +57,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:minHeight="48dp"
-            android:text="Obtener código desde Intranet UNAMAD"
-            android:textSize="13sp"
+            android:text="@string/acc_btn_obtener_codigo_intranet"
+            android:textSize="@dimen/texto_body_small"
             android:textStyle="bold"
             app:icon="@drawable/ic_badge"
             app:iconSize="18dp"
@@ -73,22 +74,22 @@
             android:gravity="center_vertical"
             android:background="@drawable/bg_banner_success"
             android:padding="10dp"
-            android:layout_marginBottom="12dp"
+            android:layout_marginBottom="@dimen/espacio_3"
             android:visibility="gone">
 
             <ImageView
                 android:layout_width="18dp"
                 android:layout_height="18dp"
                 android:src="@drawable/ic_check_circle"
-                android:layout_marginEnd="8dp"
+                android:layout_marginEnd="@dimen/espacio_2"
                 android:contentDescription="@null" />
 
             <TextView
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="Código y Escuela Profesional verificados desde Intranet UNAMAD"
-                android:textSize="12sp"
+                android:text="@string/acc_codigo_escuela_verificados"
+                android:textSize="@dimen/texto_label"
                 android:textStyle="bold"
                 android:textColor="@color/success" />
         </LinearLayout>
@@ -98,14 +99,14 @@
             style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Nombre completo (*)"
+            android:hint="@string/acc_hint_nombre_completo_obligatorio"
             app:startIconDrawable="@drawable/ic_person"
             app:startIconTint="@color/primary"
             app:boxCornerRadiusTopStart="12dp"
             app:boxCornerRadiusTopEnd="12dp"
             app:boxCornerRadiusBottomStart="12dp"
             app:boxCornerRadiusBottomEnd="12dp"
-            android:layout_marginBottom="12dp">
+            android:layout_marginBottom="@dimen/espacio_3">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/etRegNombre"
@@ -113,7 +114,7 @@
                 android:layout_height="wrap_content"
                 android:inputType="textPersonName|textCapWords"
                 android:imeOptions="actionDone"
-                android:textSize="14sp"
+                android:textSize="@dimen/texto_body"
                 android:textColor="@color/text_primary" />
         </com.google.android.material.textfield.TextInputLayout>
 
@@ -122,15 +123,15 @@
             style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Código universitario (automático)"
-            app:helperText="Toca arriba «Obtener código desde Intranet UNAMAD»"
+            android:hint="@string/acc_hint_codigo_universitario"
+            app:helperText="@string/acc_helper_obtener_codigo"
             app:startIconDrawable="@drawable/ic_lock"
             app:startIconTint="@color/primary"
             app:boxCornerRadiusTopStart="12dp"
             app:boxCornerRadiusTopEnd="12dp"
             app:boxCornerRadiusBottomStart="12dp"
             app:boxCornerRadiusBottomEnd="12dp"
-            android:layout_marginBottom="12dp">
+            android:layout_marginBottom="@dimen/espacio_3">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/etRegCodigo"
@@ -140,7 +141,7 @@
                 android:clickable="true"
                 android:cursorVisible="false"
                 android:inputType="none"
-                android:textSize="14sp"
+                android:textSize="@dimen/texto_body"
                 android:textStyle="bold"
                 android:fontFeatureSettings="tnum"
                 android:textColor="@color/text_primary" />
@@ -149,8 +150,8 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Escuela Profesional UNAMAD"
-            android:textSize="12.5sp"
+            android:text="@string/acc_escuela_profesional_unamad"
+            android:textSize="@dimen/texto_body_small"
             android:textStyle="bold"
             android:textColor="@color/text_secondary"
             android:layout_marginBottom="6dp" />
@@ -160,7 +161,7 @@
             android:layout_width="match_parent"
             android:layout_height="48dp"
             android:background="@drawable/bg_input"
-            android:paddingStart="12dp"
-            android:paddingEnd="12dp" />
+            android:paddingStart="@dimen/espacio_3"
+            android:paddingEnd="@dimen/espacio_3" />
     </LinearLayout>
 </ScrollView>

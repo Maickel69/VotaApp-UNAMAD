@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Escala tipográfica VotaApp (Swiss Civic).
+    Cada estilo fija el tamaño (los valores viven en dimens.xml como texto_*; los layouts usan esas dimensiones directamente). La familia, el peso y el color los decide cada vista
+    (android:fontFamily="@font/votaapp_serif", textStyle, textColor), que tienen prioridad.
+    Equivalencias desde los tamaños sueltos que había antes:
+      Display 28sp   <- 32, 26
+      Headline 22sp  <- 24, 22
+      Title 19sp     <- 20, 19, 18.5, 18
+      TitleSmall 16sp <- 16, 15.5, 15
+      Body 14sp      <- 14.5, 14, 13.5
+      BodySmall 13sp <- 13, 12.5
+      Label 12sp     <- 12, 11.5
+      Caption 11sp   <- 11
+-->
+<resources>
+    <style name="TextAppearance.VotaApp" parent="TextAppearance.Material3.BodyMedium" />
+
+    <style name="TextAppearance.VotaApp.Display">
+        <item name="android:textSize">@dimen/texto_display</item>
+        <item name="android:letterSpacing">-0.01</item>
+    </style>
+
+    <style name="TextAppearance.VotaApp.Headline">
+        <item name="android:textSize">@dimen/texto_headline</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+
+    <style name="TextAppearance.VotaApp.Title">
+        <item name="android:textSize">@dimen/texto_title</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+
+    <style name="TextAppearance.VotaApp.TitleSmall">
+        <item name="android:textSize">@dimen/texto_title_small</item>
+        <item name="android:letterSpacing">0.005</item>
+    </style>
+
+    <style name="TextAppearance.VotaApp.Body">
+        <item name="android:textSize">@dimen/texto_body</item>
+        <item name="android:letterSpacing">0.01</item>
+    </style>
+
+    <style name="TextAppearance.VotaApp.BodySmall">
+        <item name="android:textSize">@dimen/texto_body_small</item>
+        <item name="android:letterSpacing">0.01</item>
+    </style>
+
+    <style name="TextAppearance.VotaApp.Label">
+        <item name="android:textSize">@dimen/texto_label</item>
+        <item name="android:letterSpacing">0.02</item>
+    </style>
+
+    <style name="TextAppearance.VotaApp.Caption">
+        <item name="android:textSize">@dimen/texto_caption</item>
+        <item name="android:letterSpacing">0.02</item>
+    </style>
+</resources>
